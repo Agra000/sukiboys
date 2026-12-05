@@ -12,7 +12,8 @@ namespace Sukiboys.Core
         Capsule,
         Diamond,
         BowArc,
-        SoftGlow
+        SoftGlow,
+        Plus
     }
 
     /// <summary>
@@ -22,6 +23,13 @@ namespace Sukiboys.Core
     {
         private static readonly Dictionary<SampleShapeType, Sprite> Cache = new Dictionary<SampleShapeType, Sprite>();
         private static Material _unlitSpriteMaterial;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Cache.Clear();
+            _unlitSpriteMaterial = null;
+        }
 
         public static Material GetDefaultSpriteMaterial()
         {
@@ -54,6 +62,7 @@ namespace Sukiboys.Core
                 SampleShapeType.Diamond => CreateDiamondSprite(64),
                 SampleShapeType.BowArc => CreateBowArcSprite(64),
                 SampleShapeType.SoftGlow => CreateSoftGlowSprite(64),
+                SampleShapeType.Plus => CreatePlusSprite(32),
                 _ => CreateSquareSprite(32)
             };
 
@@ -278,6 +287,61 @@ namespace Sukiboys.Core
                     pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
                 }
             }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        private static Sprite CreatePlusSprite(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            Color[] pixels = new Color[size * size];
+
+            // Sleek, unmistakable "+" cross proportions with a crisp dark outline and completely clear corners.
+            int half = size / 2;
+            int halfThick = Mathf.Max(2, size / 11); // ~3px half-thickness (6px arms out of 32px)
+            int armPad = Mathf.Max(3, size / 8);     // 4px margin around tips for clean outline
+            int outlinePx = Mathf.Max(1, size / 16); // 2px dark outline at 32x32
+
+            bool IsCore(int x, int y)
+            {
+                bool inVert = x >= half - halfThick && x < half + halfThick && y >= armPad && y < size - armPad;
+                bool inHoriz = y >= half - halfThick && y < half + halfThick && x >= armPad && x < size - armPad;
+                return inVert || inHoriz;
+            }
+
+            Color outlineCol = new Color(0.05f, 0.14f, 0.07f, 1f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    if (IsCore(x, y))
+                    {
+                        pixels[y * size + x] = Color.white;
+                        continue;
+                    }
+
+                    bool touchesCore = false;
+                    for (int dy = -outlinePx; dy <= outlinePx && !touchesCore; dy++)
+                    {
+                        for (int dx = -outlinePx; dx <= outlinePx; dx++)
+                        {
+                            if ((dx != 0 || dy != 0) && IsCore(x + dx, y + dy))
+                            {
+                                touchesCore = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    pixels[y * size + x] = touchesCore ? outlineCol : Color.clear;
+                }
+            }
+
             tex.SetPixels(pixels);
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);

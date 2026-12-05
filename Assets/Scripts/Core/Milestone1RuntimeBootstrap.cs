@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sukiboys.CameraSystem;
 using Sukiboys.Combat;
 using Sukiboys.Items;
@@ -92,6 +93,36 @@ namespace Sukiboys.Core
                 basicArena.SetViewer(playerGo.transform);
             }
 
+            IReadOnlyList<GameObject> spawnedBots = chibiArena != null
+                ? chibiArena.SpawnedBots
+                : (basicArena != null ? basicArena.SpawnedBots : null);
+
+            MatchController matchController = Object.FindFirstObjectByType<MatchController>();
+            if (matchController == null)
+            {
+                matchController = new GameObject("MatchController").AddComponent<MatchController>();
+            }
+            matchController.StartMatch(playerGo, spawnedBots, true);
+
+            // Configure each bot's outward scatter direction and arena extent from its Cornucopia ring slot.
+            if (spawnedBots != null)
+            {
+                float arenaHalf = Mathf.Min(arenaSize.x, arenaSize.y) * 0.5f - borderThickness - 2f;
+                for (int i = 0; i < spawnedBots.Count; i++)
+                {
+                    GameObject bot = spawnedBots[i];
+                    if (bot == null) continue;
+                    BotBrain brain = bot.GetComponent<BotBrain>();
+                    if (brain != null)
+                    {
+                        Vector2 outward = ((Vector2)bot.transform.position).sqrMagnitude > 0.01f
+                            ? ((Vector2)bot.transform.position).normalized
+                            : Vector2.right;
+                        brain.Configure(outward, arenaHalf, closeRevealRadius, i);
+                    }
+                }
+            }
+
             CoverVisibilitySystem coverSystem = Object.FindFirstObjectByType<CoverVisibilitySystem>();
             if (coverSystem == null)
             {
@@ -126,6 +157,8 @@ namespace Sukiboys.Core
                 playerGo.GetComponent<HealthSystem>(),
                 playerGo.GetComponent<HungerSystem>(),
                 playerGo.GetComponent<InventorySystem>());
+
+            HealVisualEffect.EnsureListener();
 
             GameOverController gameOver = Object.FindFirstObjectByType<GameOverController>();
             if (gameOver == null)

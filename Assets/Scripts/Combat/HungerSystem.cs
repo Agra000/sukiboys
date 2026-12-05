@@ -39,6 +39,15 @@ namespace Sukiboys.Combat
         public float DrainPerSecond => drainPerSecond;
         public float StarvationDamagePerSecond => starvationDamagePerSecond;
 
+        /// <summary>Global notification fired whenever any entity consumes food (used by world heal/+ effects).</summary>
+        public static event Action<HungerSystem, FoodData> OnAnyAteFood;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            OnAnyAteFood = null;
+        }
+
         /// <summary>(current, max)</summary>
         public event Action<float, float> OnHungerChanged;
         public event Action<bool> OnStarvingChanged;
@@ -127,6 +136,7 @@ namespace Sukiboys.Combat
             {
                 Health.Heal(food.healthRestore);
             }
+            OnAnyAteFood?.Invoke(this, food);
             return true;
         }
 
