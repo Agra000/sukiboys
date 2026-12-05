@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using Sukiboys.Core;
 using UnityEngine;
 
 namespace Sukiboys.World
 {
     /// <summary>
-    /// Builds the basic forest ground, Cornucopia center marker, and 4 solid perimeter border walls.
+    /// Builds the forest ground, Cornucopia center marker, 4 solid perimeter border walls,
+    /// procedural forest trees with dynamic cover shadows, and optional sample cover test dummies.
     /// </summary>
     public class BasicArenaBuilder : MonoBehaviour
     {
@@ -16,6 +18,17 @@ namespace Sukiboys.World
         [SerializeField] private int grassPatchCount = 75;
         [SerializeField] private int visualSeed = 2026;
 
+        [Header("Forest Trees & Cover")]
+        [SerializeField] private bool generateTrees = true;
+        [SerializeField] private int treeCount = 42;
+        [SerializeField] private float minTreeSpacing = 4.6f;
+        [SerializeField] private float treeShadowLength = 7.0f;
+        [SerializeField] private float closeRevealRadius = 3.5f;
+
+        [Header("Milestone 2 Cover Test Dummies")]
+        [SerializeField] private bool spawnCoverTestDummies = true;
+        [SerializeField] private int coverTestDummyCount = 6;
+
         [Header("Palette (Sample Geometric Colors)")]
         [SerializeField] private Color groundColor = new Color(0.24f, 0.44f, 0.22f, 1f);
         [SerializeField] private Color patchDarkColor = new Color(0.20f, 0.38f, 0.19f, 1f);
@@ -23,14 +36,30 @@ namespace Sukiboys.World
         [SerializeField] private Color cornucopiaColor = new Color(0.47f, 0.41f, 0.29f, 1f);
         [SerializeField] private Color borderColor = new Color(0.11f, 0.15f, 0.12f, 1f);
 
+        private readonly List<TreeCover> _trees = new List<TreeCover>();
+        private Transform _viewer;
         private bool _built;
 
         public Vector2 ArenaSize => new Vector2(mapWidth, mapHeight);
         public float BorderThickness => borderThickness;
+        public float CloseRevealRadius => closeRevealRadius;
+        public IReadOnlyList<TreeCover> Trees => _trees;
 
         private void Awake()
         {
             BuildArena();
+        }
+
+        public void SetViewer(Transform viewer)
+        {
+            _viewer = viewer;
+            for (int i = 0; i < _trees.Count; i++)
+            {
+                if (_trees[i] != null)
+                {
+                    _trees[i].SetViewer(viewer);
+                }
+            }
         }
 
         public void BuildArena()
@@ -41,11 +70,23 @@ namespace Sukiboys.World
             }
 
             ClearPreviousChildren();
+            _trees.Clear();
+
             CreateGround();
             CreateGrassPatches();
             CreateCornucopiaMarker();
             CreateSolidBorders();
 
+            if (generateTrees)
+            {
+                CreateForestTrees();
+                if (spawnCoverTestDummies)
+                {
+                    CreateCoverTestDummies();
+                }
+            }
+
+            Physics2D.SyncTransforms();
             _built = true;
         }
 
@@ -148,6 +189,123 @@ namespace Sukiboys.World
             BoxCollider2D col = wall.AddComponent<BoxCollider2D>();
             col.size = Vector2.one;
             col.isTrigger = false;
+        }
+
+        private void CreateForestTrees()
+        {
+            GameObject treeRoot = new GameObject("ForestTrees");
+            treeRoot.transform.SetParent(transform, false);
+
+            System.Random rng = new System.Random(visualSeed + 101);
+            List<Vector2> placedPositions = new List<Vector2>();
+
+            float halfW = mapWidth * 0.5f - 3.2f;
+            float halfH = mapHeight * 0.5f - 3.2f;
+            float minCenterDist = cornucopiaRadius + 2.4f;
+
+            // Place a ring of trees around the Cornucopia clearing so cover & shadows are immediately visible.
+            Vector2[] innerRingAnchors =
+            {
+                new Vector2(6.8f, 5.2f),
+                new Vector2(-6.5f, 5.6f),
+                new Vector2(6.6f, -5.4f),
+                new Vector2(-6.8f, -5.0f),
+                new Vector2(0.4f, 8.8f),
+                new Vector2(-0.6f, -8.8f)
+            };
+
+            for (int i = 0; i < innerRingAnchors.Length && placedPositions.Count < treeCount; i++)
+            {
+                Vector2 pos = innerRingAnchors[i];
+                if (Mathf.Abs(pos.x) <= halfW && Mathf.Abs(pos.y) <= halfH)
+                {
+                    placedPositions.Add(pos);
+                    SpawnTree(treeRoot.transform, placedPositions.Count - 1, pos, 0.95f + (float)rng.NextDouble() * 0.2f);
+                }
+            }
+
+            int maxAttempts = treeCount * 20;
+            int attempts = 0;
+            while (placedPositions.Count < treeCount && attempts < maxAttempts)
+            {
+                attempts++;
+                float x = (float)(rng.NextDouble() * 2.0 - 1.0) * halfW;
+                float y = (float)(rng.NextDouble() * 2.0 - 1.0) * halfH;
+                Vector2 candidate = new Vector2(x, y);
+
+                if (candidate.magnitude < minCenterDist)
+                {
+                    continue;
+                }
+
+                bool tooClose = false;
+                for (int i = 0; i < placedPositions.Count; i++)
+                {
+                    if (Vector2.Distance(candidate, placedPositions[i]) < minTreeSpacing)
+                    {
+                        tooClose = true;
+                        break;
+                    }
+                }
+
+                if (tooClose)
+                {
+                    continue;
+                }
+
+                placedPositions.Add(candidate);
+                float scale = 0.85f + (float)rng.NextDouble() * 0.35f;
+                SpawnTree(treeRoot.transform, placedPositions.Count - 1, candidate, scale);
+            }
+        }
+
+        private void SpawnTree(Transform parent, int index, Vector2 position, float scale)
+        {
+            GameObject treeGo = new GameObject($"Tree_{index:00}");
+            treeGo.transform.SetParent(parent, false);
+            treeGo.transform.localPosition = new Vector3(position.x, position.y, 0f);
+
+            TreeCover tree = treeGo.AddComponent<TreeCover>();
+            tree.Configure(scale, treeShadowLength, closeRevealRadius);
+            if (_viewer != null)
+            {
+                tree.SetViewer(_viewer);
+            }
+
+            _trees.Add(tree);
+        }
+
+        private void CreateCoverTestDummies()
+        {
+            GameObject dummyRoot = new GameObject("CoverTestDummies");
+            dummyRoot.transform.SetParent(transform, false);
+
+            int count = Mathf.Min(coverTestDummyCount, _trees.Count);
+            for (int i = 0; i < count; i++)
+            {
+                TreeCover tree = _trees[i];
+                Vector2 treePos = tree.transform.position;
+                Vector2 awayFromCenter = treePos.sqrMagnitude > 0.01f ? treePos.normalized : Vector2.right;
+                Vector2 dummyPos = treePos + awayFromCenter * (tree.OccluderRadius + 1.15f);
+
+                GameObject dummyGo = new GameObject($"CoverDummy_{i + 1}");
+                dummyGo.layer = GameLayers.Combatant;
+                dummyGo.transform.SetParent(dummyRoot.transform, false);
+                dummyGo.transform.localPosition = new Vector3(dummyPos.x, dummyPos.y, 0f);
+
+                CircleCollider2D col = dummyGo.AddComponent<CircleCollider2D>();
+                col.radius = 0.42f;
+                col.isTrigger = false;
+
+                SampleCharacterVisual visual = dummyGo.AddComponent<SampleCharacterVisual>();
+                visual.ConfigureColors(
+                    new Color(0.88f, 0.25f, 0.25f, 1f),
+                    new Color(1f, 0.85f, 0.35f, 1f)
+                );
+
+                CoverVisibilityTarget visibilityTarget = dummyGo.AddComponent<CoverVisibilityTarget>();
+                visibilityTarget.RefreshRenderers();
+            }
         }
     }
 }

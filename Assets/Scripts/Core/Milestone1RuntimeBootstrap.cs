@@ -56,6 +56,17 @@ namespace Sukiboys.Core
                 }
             }
 
+            arena.SetViewer(playerGo.transform);
+
+            CoverVisibilitySystem coverSystem = Object.FindFirstObjectByType<CoverVisibilitySystem>();
+            if (coverSystem == null)
+            {
+                GameObject coverGo = new GameObject("CoverVisibilitySystem");
+                coverSystem = coverGo.AddComponent<CoverVisibilitySystem>();
+            }
+            coverSystem.SetViewer(playerGo.transform);
+            coverSystem.Configure(arena.CloseRevealRadius);
+
             Camera mainCam = Camera.main != null ? Camera.main : Object.FindFirstObjectByType<Camera>();
             if (mainCam != null)
             {
