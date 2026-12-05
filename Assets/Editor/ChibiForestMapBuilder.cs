@@ -15,8 +15,8 @@ namespace Sukiboys.Editor
 {
     public static class ChibiForestMapBuilder
     {
-        private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-        private const string PackRoot = "Assets/RubysGameStudio/Rubys2DWorlds/Chibi Style/Forest Free";
+        private const string ScenePath = ProjectPaths.SampleScenePath;
+        private const string PackRoot = ProjectPaths.ChibiForestMapRoot + "/Rubys2DWorlds/Chibi Style/Forest Free";
         private const string TilesRoot = PackRoot + "/Tiles";
 
         private const int MapWidth = 60;

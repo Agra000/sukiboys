@@ -20,7 +20,7 @@ namespace Sukiboys.Editor
     /// </summary>
     public static class CuteFantasyMapBuilder
     {
-        private const string ScenePath = "Assets/Scenes/SampleScene.unity";
+        private const string ScenePath = ProjectPaths.SampleScenePath;
         private const int MapWidth = 60;
         private const int MapHeight = 60;
         private const float BorderThickness = 2.5f;

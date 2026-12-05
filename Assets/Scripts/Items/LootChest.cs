@@ -25,7 +25,7 @@ namespace Sukiboys.Items
     /// </summary>
     public class LootChest : MonoBehaviour
     {
-        public const string DefaultControllerResourcesPath = "Chest/ChestAnimatorController";
+        public const string DefaultControllerResourcesPath = "Props/Chest/ChestAnimatorController";
         private static readonly int IsOpenHash = Animator.StringToHash("IsOpen");
         private static readonly List<LootChest> ActiveChests = new List<LootChest>();
 
@@ -228,7 +228,7 @@ namespace Sukiboys.Items
             }
             if (closedSprite == null)
             {
-                Sprite[] resSprites = Resources.LoadAll<Sprite>("Chest/Chest");
+                Sprite[] resSprites = Resources.LoadAll<Sprite>("Props/Chest/Chest");
                 if (resSprites != null && resSprites.Length >= 2)
                 {
                     closedSprite = resSprites[0];

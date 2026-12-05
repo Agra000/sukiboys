@@ -13,9 +13,9 @@ namespace Sukiboys.Editor
     /// </summary>
     public static class ChestAssetSetupEditor
     {
-        public const string SourceChestPath = "Assets/2D Chests & Coins/2D Chests & Coins/Chest.png";
-        public const string ClipsFolder = "Assets/Animations/Chest";
-        public const string ResourcesChestFolder = "Assets/Resources/Chest";
+        public const string SourceChestPath = ProjectPaths.ChestsAndCoinsPropsRoot + "/Chest.png";
+        public const string ClipsFolder = ProjectPaths.PropAnimationsRoot + "/Chest";
+        public const string ResourcesChestFolder = ProjectPaths.PropResourcesRoot + "/Chest";
         public const string ControllerAssetPath = ResourcesChestFolder + "/ChestAnimatorController.controller";
 
         private static readonly Vector2 ChestPivot = new Vector2(0.5f, 0.10f);
@@ -67,10 +67,8 @@ namespace Sukiboys.Editor
             dataProvider.Apply();
             importer.SaveAndReimport();
 
-            EnsureFolder("Assets/Animations");
-            EnsureFolder(ClipsFolder);
-            EnsureFolder("Assets/Resources");
-            EnsureFolder(ResourcesChestFolder);
+            ProjectPaths.EnsureFolder(ClipsFolder);
+            ProjectPaths.EnsureFolder(ResourcesChestFolder);
 
             LoadChestSprites(out Sprite closedSprite, out Sprite openSprite);
             if (closedSprite == null || openSprite == null)
@@ -200,20 +198,6 @@ namespace Sukiboys.Editor
             toClosed.duration = 0f;
 
             EditorUtility.SetDirty(controller);
-        }
-
-        private static void EnsureFolder(string assetPath)
-        {
-            if (AssetDatabase.IsValidFolder(assetPath))
-            {
-                return;
-            }
-            string parent = Path.GetDirectoryName(assetPath)?.Replace("\\", "/");
-            string name = Path.GetFileName(assetPath);
-            if (!string.IsNullOrEmpty(parent) && !string.IsNullOrEmpty(name))
-            {
-                AssetDatabase.CreateFolder(parent, name);
-            }
         }
     }
 }

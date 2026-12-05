@@ -10,9 +10,9 @@ namespace Sukiboys.Editor
 {
     public static class BoyAssetSetupEditor
     {
-        public const string BoyAnimFolder = "Assets/Boy/SeparateAnim";
-        public const string ClipsFolder = "Assets/Animations/Boy";
-        public const string ControllerResourcesFolder = "Assets/Resources/Boy";
+        public const string BoyAnimFolder = ProjectPaths.CharactersArtRoot + "/Boy/SeparateAnim";
+        public const string ClipsFolder = ProjectPaths.CharacterAnimationsRoot + "/Boy";
+        public const string ControllerResourcesFolder = ProjectPaths.CharacterResourcesRoot + "/Boy";
         public const string ControllerAssetPath = ControllerResourcesFolder + "/BoyAnimatorController.controller";
 
         private static readonly string[] Directions = { "Down", "Up", "Left", "Right" };
@@ -22,10 +22,8 @@ namespace Sukiboys.Editor
         public static void SetupBoySpritesAndAnimator()
         {
             SliceBoySheets();
-            EnsureFolder("Assets/Animations");
-            EnsureFolder(ClipsFolder);
-            EnsureFolder("Assets/Resources");
-            EnsureFolder(ControllerResourcesFolder);
+            ProjectPaths.EnsureFolder(ClipsFolder);
+            ProjectPaths.EnsureFolder(ControllerResourcesFolder);
 
             Dictionary<string, Sprite> idleSprites = LoadSpritesByName(BoyAnimFolder + "/Idle.png");
             Dictionary<string, Sprite> walkSprites = LoadSpritesByName(BoyAnimFolder + "/Walk.png");
@@ -380,20 +378,6 @@ namespace Sukiboys.Editor
                 state.speedParameter = "AnimSpeed";
             }
             return state;
-        }
-
-        private static void EnsureFolder(string assetPath)
-        {
-            if (AssetDatabase.IsValidFolder(assetPath))
-            {
-                return;
-            }
-            string parent = Path.GetDirectoryName(assetPath)?.Replace("\\", "/");
-            string name = Path.GetFileName(assetPath);
-            if (!string.IsNullOrEmpty(parent) && !string.IsNullOrEmpty(name))
-            {
-                AssetDatabase.CreateFolder(parent, name);
-            }
         }
     }
 }

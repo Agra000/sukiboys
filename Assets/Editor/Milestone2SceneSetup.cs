@@ -8,7 +8,7 @@ namespace Sukiboys.Editor
 {
     public static class Milestone2SceneSetup
     {
-        private const string ScenePath = "Assets/Scenes/SampleScene.unity";
+        private const string ScenePath = ProjectPaths.SampleScenePath;
 
         [MenuItem("Sukiboys/Setup Milestone 2 Scene (Forest + Cover)")]
         public static void BuildMilestone2Scene()

@@ -11,7 +11,7 @@ namespace Sukiboys.Player
     /// </summary>
     public class BoyCharacterAnimator : MonoBehaviour
     {
-        public const string DefaultResourcesControllerPath = "Boy/BoyAnimatorController";
+        public const string DefaultResourcesControllerPath = "Characters/Boy/BoyAnimatorController";
 
         private static readonly int MoveXHash = Animator.StringToHash("MoveX");
         private static readonly int MoveYHash = Animator.StringToHash("MoveY");

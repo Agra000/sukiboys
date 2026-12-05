@@ -10,7 +10,7 @@ namespace Sukiboys.Editor
     /// </summary>
     public class WeaponSpriteImporter : AssetPostprocessor
     {
-        private const string WeaponFolder = "Assets/Resources/Weapons/";
+        private const string WeaponFolder = ProjectPaths.WeaponResourcesRoot + "/";
 
         public override uint GetVersion()
         {
