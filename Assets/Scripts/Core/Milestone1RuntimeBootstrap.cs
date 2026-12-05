@@ -5,6 +5,7 @@ using Sukiboys.Player;
 using Sukiboys.UI;
 using Sukiboys.World;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Sukiboys.Core
 {
@@ -14,9 +15,34 @@ namespace Sukiboys.Core
     /// </summary>
     public static class Milestone1RuntimeBootstrap
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureMilestone1Objects()
         {
+            EnsureSceneObjects();
+
+            // RuntimeInitializeOnLoadMethod only fires for the first scene; re-run on reloads (Game Over restart).
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Single)
+            {
+                EnsureSceneObjects();
+            }
+        }
+
+        private static void EnsureSceneObjects()
+        {
+            GameplayState.SetActive(true);
+
             TilemapObstacleConverter chibiArena = Object.FindFirstObjectByType<TilemapObstacleConverter>();
             BasicArenaBuilder basicArena = null;
 
@@ -100,6 +126,13 @@ namespace Sukiboys.Core
                 playerGo.GetComponent<HealthSystem>(),
                 playerGo.GetComponent<HungerSystem>(),
                 playerGo.GetComponent<InventorySystem>());
+
+            GameOverController gameOver = Object.FindFirstObjectByType<GameOverController>();
+            if (gameOver == null)
+            {
+                gameOver = new GameObject("GameOverController").AddComponent<GameOverController>();
+            }
+            gameOver.Bind(playerGo);
         }
     }
 }
