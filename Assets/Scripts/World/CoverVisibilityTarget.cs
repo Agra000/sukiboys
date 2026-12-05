@@ -55,8 +55,15 @@ namespace Sukiboys.World
             SpriteRenderer[] found = GetComponentsInChildren<SpriteRenderer>(true);
             for (int i = 0; i < found.Length; i++)
             {
-                _renderers.Add(found[i]);
-                _baseAlphas.Add(known.TryGetValue(found[i], out float baseAlpha) ? baseAlpha : found[i].color.a);
+                SpriteRenderer sr = found[i];
+                bool wasKnown = known.TryGetValue(sr, out float baseAlpha);
+                // Never adopt renderers that were deliberately disabled/hidden (e.g., SampleCharacterVisual Pointer).
+                if (!wasKnown && (!sr.enabled || !sr.gameObject.activeSelf))
+                {
+                    continue;
+                }
+                _renderers.Add(sr);
+                _baseAlphas.Add(wasKnown ? baseAlpha : sr.color.a);
             }
 
             ApplyVisibility(_currentVisibility);

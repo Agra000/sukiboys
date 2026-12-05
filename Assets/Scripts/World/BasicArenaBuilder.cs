@@ -26,9 +26,10 @@ namespace Sukiboys.World
         [SerializeField] private float treeShadowLength = 7.0f;
         [SerializeField] private float closeRevealRadius = 3.5f;
 
-        [Header("Milestone 2 Cover Test Dummies")]
+        [Header("Milestone 2 Cover Test Dummies / Bots")]
         [SerializeField] private bool spawnCoverTestDummies = true;
-        [SerializeField] private int coverTestDummyCount = 6;
+        [SerializeField] private bool spawnAllBotSkins = true;
+        [SerializeField] private int coverTestDummyCount = 10;
 
         [Header("Loot Spawning")]
         [SerializeField] private bool spawnLoot = true;
@@ -413,18 +414,20 @@ namespace Sukiboys.World
 
         private void CreateCoverTestDummies()
         {
-            GameObject dummyRoot = new GameObject("CoverTestDummies");
-            dummyRoot.transform.SetParent(transform, false);
+            GameObject botRoot = new GameObject("Bots");
+            botRoot.transform.SetParent(transform, false);
 
-            int count = Mathf.Min(coverTestDummyCount, _trees.Count);
+            int desired = spawnAllBotSkins ? CharacterSkinCatalog.BotCount : coverTestDummyCount;
+            int count = Mathf.Min(desired, _trees.Count);
             for (int i = 0; i < count; i++)
             {
                 TreeCover tree = _trees[i];
                 Vector2 treePos = tree.transform.position;
                 Vector2 awayFromCenter = treePos.sqrMagnitude > 0.01f ? treePos.normalized : Vector2.right;
-                Vector2 dummyPos = treePos + awayFromCenter * (tree.OccluderRadius + 1.15f);
+                Vector2 botPos = treePos + awayFromCenter * (tree.OccluderRadius + 1.25f);
 
-                CharacterFactory.CreateTrainingDummy($"CoverDummy_{i + 1}", dummyPos, dummyRoot.transform, false);
+                string skin = CharacterSkinCatalog.GetBotSkin(i);
+                CharacterFactory.CreateBot(skin, botPos, botRoot.transform, false, i);
             }
         }
     }

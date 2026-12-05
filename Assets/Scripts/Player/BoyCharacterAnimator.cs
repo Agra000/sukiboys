@@ -20,6 +20,7 @@ namespace Sukiboys.Player
         private static readonly int AttackHash = Animator.StringToHash("Attack");
         private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
 
+        [SerializeField] private string skinName = CharacterSkinCatalog.PlayerSkinName;
         [SerializeField] private RuntimeAnimatorController animatorController;
         [SerializeField] private Sprite defaultIdleSprite;
         [SerializeField] private float boyVisualScale = 1.15f;
@@ -38,13 +39,21 @@ namespace Sukiboys.Player
         public Vector2 LastFacing => _lastFacing;
         public Animator CharacterAnimator => _animator;
         public bool HasController => _animator != null && _animator.runtimeAnimatorController != null;
+        public string SkinName => skinName;
 
         private void Awake()
         {
             _mover = GetComponent<TopDownMover>();
             _health = GetComponent<HealthSystem>();
             _visual = GetComponent<SampleCharacterVisual>();
-            TryBindAnimator();
+        }
+
+        private void Start()
+        {
+            if (!_isBound)
+            {
+                TryBindAnimator();
+            }
         }
 
         private void OnEnable()
@@ -56,6 +65,7 @@ namespace Sukiboys.Player
             if (_health != null)
             {
                 _health.OnDied += HandleDied;
+                _health.OnRevived += HandleRevived;
             }
         }
 
@@ -64,7 +74,25 @@ namespace Sukiboys.Player
             if (_health != null)
             {
                 _health.OnDied -= HandleDied;
+                _health.OnRevived -= HandleRevived;
             }
+        }
+
+        public void SetFaceAimWhenIdle(bool enabled)
+        {
+            faceAimWhenIdle = enabled;
+        }
+
+        public bool ConfigureSkin(string targetSkinName, float visualScale = 1.15f)
+        {
+            skinName = string.IsNullOrEmpty(targetSkinName) ? CharacterSkinCatalog.PlayerSkinName : targetSkinName;
+            RuntimeAnimatorController loaded = CharacterSkinCatalog.LoadController(skinName);
+            if (loaded == null)
+            {
+                Debug.LogWarning($"[Sukiboys] AnimatorController for skin '{skinName}' not found at Resources/{CharacterSkinCatalog.GetControllerResourcesPath(skinName)}. Run 'Sukiboys/Setup All Character Skins & Animators (Boy + 10 Bots)' in Unity.");
+            }
+            Configure(loaded, null, visualScale);
+            return HasController;
         }
 
         public void Configure(RuntimeAnimatorController controller, Sprite idleSprite = null, float visualScale = 1.15f)
@@ -76,6 +104,10 @@ namespace Sukiboys.Player
             }
             boyVisualScale = visualScale;
             _isBound = false;
+            if (animatorController == null && _animator != null)
+            {
+                _animator.runtimeAnimatorController = null;
+            }
             TryBindAnimator();
         }
 
@@ -104,7 +136,10 @@ namespace Sukiboys.Player
 
             if (animatorController == null)
             {
-                animatorController = Resources.Load<RuntimeAnimatorController>(DefaultResourcesControllerPath);
+                string path = string.IsNullOrEmpty(skinName)
+                    ? DefaultResourcesControllerPath
+                    : CharacterSkinCatalog.GetControllerResourcesPath(skinName);
+                animatorController = Resources.Load<RuntimeAnimatorController>(path);
             }
 
             if (animatorController == null)
@@ -244,6 +279,12 @@ namespace Sukiboys.Player
         private void HandleDied(DamageInfo _)
         {
             SetDead(true);
+        }
+
+        private void HandleRevived()
+        {
+            SetDead(false);
+            ApplyAnimatorParameters(_lastFacing, false, false);
         }
     }
 }

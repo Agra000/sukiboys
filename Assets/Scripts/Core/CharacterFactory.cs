@@ -53,7 +53,11 @@ namespace Sukiboys.Core
             GetOrAdd<HungerSystem>(go);
             GetOrAdd<InventorySystem>(go);
             GetOrAdd<PlayerInteractionController>(go);
-            GetOrAdd<BoyCharacterAnimator>(go);
+            BoyCharacterAnimator boyAnim = GetOrAdd<BoyCharacterAnimator>(go);
+            if (!boyAnim.HasController)
+            {
+                boyAnim.ConfigureSkin(CharacterSkinCatalog.PlayerSkinName);
+            }
             GetOrAdd<ObstacleRaycastSensor>(go);
             GetOrAdd<CombatController>(go);
         }
@@ -94,6 +98,74 @@ namespace Sukiboys.Core
 
             go.AddComponent<TrainingDummy>().Initialize();
             WorldHealthBar.Attach(go, 0.75f);
+
+            CoverVisibilityTarget visibility = go.AddComponent<CoverVisibilityTarget>();
+            visibility.RefreshRenderers();
+            return go;
+        }
+
+        /// <summary>
+        /// Animated patrolling bot using one of the non-Boy character skins from CharacterSkinCatalog,
+        /// with local circular patrol, 4-directional animations, health bar, respawn, and tree-cover LOS hiding.
+        /// </summary>
+        public static GameObject CreateBot(
+            string skinName,
+            Vector2 position,
+            Transform parent = null,
+            bool ySort = true,
+            int seedOffset = 0)
+        {
+            string resolvedSkin = string.IsNullOrEmpty(skinName) || skinName == CharacterSkinCatalog.PlayerSkinName
+                ? CharacterSkinCatalog.GetBotSkin(seedOffset)
+                : skinName;
+
+            GameObject go = new GameObject($"Bot_{resolvedSkin}");
+            go.layer = GameLayers.Combatant;
+            if (parent != null)
+            {
+                go.transform.SetParent(parent, false);
+            }
+            go.transform.position = new Vector3(position.x, position.y, 0f);
+
+            EnsurePhysics(go);
+
+            TopDownMover mover = GetOrAdd<TopDownMover>(go);
+            float patrolSpeed = 2.15f + (seedOffset % 3) * 0.2f;
+            mover.Configure(patrolSpeed, 1.35f);
+
+            SampleCharacterVisual visual = GetOrAdd<SampleCharacterVisual>(go);
+            visual.ConfigureColors(DummyBodyColor, DummyIndicatorColor);
+
+            HealthSystem health = GetOrAdd<HealthSystem>(go);
+            health.Configure(100f);
+
+            BoyCharacterAnimator animator = GetOrAdd<BoyCharacterAnimator>(go);
+            animator.SetFaceAimWhenIdle(false);
+            animator.ConfigureSkin(resolvedSkin, 1.15f);
+
+            if (!ySort)
+            {
+                YDepthSorter existingSorter = go.GetComponent<YDepthSorter>();
+                if (existingSorter != null)
+                {
+                    Object.DestroyImmediate(existingSorter);
+                }
+            }
+            else if (go.GetComponent<YDepthSorter>() == null)
+            {
+                YDepthSorter sorter = go.AddComponent<YDepthSorter>();
+                sorter.Configure(visual.BodyRenderer, -0.32f, false);
+            }
+
+            go.AddComponent<TrainingDummy>().Initialize();
+
+            BotPatrolController patrol = go.AddComponent<BotPatrolController>();
+            float orbitRadius = 1.45f + (seedOffset % 4) * 0.22f;
+            float startAngle = (seedOffset * 73f) % 360f;
+            bool clockwise = (seedOffset % 2) == 0;
+            patrol.Configure(position, orbitRadius, startAngle, clockwise);
+
+            WorldHealthBar.Attach(go, 0.92f);
 
             CoverVisibilityTarget visibility = go.AddComponent<CoverVisibilityTarget>();
             visibility.RefreshRenderers();

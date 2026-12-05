@@ -1,20 +1,27 @@
 using Sukiboys.Combat;
+using Sukiboys.Movement;
+using Sukiboys.Player;
 using UnityEngine;
 
 namespace Sukiboys.World
 {
     /// <summary>
-    /// Stationary practice target for the combat system: takes damage, disappears when its health
-    /// runs out and comes back at full health a few seconds later.
+    /// Practice / bot target lifecycle: takes damage, plays a brief death pose (when animated),
+    /// disappears while knocked out, and respawns at full health a few seconds later.
     /// </summary>
     [RequireComponent(typeof(HealthSystem))]
     public class TrainingDummy : MonoBehaviour
     {
         [SerializeField] private float respawnSeconds = 5f;
+        [SerializeField] private float animatedDeathHoldSeconds = 0.55f;
 
         private HealthSystem _health;
+        private TopDownMover _mover;
+        private BoyCharacterAnimator _animator;
         private bool _subscribed;
         private float _respawnTimer;
+        private float _hideDelayTimer;
+        private bool _visualsHidden;
 
         public bool IsDown { get; private set; }
 
@@ -44,6 +51,8 @@ namespace Sukiboys.World
             {
                 return;
             }
+            _mover = GetComponent<TopDownMover>();
+            _animator = GetComponent<BoyCharacterAnimator>();
             Health.OnDied += HandleDied;
             _subscribed = true;
         }
@@ -52,7 +61,25 @@ namespace Sukiboys.World
         {
             IsDown = true;
             _respawnTimer = respawnSeconds;
-            SetPresent(false);
+
+            if (_mover != null)
+            {
+                _mover.StopImmediately();
+            }
+
+            SetCollidersEnabled(false);
+
+            bool hasDeathAnim = _animator != null && _animator.HasController && animatedDeathHoldSeconds > 0f;
+            if (hasDeathAnim)
+            {
+                _hideDelayTimer = animatedDeathHoldSeconds;
+                _visualsHidden = false;
+            }
+            else
+            {
+                _hideDelayTimer = 0f;
+                SetVisualsActive(false);
+            }
         }
 
         private void Update()
@@ -61,24 +88,40 @@ namespace Sukiboys.World
             {
                 return;
             }
+
+            if (!_visualsHidden && _hideDelayTimer > 0f)
+            {
+                _hideDelayTimer -= Time.deltaTime;
+                if (_hideDelayTimer <= 0f)
+                {
+                    SetVisualsActive(false);
+                }
+            }
+
             _respawnTimer -= Time.deltaTime;
             if (_respawnTimer <= 0f)
             {
                 IsDown = false;
+                SetVisualsActive(true);
+                SetCollidersEnabled(true);
                 Health.Revive();
-                SetPresent(true);
             }
         }
 
-        private void SetPresent(bool present)
+        private void SetCollidersEnabled(bool enabledState)
         {
             foreach (Collider2D col in GetComponents<Collider2D>())
             {
-                col.enabled = present;
+                col.enabled = enabledState;
             }
+        }
+
+        private void SetVisualsActive(bool active)
+        {
+            _visualsHidden = !active;
             for (int i = 0; i < transform.childCount; i++)
             {
-                transform.GetChild(i).gameObject.SetActive(present);
+                transform.GetChild(i).gameObject.SetActive(active);
             }
         }
     }

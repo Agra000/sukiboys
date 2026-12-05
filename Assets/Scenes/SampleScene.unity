@@ -64878,7 +64878,7 @@ MonoBehaviour:
   forestChestCount: 12
   minChestSpacing: 4.2
   spawnCoverTestDummies: 1
-  coverTestDummyCount: 6
+  coverTestDummyCount: 10
   spawnSeed: 2026
   chestAnimatorController: {fileID: 9100000, guid: 4fdf43bf434283b47ab8e001ffd4ff29, type: 2}
   chestClosedSprite: {fileID: 1676368172, guid: a36a99cd8f83dd747b3c0cc1ed6c3586, type: 3}

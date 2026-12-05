@@ -48,10 +48,20 @@ namespace Sukiboys.Combat
         public bool IsInvulnerable { get; set; }
         public DamageInfo LastDamage { get; private set; }
 
+        /// <summary>Global notification fired whenever any HealthSystem receives damage (used by HUD damage popups).</summary>
+        public static event Action<HealthSystem, DamageInfo> OnAnyDamaged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            OnAnyDamaged = null;
+        }
+
         /// <summary>(current, max)</summary>
         public event Action<float, float> OnHealthChanged;
         public event Action<DamageInfo> OnDamaged;
         public event Action<DamageInfo> OnDied;
+        public event Action OnRevived;
 
         private void Awake()
         {
@@ -99,6 +109,7 @@ namespace Sukiboys.Combat
 
             OnHealthChanged?.Invoke(_currentHealth, maxHealth);
             OnDamaged?.Invoke(info);
+            OnAnyDamaged?.Invoke(this, info);
 
             if (_currentHealth <= 0f)
             {
@@ -138,6 +149,7 @@ namespace Sukiboys.Combat
             _isDead = false;
             _currentHealth = maxHealth;
             OnHealthChanged?.Invoke(_currentHealth, maxHealth);
+            OnRevived?.Invoke();
         }
 
         private void TriggerFlash()
