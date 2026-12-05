@@ -14,13 +14,16 @@ namespace Sukiboys.Core
 
         [Tooltip("Optional real art for the body. When set it replaces the sample circle (tinted white).")]
         [SerializeField] private Sprite customBodySprite;
+        [SerializeField] private bool useWhiteTint;
+        [SerializeField] private bool showFacingPointer = true;
 
         private bool _initialized;
         private SpriteRenderer _bodyRenderer;
+        private SpriteRenderer _pointerRenderer;
         private Transform _facingPivot;
 
         public SpriteRenderer BodyRenderer => _bodyRenderer;
-        public Color BodyColor => customBodySprite != null ? Color.white : bodyColor;
+        public Color BodyColor => (customBodySprite != null || useWhiteTint) ? Color.white : bodyColor;
         public Transform FacingPivot => _facingPivot;
         public float BodyScale => bodyScale;
 
@@ -40,8 +43,38 @@ namespace Sukiboys.Core
         public void SetCustomBodySprite(Sprite sprite)
         {
             customBodySprite = sprite;
+            useWhiteTint = sprite != null;
             _initialized = false;
             EnsureVisuals();
+        }
+
+        public void SetUseWhiteTint(bool whiteTint)
+        {
+            useWhiteTint = whiteTint;
+            if (_bodyRenderer != null)
+            {
+                Color c = BodyColor;
+                c.a = _bodyRenderer.color.a;
+                _bodyRenderer.color = c;
+            }
+        }
+
+        public void SetBodyScale(float scale)
+        {
+            bodyScale = scale;
+            if (_bodyRenderer != null)
+            {
+                _bodyRenderer.transform.localScale = new Vector3(bodyScale, bodyScale, 1f);
+            }
+        }
+
+        public void SetPointerVisible(bool visible)
+        {
+            showFacingPointer = visible;
+            if (_pointerRenderer != null)
+            {
+                _pointerRenderer.enabled = visible;
+            }
         }
 
         public void EnsureVisuals()
@@ -85,12 +118,13 @@ namespace Sukiboys.Core
             Transform pointerT = FindOrCreateChild("Pointer", pivotT);
             pointerT.localPosition = new Vector3(bodyScale * 0.62f, 0f, 0f);
             pointerT.localScale = new Vector3(0.32f, 0.28f, 1f);
-            SampleSpriteFactory.ConfigureRenderer(
+            _pointerRenderer = SampleSpriteFactory.ConfigureRenderer(
                 pointerT.gameObject,
                 SampleShapeType.Triangle,
                 indicatorColor,
                 SortingOrders.CharacterFacing
             );
+            _pointerRenderer.enabled = showFacingPointer;
 
             TopDownMover mover = GetComponent<TopDownMover>();
             if (mover != null)

@@ -2,6 +2,7 @@ using Sukiboys.Combat;
 using Sukiboys.Items;
 using Sukiboys.Movement;
 using Sukiboys.Player;
+using Sukiboys.World;
 using UnityEngine;
 
 namespace Sukiboys.Core
@@ -51,6 +52,8 @@ namespace Sukiboys.Core
             GetOrAdd<HungerSystem>(go);
             GetOrAdd<InventorySystem>(go);
             GetOrAdd<PlayerInteractionController>(go);
+            GetOrAdd<BoyCharacterAnimator>(go);
+            GetOrAdd<ObstacleRaycastSensor>(go);
         }
 
         public static void EnsurePhysics(GameObject go)

@@ -33,7 +33,7 @@ namespace Sukiboys.Core
         public const int Projectile = 30;
         public const int CanopyBase = 50;
         public const int CanopyHighlight = 52;
-        public const int WorldUIBg = 70;
-        public const int WorldUIFill = 72;
+        public const int WorldUIBg = 2000;
+        public const int WorldUIFill = 2002;
     }
 }
