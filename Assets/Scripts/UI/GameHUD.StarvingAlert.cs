@@ -47,10 +47,10 @@ namespace Sukiboys.UI
             _starvingVignette.raycastTarget = false;
             _starvingVignette.gameObject.SetActive(false);
 
-            // 2. Prominent top-center warning banner.
+            // 2. Prominent top-center warning banner (positioned cleanly below MatchHeader & Grace banner).
             _starvingBannerRect = CreateRect("StarvingAlertBanner", _root,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -32f), new Vector2(600f, 84f));
+                new Vector2(0f, -110f), new Vector2(600f, 84f));
             _starvingBannerBorder = AddImage(_starvingBannerRect.gameObject, StarvingBorderColor);
 
             RectTransform inner = CreateRect("Inner", _starvingBannerRect, Vector2.zero, Vector2.one,

@@ -50,11 +50,14 @@ namespace Sukiboys.Combat
 
         /// <summary>Global notification fired whenever any HealthSystem receives damage (used by HUD damage popups).</summary>
         public static event Action<HealthSystem, DamageInfo> OnAnyDamaged;
+        /// <summary>Global notification fired whenever any HealthSystem restores health (used by world heal effects).</summary>
+        public static event Action<HealthSystem, float> OnAnyHealed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             OnAnyDamaged = null;
+            OnAnyHealed = null;
         }
 
         /// <summary>(current, max)</summary>
@@ -134,6 +137,7 @@ namespace Sukiboys.Combat
             if (healed > 0f)
             {
                 OnHealthChanged?.Invoke(_currentHealth, maxHealth);
+                OnAnyHealed?.Invoke(this, healed);
             }
             return healed;
         }

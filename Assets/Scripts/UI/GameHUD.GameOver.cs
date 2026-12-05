@@ -14,6 +14,7 @@ namespace Sukiboys.UI
         private const float GameOverFadeSeconds = 0.5f;
 
         private CanvasGroup _gameOverGroup;
+        private Text _gameOverTitle;
         private Text _gameOverCause;
         private Text _gameOverTime;
 
@@ -24,10 +25,10 @@ namespace Sukiboys.UI
             AddImage(panel.gameObject, new Color(0f, 0f, 0f, 0.7f));
             _gameOverGroup = panel.gameObject.AddComponent<CanvasGroup>();
 
-            Text title = CreateText("Title", panel, "GAME OVER", 96, new Color(0.92f, 0.2f, 0.2f, 1f), TextAnchor.MiddleCenter);
-            title.fontStyle = FontStyle.Bold;
-            title.rectTransform.anchoredPosition = new Vector2(0f, 150f);
-            title.rectTransform.sizeDelta = new Vector2(1000f, 120f);
+            _gameOverTitle = CreateText("Title", panel, "GAME OVER", 96, new Color(0.92f, 0.2f, 0.2f, 1f), TextAnchor.MiddleCenter);
+            _gameOverTitle.fontStyle = FontStyle.Bold;
+            _gameOverTitle.rectTransform.anchoredPosition = new Vector2(0f, 150f);
+            _gameOverTitle.rectTransform.sizeDelta = new Vector2(1000f, 120f);
 
             _gameOverCause = CreateText("Cause", panel, "", 34, Color.white, TextAnchor.MiddleCenter);
             _gameOverCause.rectTransform.anchoredPosition = new Vector2(0f, 50f);
@@ -77,8 +78,15 @@ namespace Sukiboys.UI
             if (_gameOverGroup.alpha <= 0f)
             {
                 EnsureEventSystem();
+                if (_gameOverTitle != null)
+                {
+                    SetText(_gameOverTitle, controller.IsVictory ? "VICTORY!" : "GAME OVER");
+                    _gameOverTitle.color = controller.IsVictory
+                        ? new Color(1f, 0.84f, 0.22f, 1f)
+                        : new Color(0.92f, 0.2f, 0.2f, 1f);
+                }
                 SetText(_gameOverCause, controller.DeathSummary);
-                SetText(_gameOverTime, "Survived " + GameOverController.FormatTime(controller.SurvivalTime));
+                SetText(_gameOverTime, (controller.IsVictory ? "Match Time " : "Survived ") + GameOverController.FormatTime(controller.SurvivalTime));
                 SetInteractionPrompt(null);
             }
 

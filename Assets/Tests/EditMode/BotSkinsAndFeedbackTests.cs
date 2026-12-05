@@ -64,7 +64,7 @@ namespace Sukiboys.Tests.EditMode
         [Test]
         public void CreateBot_UsesRequestedNonBoySkinAndAttachesPatrolCoverAndHealth()
         {
-            GameObject bot = Track(CharacterFactory.CreateBot("Knight", new Vector2(4f, 3f), null, true, 0));
+            GameObject bot = Track(CharacterFactory.CreateBot("Knight", new Vector2(4f, 3f), null, true, 0, false));
 
             Assert.AreEqual("Bot_Knight", bot.name);
             Assert.AreEqual(GameLayers.Combatant, bot.layer);
@@ -87,7 +87,7 @@ namespace Sukiboys.Tests.EditMode
         [Test]
         public void BotPatrolController_SteersWhenAliveAndStopsWhenDead()
         {
-            GameObject bot = Track(CharacterFactory.CreateBot("Hunter", new Vector2(2f, 2f), null, true, 1));
+            GameObject bot = Track(CharacterFactory.CreateBot("Hunter", new Vector2(2f, 2f), null, true, 1, false));
             TopDownMover mover = bot.GetComponent<TopDownMover>();
             BotPatrolController patrol = bot.GetComponent<BotPatrolController>();
             HealthSystem health = bot.GetComponent<HealthSystem>();

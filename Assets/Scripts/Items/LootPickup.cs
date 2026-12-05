@@ -204,7 +204,14 @@ namespace Sukiboys.Items
             }
 
             Rigidbody2D body = other.attachedRigidbody;
-            InventorySystem inventory = body != null ? body.GetComponent<InventorySystem>() : other.GetComponent<InventorySystem>();
+            GameObject collector = body != null ? body.gameObject : other.gameObject;
+            Combat.HealthSystem health = collector.GetComponent<Combat.HealthSystem>();
+            if (health != null && health.IsDead)
+            {
+                return;
+            }
+
+            InventorySystem inventory = collector.GetComponent<InventorySystem>();
             if (inventory != null && inventory.AutoPickup && inventory.CanAccept(item))
             {
                 TryCollect(inventory);

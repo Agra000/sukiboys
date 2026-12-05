@@ -47,6 +47,7 @@ namespace Sukiboys.World
 
         private readonly List<TreeCover> _trees = new List<TreeCover>();
         private readonly List<Vector2> _lootPositions = new List<Vector2>();
+        private readonly List<GameObject> _spawnedBots = new List<GameObject>();
         private Transform _lootRoot;
         private Transform _viewer;
         private bool _built;
@@ -55,6 +56,7 @@ namespace Sukiboys.World
         public float BorderThickness => borderThickness;
         public float CloseRevealRadius => closeRevealRadius;
         public IReadOnlyList<TreeCover> Trees => _trees;
+        public IReadOnlyList<GameObject> SpawnedBots => _spawnedBots;
         public float CornucopiaRadius => cornucopiaRadius;
         public Transform LootRoot => _lootRoot;
 
@@ -414,20 +416,22 @@ namespace Sukiboys.World
 
         private void CreateCoverTestDummies()
         {
+            _spawnedBots.Clear();
             GameObject botRoot = new GameObject("Bots");
             botRoot.transform.SetParent(transform, false);
 
             int desired = spawnAllBotSkins ? CharacterSkinCatalog.BotCount : coverTestDummyCount;
-            int count = Mathf.Min(desired, _trees.Count);
-            for (int i = 0; i < count; i++)
-            {
-                TreeCover tree = _trees[i];
-                Vector2 treePos = tree.transform.position;
-                Vector2 awayFromCenter = treePos.sqrMagnitude > 0.01f ? treePos.normalized : Vector2.right;
-                Vector2 botPos = treePos + awayFromCenter * (tree.OccluderRadius + 1.25f);
+            int totalRingSlots = desired + 1;
+            float stepDeg = 360f / Mathf.Max(1, totalRingSlots);
+            float ringRadius = MatchController.DefaultCornucopiaRingRadius;
 
+            for (int i = 0; i < desired; i++)
+            {
+                float angleRad = (-90f + (i + 1) * stepDeg) * Mathf.Deg2Rad;
+                Vector2 botPos = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad)) * ringRadius;
                 string skin = CharacterSkinCatalog.GetBotSkin(i);
-                CharacterFactory.CreateBot(skin, botPos, botRoot.transform, false, i);
+                GameObject bot = CharacterFactory.CreateBot(skin, botPos, botRoot.transform, false, i, true);
+                _spawnedBots.Add(bot);
             }
         }
     }

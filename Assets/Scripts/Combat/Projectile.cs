@@ -141,6 +141,11 @@ namespace Sukiboys.Combat
                 return false; // loot, tree LOS occluders, other arrows, water
             }
 
+            if (!MatchController.IsCombatAllowedStatic)
+            {
+                return false;
+            }
+
             HealthSystem health = FindHealth(other);
             if (health == null || health.IsDead || (_shooter != null && health.gameObject == _shooter))
             {

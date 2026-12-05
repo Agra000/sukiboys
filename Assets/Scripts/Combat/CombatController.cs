@@ -113,7 +113,7 @@ namespace Sukiboys.Combat
         public bool TryAttack(float time)
         {
             WeaponData weapon = ActiveWeapon;
-            if (weapon == null || !GameplayState.IsActive || (Health != null && Health.IsDead) || !IsReady(time))
+            if (weapon == null || !GameplayState.IsActive || !MatchController.IsCombatAllowedStatic || (Health != null && Health.IsDead) || !IsReady(time))
             {
                 return false;
             }
