@@ -31,6 +31,7 @@ namespace Sukiboys.UI
         private RectTransform _healthFill;
         private Text _healthValue;
         private RectTransform _hungerFill;
+        private Image _hungerFillImage;
         private Text _hungerValue;
         private GameObject _starvingBadge;
         private Image _starvingBadgeImage;
@@ -70,6 +71,7 @@ namespace Sukiboys.UI
 
         private void OnDestroy()
         {
+            CleanupDamageNumbersLayer();
             Unbind();
             if (Instance == this)
             {
@@ -148,19 +150,23 @@ namespace Sukiboys.UI
             gameObject.AddComponent<GraphicRaycaster>();
             _root = (RectTransform)transform;
 
+            BuildDamageNumbersLayer();
+            BuildStarvingAlert();
             BuildVitalsPanel();
             BuildHotbar();
             BuildHintBar();
-            BuildExtraPanels();
+            BuildGameOverPanel();
         }
 
-        /// <summary>Hook for later HUD sections (match info, kill feed, overlays).</summary>
-        partial void BuildExtraPanelsInternal();
+        partial void BuildDamageNumbersLayer();
+        partial void UpdateDamageNumbersLayer();
+        partial void CleanupDamageNumbersLayer();
 
-        private void BuildExtraPanels()
-        {
-            BuildExtraPanelsInternal();
-        }
+        partial void BuildStarvingAlert();
+        partial void UpdateStarvingAlert();
+
+        partial void BuildGameOverPanel();
+        partial void UpdateGameOverPanel();
 
         private void BuildVitalsPanel()
         {
@@ -168,8 +174,8 @@ namespace Sukiboys.UI
                 new Vector2(24f, -24f), new Vector2(460f, 152f));
             AddImage(panel.gameObject, PanelColor);
 
-            BuildBarRow(panel, "HP", -18f, HealthColor, out _healthFill, out _healthValue);
-            BuildBarRow(panel, "HUNGER", -60f, HungerColor, out _hungerFill, out _hungerValue);
+            BuildBarRow(panel, "HP", -18f, HealthColor, out _healthFill, out _, out _healthValue);
+            BuildBarRow(panel, "HUNGER", -60f, HungerColor, out _hungerFill, out _hungerFillImage, out _hungerValue);
 
             _starvingBadge = CreateBadge(panel, "StarvingBadge", "STARVING!", new Vector2(16f, -104f), new Color(0.75f, 0.08f, 0.08f, 0.95f), out _starvingBadgeImage);
             _starvingBadge.SetActive(false);
@@ -178,7 +184,7 @@ namespace Sukiboys.UI
             _coverBadge.SetActive(false);
         }
 
-        private void BuildBarRow(RectTransform panel, string label, float y, Color fillColor, out RectTransform fill, out Text value)
+        private void BuildBarRow(RectTransform panel, string label, float y, Color fillColor, out RectTransform fill, out Image fillImage, out Text value)
         {
             Text labelText = CreateText(label + "Label", panel, label, 20, Color.white, TextAnchor.MiddleLeft);
             SetTopLeft(labelText.rectTransform, new Vector2(16f, y), new Vector2(96f, 32f));
@@ -191,7 +197,7 @@ namespace Sukiboys.UI
             fill = CreateRect("Fill", back, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
             fill.offsetMin = new Vector2(2f, 2f);
             fill.offsetMax = new Vector2(-2f, -2f);
-            AddImage(fill.gameObject, fillColor);
+            fillImage = AddImage(fill.gameObject, fillColor);
 
             value = CreateText(label + "Value", panel, "100", 20, Color.white, TextAnchor.MiddleRight);
             SetTopLeft(value.rectTransform, new Vector2(370f, y), new Vector2(76f, 32f));
@@ -289,14 +295,9 @@ namespace Sukiboys.UI
                 RefreshHotbar();
                 _inventoryDirty = false;
             }
-            UpdateExtraPanels();
-        }
-
-        partial void UpdateExtraPanelsInternal();
-
-        private void UpdateExtraPanels()
-        {
-            UpdateExtraPanelsInternal();
+            UpdateStarvingAlert();
+            UpdateDamageNumbersLayer();
+            UpdateGameOverPanel();
         }
 
         private void UpdateVitals()
