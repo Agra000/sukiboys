@@ -152,6 +152,7 @@ namespace Sukiboys.UI
 
             BuildDamageNumbersLayer();
             BuildStarvingAlert();
+            BuildMatchHeader();
             BuildVitalsPanel();
             BuildHotbar();
             BuildHintBar();
@@ -164,6 +165,9 @@ namespace Sukiboys.UI
 
         partial void BuildStarvingAlert();
         partial void UpdateStarvingAlert();
+
+        partial void BuildMatchHeader();
+        partial void UpdateMatchHeader();
 
         partial void BuildGameOverPanel();
         partial void UpdateGameOverPanel();
@@ -295,6 +299,7 @@ namespace Sukiboys.UI
                 RefreshHotbar();
                 _inventoryDirty = false;
             }
+            UpdateMatchHeader();
             UpdateStarvingAlert();
             UpdateDamageNumbersLayer();
             UpdateGameOverPanel();
