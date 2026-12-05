@@ -60,7 +60,7 @@ namespace Sukiboys.Items
             w.SetBase("weapon_sword", "Sword", "Sword", 1, SampleShapeType.Diamond, new Color(0.8f, 0.84f, 0.9f, 1f), new Vector2(0.75f, 0.75f));
             w.kind = WeaponKind.Melee;
             w.damage = 28f;
-            w.range = 1.45f;
+            w.range = 1.92f; // matches visual sword blade tip reach from HandPosition (holdDistance + gripOffset * heldScale + tip)
             w.attackCooldown = 0.45f;
             w.knockbackForce = 5f;
             w.arcAngle = 110f;

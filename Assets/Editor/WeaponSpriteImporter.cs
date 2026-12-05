@@ -10,11 +10,11 @@ namespace Sukiboys.Editor
     /// </summary>
     public class WeaponSpriteImporter : AssetPostprocessor
     {
-        private const string WeaponFolder = "Assets/Resources/Weapons/";
+        private const string WeaponFolder = ProjectPaths.WeaponResourcesRoot + "/";
 
         public override uint GetVersion()
         {
-            return 2;
+            return 4;
         }
 
         private void OnPreprocessTexture()
@@ -25,7 +25,34 @@ namespace Sukiboys.Editor
             }
 
             TextureImporter importer = (TextureImporter)assetImporter;
+            bool needsUpdate = importer.importSettingsMissing
+                || importer.textureType != TextureImporterType.Sprite
+                || importer.textureShape != TextureImporterShape.Texture2D
+                || importer.spriteImportMode != SpriteImportMode.Single
+                || !Mathf.Approximately(importer.spritePixelsPerUnit, 16f)
+                || importer.filterMode != FilterMode.Point
+                || importer.textureCompression != TextureImporterCompression.Uncompressed
+                || importer.mipmapEnabled
+                || !importer.alphaIsTransparency
+                || !importer.isReadable
+                || importer.wrapMode != TextureWrapMode.Clamp;
+
+            TextureImporterSettings settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            if (settings.spriteAlignment != (int)SpriteAlignment.Center
+                || settings.spriteMeshType != SpriteMeshType.FullRect
+                || settings.textureShape != TextureImporterShape.Texture2D)
+            {
+                needsUpdate = true;
+            }
+
+            if (!needsUpdate)
+            {
+                return;
+            }
+
             importer.textureType = TextureImporterType.Sprite;
+            importer.textureShape = TextureImporterShape.Texture2D;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = 16f;
             importer.filterMode = FilterMode.Point;
@@ -35,8 +62,7 @@ namespace Sukiboys.Editor
             importer.isReadable = true;
             importer.wrapMode = TextureWrapMode.Clamp;
 
-            TextureImporterSettings settings = new TextureImporterSettings();
-            importer.ReadTextureSettings(settings);
+            settings.textureShape = TextureImporterShape.Texture2D;
             settings.spriteAlignment = (int)SpriteAlignment.Center;
             settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);

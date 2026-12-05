@@ -14,11 +14,11 @@ namespace Sukiboys.Editor
     /// </summary>
     public static class CuteFantasyAssetSetupEditor
     {
-        public const string PackRoot = "Assets/Cute_Fantasy_Free/Cute_Fantasy_Free";
+        public const string PackRoot = ProjectPaths.CuteFantasyMapRoot;
         public const string TilesPngRoot = PackRoot + "/Tiles";
         public const string DecorPngRoot = PackRoot + "/Outdoor decoration";
-        public const string GeneratedTilesFolder = "Assets/Cute_Fantasy_Free/GeneratedTiles";
-        public const string PaletteFolder = "Assets/Cute_Fantasy_Free/Palettes";
+        public const string GeneratedTilesFolder = ProjectPaths.CuteFantasyMapRoot + "/GeneratedTiles";
+        public const string PaletteFolder = ProjectPaths.CuteFantasyMapRoot + "/Palettes";
         public const string PalettePrefabPath = PaletteFolder + "/CuteFantasy_Palette.prefab";
 
         private static readonly Vector2 CenterPivot = new Vector2(0.5f, 0.5f);
@@ -45,8 +45,8 @@ namespace Sukiboys.Editor
 
             SliceAllCuteFantasyTextures();
 
-            EnsureFolder(GeneratedTilesFolder);
-            EnsureFolder(PaletteFolder);
+            ProjectPaths.EnsureFolder(GeneratedTilesFolder);
+            ProjectPaths.EnsureFolder(PaletteFolder);
 
             List<TileBase> terrainPaletteTiles = new List<TileBase>();
             List<TileBase> decorPaletteTiles = new List<TileBase>();
@@ -509,17 +509,6 @@ namespace Sukiboys.Editor
             for (int i = 0; i < items.Length; i++)
             {
                 if (items[i] != null) list.Add(items[i]);
-            }
-        }
-
-        private static void EnsureFolder(string assetPath)
-        {
-            if (AssetDatabase.IsValidFolder(assetPath)) return;
-            string parent = Path.GetDirectoryName(assetPath)?.Replace("\\", "/");
-            string name = Path.GetFileName(assetPath);
-            if (!string.IsNullOrEmpty(parent) && !string.IsNullOrEmpty(name))
-            {
-                AssetDatabase.CreateFolder(parent, name);
             }
         }
     }

@@ -74,6 +74,7 @@ namespace Sukiboys.Core
             if (_pointerRenderer != null)
             {
                 _pointerRenderer.enabled = visible;
+                _pointerRenderer.gameObject.SetActive(visible);
             }
         }
 

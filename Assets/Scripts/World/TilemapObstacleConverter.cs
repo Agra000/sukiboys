@@ -32,7 +32,8 @@ namespace Sukiboys.World
         [SerializeField] private int forestChestCount = 12;
         [SerializeField] private float minChestSpacing = 4.2f;
         [SerializeField] private bool spawnCoverTestDummies = true;
-        [SerializeField] private int coverTestDummyCount = 6;
+        [SerializeField] private bool spawnAllBotSkins = true;
+        [SerializeField] private int coverTestDummyCount = 10;
         [SerializeField] private int spawnSeed = 2026;
 
         [Header("Chest Visuals (Optional Scene Overrides)")]
@@ -422,13 +423,19 @@ namespace Sukiboys.World
 
         private void SpawnCoverDummies()
         {
+            int targetCount = spawnAllBotSkins ? CharacterSkinCatalog.BotCount : coverTestDummyCount;
+            if (targetCount <= 0)
+            {
+                return;
+            }
+
             List<ChibiForestObstacle> coverObstacles = new List<ChibiForestObstacle>();
             for (int i = 0; i < _obstacles.Count; i++)
             {
                 if (_obstacles[i] != null && _obstacles[i].HasCover && _obstacles[i].Kind != ObstacleKind.Building)
                 {
                     Vector2 p = _obstacles[i].transform.position;
-                    if (p.magnitude > cornucopiaRadius && p.magnitude < 18f)
+                    if (p.magnitude > cornucopiaRadius && p.magnitude < 25f)
                     {
                         coverObstacles.Add(_obstacles[i]);
                     }
@@ -437,25 +444,88 @@ namespace Sukiboys.World
 
             coverObstacles.Sort((a, b) => a.transform.position.sqrMagnitude.CompareTo(b.transform.position.sqrMagnitude));
 
-            GameObject dummyRoot = new GameObject("CoverTestDummies");
-            dummyRoot.transform.SetParent(transform, false);
+            GameObject botRoot = new GameObject("Bots");
+            botRoot.transform.SetParent(transform, false);
 
-            int placed = 0;
-            for (int i = 0; i < coverObstacles.Count && placed < coverTestDummyCount; i++)
+            List<Vector2> placedPositions = new List<Vector2>(targetCount);
+            const float minBotSpacing = 3.2f;
+            float[] angleOffsets = { 0f, 35f, -35f, 75f, -75f };
+
+            for (int i = 0; i < coverObstacles.Count && placedPositions.Count < targetCount; i++)
             {
                 ChibiForestObstacle obs = coverObstacles[i];
                 Vector2 obsPos = obs.transform.position;
                 Vector2 away = obsPos.sqrMagnitude > 0.01f ? obsPos.normalized : Vector2.right;
-                Vector2 dummyPos = obsPos + new Vector2(0f, 0.55f) + away * (obs.OccluderRadius + 1.15f);
+                float standDist = obs.OccluderRadius + 1.25f;
 
-                if (Physics2D.OverlapCircle(dummyPos, 0.45f, GameLayers.ObstacleMask) != null)
+                for (int a = 0; a < angleOffsets.Length; a++)
                 {
-                    continue;
-                }
+                    float rad = angleOffsets[a] * Mathf.Deg2Rad;
+                    float cos = Mathf.Cos(rad);
+                    float sin = Mathf.Sin(rad);
+                    Vector2 dir = new Vector2(away.x * cos - away.y * sin, away.x * sin + away.y * cos);
+                    Vector2 candidate = obsPos + new Vector2(0f, 0.55f) + dir * standDist;
 
-                CharacterFactory.CreateTrainingDummy($"CoverDummy_{placed + 1}", dummyPos, dummyRoot.transform);
-                placed++;
+                    if (!IsValidBotSpawn(candidate, placedPositions, minBotSpacing))
+                    {
+                        continue;
+                    }
+
+                    int botIndex = placedPositions.Count;
+                    string skin = CharacterSkinCatalog.GetBotSkin(botIndex);
+                    CharacterFactory.CreateBot(skin, candidate, botRoot.transform, true, botIndex);
+                    placedPositions.Add(candidate);
+                    break;
+                }
             }
+
+            // Guarantee all 10 bot skins spawn even if fewer than 10 cover trees had clear spots.
+            if (placedPositions.Count < targetCount)
+            {
+                System.Random rng = new System.Random(spawnSeed + 7919);
+                for (int attempt = 0; attempt < 200 && placedPositions.Count < targetCount; attempt++)
+                {
+                    float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                    float radius = Mathf.Lerp(cornucopiaRadius + 2f, Mathf.Min(mapWidth, mapHeight) * 0.42f, (float)rng.NextDouble());
+                    Vector2 candidate = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+
+                    if (!IsValidBotSpawn(candidate, placedPositions, minBotSpacing))
+                    {
+                        continue;
+                    }
+
+                    int botIndex = placedPositions.Count;
+                    string skin = CharacterSkinCatalog.GetBotSkin(botIndex);
+                    CharacterFactory.CreateBot(skin, candidate, botRoot.transform, true, botIndex);
+                    placedPositions.Add(candidate);
+                }
+            }
+        }
+
+        private bool IsValidBotSpawn(Vector2 candidate, List<Vector2> existing, float minSpacing)
+        {
+            float halfW = mapWidth * 0.5f - borderThickness - 1.2f;
+            float halfH = mapHeight * 0.5f - borderThickness - 1.2f;
+            if (Mathf.Abs(candidate.x) > halfW || Mathf.Abs(candidate.y) > halfH)
+            {
+                return false;
+            }
+
+            if (Physics2D.OverlapCircle(candidate, 0.55f, GameLayers.ObstacleMask) != null)
+            {
+                return false;
+            }
+
+            float minSq = minSpacing * minSpacing;
+            for (int i = 0; i < existing.Count; i++)
+            {
+                if ((candidate - existing[i]).sqrMagnitude < minSq)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

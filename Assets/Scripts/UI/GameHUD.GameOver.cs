@@ -17,17 +17,7 @@ namespace Sukiboys.UI
         private Text _gameOverCause;
         private Text _gameOverTime;
 
-        partial void BuildExtraPanelsInternal()
-        {
-            BuildGameOverPanel();
-        }
-
-        partial void UpdateExtraPanelsInternal()
-        {
-            UpdateGameOverPanel();
-        }
-
-        private void BuildGameOverPanel()
+        partial void BuildGameOverPanel()
         {
             RectTransform panel = CreateRect("GameOverPanel", _root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             Stretch(panel);
@@ -72,7 +62,7 @@ namespace Sukiboys.UI
             SetGameOverVisible(0f);
         }
 
-        private void UpdateGameOverPanel()
+        partial void UpdateGameOverPanel()
         {
             GameOverController controller = GameOverController.Instance;
             if (_gameOverGroup == null || controller == null || !controller.IsOverlayVisible)

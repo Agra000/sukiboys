@@ -68,13 +68,19 @@ namespace Sukiboys.Player
             }
 
             Camera cam = targetCamera != null ? targetCamera : Camera.main;
-            if (cam == null)
+            if (cam == null || cam.pixelWidth <= 0 || cam.pixelHeight <= 0)
             {
                 return;
             }
 
             Vector2 screenPos = mouse.position.ReadValue();
-            Vector3 worldPos = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
+            if (!float.IsFinite(screenPos.x) || !float.IsFinite(screenPos.y) || !cam.pixelRect.Contains(screenPos))
+            {
+                return;
+            }
+
+            float zDepth = Mathf.Clamp(-cam.transform.position.z, cam.nearClipPlane + 0.01f, cam.farClipPlane - 0.01f);
+            Vector3 worldPos = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, zDepth));
             _mover.SetAimPoint(worldPos);
         }
     }

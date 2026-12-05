@@ -158,9 +158,11 @@ namespace Sukiboys.Combat
             filter.SetLayerMask(GameLayers.CombatantMask);
             filter.useTriggers = true;
 
+            float effectiveRange = GetEffectiveMeleeRange(weapon);
+
             OverlapResults.Clear();
             HitThisSwing.Clear();
-            Physics2D.OverlapCircle(origin, weapon.range + targetBodyRadius, filter, OverlapResults);
+            Physics2D.OverlapCircle(origin, effectiveRange + targetBodyRadius, filter, OverlapResults);
 
             int hits = 0;
             for (int i = 0; i < OverlapResults.Count; i++)
@@ -189,11 +191,38 @@ namespace Sukiboys.Combat
             return hits;
         }
 
+        /// <summary>
+        /// Effective melee reach from HandPosition, synchronized with the held weapon sprite's visual tip
+        /// so the very tip of the blade always connects with enemies it visually touches.
+        /// </summary>
+        public float GetEffectiveMeleeRange(WeaponData weapon)
+        {
+            if (weapon == null)
+            {
+                return 0f;
+            }
+
+            float scale = weapon.HasCustomIcon ? weapon.heldScale : 1f;
+            float tipFromCenter = 0.5f * scale;
+            Sprite icon = weapon.CustomIcon;
+            if (icon != null)
+            {
+                // Diagonal sprites (e.g., 45 deg Sword) extend along the sprite's forward axis.
+                Vector2 halfExtents = icon.bounds.extents * scale;
+                float rad = weapon.spriteForwardAngle * Mathf.Deg2Rad;
+                tipFromCenter = Mathf.Abs(Mathf.Cos(rad)) * halfExtents.x + Mathf.Abs(Mathf.Sin(rad)) * halfExtents.y;
+            }
+
+            float visualTipReach = holdDistance + weapon.gripOffset * scale + tipFromCenter;
+            return Mathf.Max(weapon.range, visualTipReach);
+        }
+
         public bool IsInMeleeCone(Vector2 origin, Vector2 aimDir, Vector2 targetPos, WeaponData weapon)
         {
             Vector2 toTarget = targetPos - origin;
             float dist = toTarget.magnitude;
-            if (dist - targetBodyRadius > weapon.range)
+            float effectiveRange = GetEffectiveMeleeRange(weapon);
+            if (dist - targetBodyRadius > effectiveRange)
             {
                 return false;
             }
@@ -201,7 +230,10 @@ namespace Sukiboys.Combat
             {
                 return true; // bodies touching always connect
             }
-            return Vector2.Angle(aimDir, toTarget) <= weapon.arcAngle * 0.5f;
+
+            // Include the target body's angular radius so grazing the edge of a bot with the blade still connects.
+            float bodyHalfAngle = Mathf.Asin(Mathf.Clamp01(targetBodyRadius / dist)) * Mathf.Rad2Deg;
+            return Vector2.Angle(aimDir, toTarget) <= weapon.arcAngle * 0.5f + bodyHalfAngle;
         }
 
         public Projectile FireProjectile(WeaponData weapon, Vector2 origin, Vector2 aim)

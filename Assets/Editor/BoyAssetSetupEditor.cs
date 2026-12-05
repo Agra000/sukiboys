@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
+using Sukiboys.Core;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.U2D.Sprites;
@@ -8,34 +8,125 @@ using UnityEngine;
 
 namespace Sukiboys.Editor
 {
+    /// <summary>
+    /// Slices 16x16 4-directional character sprite sheets (Boy + all Bot skins)
+    /// and builds AnimationClips + AnimatorControllers in Assets/Resources/Characters/<Name>/.
+    /// </summary>
+    [InitializeOnLoad]
     public static class BoyAssetSetupEditor
     {
-        public const string BoyAnimFolder = "Assets/Boy/SeparateAnim";
-        public const string ClipsFolder = "Assets/Animations/Boy";
-        public const string ControllerResourcesFolder = "Assets/Resources/Boy";
+        public const string BoyAnimFolder = ProjectPaths.CharactersArtRoot + "/Boy/SeparateAnim";
+        public const string ClipsFolder = ProjectPaths.CharacterAnimationsRoot + "/Boy";
+        public const string ControllerResourcesFolder = ProjectPaths.CharacterResourcesRoot + "/Boy";
         public const string ControllerAssetPath = ControllerResourcesFolder + "/BoyAnimatorController.controller";
 
+        private const string AutoSetupSessionKey = "Sukiboys_AutoSetupAllCharacterSkins_v2";
         private static readonly string[] Directions = { "Down", "Up", "Left", "Right" };
-        private static readonly Vector2 BoyPivot = new Vector2(0.5f, 0.12f);
+        private static readonly Vector2 CharacterPivot = new Vector2(0.5f, 0.12f);
+
+        static BoyAssetSetupEditor()
+        {
+            EditorApplication.delayCall += EnsureMissingBotControllersOnEditorLoad;
+        }
+
+        private static void EnsureMissingBotControllersOnEditorLoad()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode)
+            {
+                return;
+            }
+            if (SessionState.GetBool(AutoSetupSessionKey, false))
+            {
+                return;
+            }
+
+            bool anyMissing = LoadCharacterController(CharacterSkinCatalog.PlayerSkinName) == null;
+            if (!anyMissing)
+            {
+                for (int i = 0; i < CharacterSkinCatalog.BotSkinNames.Length; i++)
+                {
+                    if (LoadCharacterController(CharacterSkinCatalog.BotSkinNames[i]) == null)
+                    {
+                        anyMissing = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!anyMissing)
+            {
+                return;
+            }
+
+            SessionState.SetBool(AutoSetupSessionKey, true);
+            Debug.Log("[Sukiboys] Missing character AnimatorControllers detected. Auto-generating Boy + 10 Bot skins...");
+            SetupAllCharacterSpritesAndAnimators();
+        }
 
         [MenuItem("Sukiboys/2. Setup Boy Sprites & Animator")]
         public static void SetupBoySpritesAndAnimator()
         {
-            SliceBoySheets();
-            EnsureFolder("Assets/Animations");
-            EnsureFolder(ClipsFolder);
-            EnsureFolder("Assets/Resources");
-            EnsureFolder(ControllerResourcesFolder);
+            SetupCharacterSpritesAndAnimator(CharacterSkinCatalog.PlayerSkinName);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
 
-            Dictionary<string, Sprite> idleSprites = LoadSpritesByName(BoyAnimFolder + "/Idle.png");
-            Dictionary<string, Sprite> walkSprites = LoadSpritesByName(BoyAnimFolder + "/Walk.png");
-            Dictionary<string, Sprite> attackSprites = LoadSpritesByName(BoyAnimFolder + "/Attack.png");
-            Sprite deadSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BoyAnimFolder + "/Dead.png");
+        [MenuItem("Sukiboys/Setup All Character Skins & Animators (Boy + 10 Bots)")]
+        public static void SetupAllCharacterSpritesAndAnimators()
+        {
+            int succeeded = 0;
+
+            if (SetupCharacterSpritesAndAnimator(CharacterSkinCatalog.PlayerSkinName))
+            {
+                succeeded++;
+            }
+
+            for (int i = 0; i < CharacterSkinCatalog.BotSkinNames.Length; i++)
+            {
+                if (SetupCharacterSpritesAndAnimator(CharacterSkinCatalog.BotSkinNames[i]))
+                {
+                    succeeded++;
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            int total = 1 + CharacterSkinCatalog.BotSkinNames.Length;
+            Debug.Log($"[Sukiboys] Finished setting up character skins & animators: {succeeded}/{total} ready.");
+        }
+
+        public static bool SetupCharacterSpritesAndAnimator(string characterName)
+        {
+            if (string.IsNullOrEmpty(characterName))
+            {
+                return false;
+            }
+
+            string animFolder = $"{ProjectPaths.CharactersArtRoot}/{characterName}/SeparateAnim";
+            string clipsFolder = $"{ProjectPaths.CharacterAnimationsRoot}/{characterName}";
+            string controllerFolder = $"{ProjectPaths.CharacterResourcesRoot}/{characterName}";
+            string controllerPath = $"{controllerFolder}/{characterName}AnimatorController.controller";
+
+            if (!AssetDatabase.IsValidFolder(animFolder))
+            {
+                Debug.LogError($"[Sukiboys] Character SeparateAnim folder not found at {animFolder}.");
+                return false;
+            }
+
+            SliceCharacterSheets(animFolder);
+            ProjectPaths.EnsureFolder(clipsFolder);
+            ProjectPaths.EnsureFolder(controllerFolder);
+
+            Dictionary<string, Sprite> idleSprites = LoadSpritesByName(animFolder + "/Idle.png");
+            Dictionary<string, Sprite> walkSprites = LoadSpritesByName(animFolder + "/Walk.png");
+            Dictionary<string, Sprite> attackSprites = LoadSpritesByName(animFolder + "/Attack.png");
+            Sprite deadSprite = AssetDatabase.LoadAssetAtPath<Sprite>(animFolder + "/Dead.png");
 
             if (idleSprites.Count < 4 || walkSprites.Count < 16)
             {
-                Debug.LogError($"[Sukiboys] Expected 4 Idle and 16 Walk sprites for Boy, found Idle={idleSprites.Count}, Walk={walkSprites.Count}.");
-                return;
+                Debug.LogError($"[Sukiboys] Expected 4 Idle and 16 Walk sprites for {characterName}, found Idle={idleSprites.Count}, Walk={walkSprites.Count}.");
+                return false;
             }
 
             Dictionary<string, AnimationClip> idleClips = new Dictionary<string, AnimationClip>();
@@ -45,7 +136,7 @@ namespace Sukiboys.Editor
             foreach (string dir in Directions)
             {
                 idleClips[dir] = CreateSpriteClip(
-                    $"{ClipsFolder}/Boy_Idle_{dir}.anim",
+                    $"{clipsFolder}/{characterName}_Idle_{dir}.anim",
                     new[] { idleSprites[$"Idle_{dir}"] },
                     4f,
                     true
@@ -59,7 +150,7 @@ namespace Sukiboys.Editor
                     walkSprites[$"Walk_{dir}_3"]
                 };
                 walkClips[dir] = CreateSpriteClip(
-                    $"{ClipsFolder}/Boy_Walk_{dir}.anim",
+                    $"{clipsFolder}/{characterName}_Walk_{dir}.anim",
                     walkFrames,
                     8f,
                     true
@@ -68,7 +159,7 @@ namespace Sukiboys.Editor
                 if (attackSprites.TryGetValue($"Attack_{dir}", out Sprite atkSprite))
                 {
                     attackClips[dir] = CreateSpriteClip(
-                        $"{ClipsFolder}/Boy_Attack_{dir}.anim",
+                        $"{clipsFolder}/{characterName}_Attack_{dir}.anim",
                         new[] { atkSprite, idleSprites[$"Idle_{dir}"] },
                         10f,
                         false
@@ -79,19 +170,18 @@ namespace Sukiboys.Editor
             AnimationClip deadClip = null;
             if (deadSprite != null)
             {
-                deadClip = CreateSpriteClip($"{ClipsFolder}/Boy_Dead.anim", new[] { deadSprite }, 2f, false);
+                deadClip = CreateSpriteClip($"{clipsFolder}/{characterName}_Dead.anim", new[] { deadSprite }, 2f, false);
             }
 
-            BuildAnimatorController(idleClips, walkClips, attackClips, deadClip);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            Debug.Log("[Sukiboys] Boy sprites sliced (16x16 Point, PPU 16) and AnimatorController built at " + ControllerAssetPath);
+            BuildAnimatorController(controllerPath, idleClips, walkClips, attackClips, deadClip);
+            Debug.Log($"[Sukiboys] {characterName} sprites sliced (16x16 Point, PPU 16) and AnimatorController built at {controllerPath}");
+            return true;
         }
 
-        public static Sprite LoadDefaultIdleSprite()
+        public static Sprite LoadDefaultIdleSprite(string characterName = CharacterSkinCatalog.PlayerSkinName)
         {
-            Dictionary<string, Sprite> idleSprites = LoadSpritesByName(BoyAnimFolder + "/Idle.png");
+            string animFolder = $"{ProjectPaths.CharactersArtRoot}/{characterName}/SeparateAnim";
+            Dictionary<string, Sprite> idleSprites = LoadSpritesByName(animFolder + "/Idle.png");
             if (idleSprites.TryGetValue("Idle_Down", out Sprite down))
             {
                 return down;
@@ -101,19 +191,25 @@ namespace Sukiboys.Editor
 
         public static RuntimeAnimatorController LoadBoyController()
         {
-            return AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerAssetPath);
+            return LoadCharacterController(CharacterSkinCatalog.PlayerSkinName);
         }
 
-        private static void SliceBoySheets()
+        public static RuntimeAnimatorController LoadCharacterController(string characterName)
         {
-            SliceStrip4Directions(BoyAnimFolder + "/Idle.png", "Idle");
-            SliceStrip4Directions(BoyAnimFolder + "/Attack.png", "Attack");
-            SliceStrip4Directions(BoyAnimFolder + "/Jump.png", "Jump");
-            SliceWalkGrid(BoyAnimFolder + "/Walk.png");
-            ConfigureSingleSprite(BoyAnimFolder + "/Dead.png");
-            ConfigureSingleSprite(BoyAnimFolder + "/Item.png");
-            ConfigureSingleSprite(BoyAnimFolder + "/Special1.png");
-            ConfigureSingleSprite(BoyAnimFolder + "/Special2.png");
+            string path = $"{ProjectPaths.CharacterResourcesRoot}/{characterName}/{characterName}AnimatorController.controller";
+            return AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
+        }
+
+        private static void SliceCharacterSheets(string animFolder)
+        {
+            SliceStrip4Directions(animFolder + "/Idle.png", "Idle");
+            SliceStrip4Directions(animFolder + "/Attack.png", "Attack");
+            SliceStrip4Directions(animFolder + "/Jump.png", "Jump");
+            SliceWalkGrid(animFolder + "/Walk.png");
+            ConfigureSingleSprite(animFolder + "/Dead.png");
+            ConfigureSingleSprite(animFolder + "/Item.png");
+            ConfigureSingleSprite(animFolder + "/Special1.png");
+            ConfigureSingleSprite(animFolder + "/Special2.png");
         }
 
         private static void SliceStrip4Directions(string path, string prefix)
@@ -140,7 +236,7 @@ namespace Sukiboys.Editor
                     spriteID = GUID.Generate(),
                     rect = new Rect(col * 16f, 0f, 16f, 16f),
                     alignment = SpriteAlignment.Custom,
-                    pivot = BoyPivot
+                    pivot = CharacterPivot
                 });
             }
 
@@ -177,7 +273,7 @@ namespace Sukiboys.Editor
                         spriteID = GUID.Generate(),
                         rect = new Rect(col * 16f, yBottom, 16f, 16f),
                         alignment = SpriteAlignment.Custom,
-                        pivot = BoyPivot
+                        pivot = CharacterPivot
                     });
                 }
             }
@@ -199,7 +295,7 @@ namespace Sukiboys.Editor
             TextureImporterSettings settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
             settings.spriteAlignment = (int)SpriteAlignment.Custom;
-            settings.spritePivot = BoyPivot;
+            settings.spritePivot = CharacterPivot;
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
         }
@@ -280,17 +376,18 @@ namespace Sukiboys.Editor
         }
 
         private static void BuildAnimatorController(
+            string controllerPath,
             Dictionary<string, AnimationClip> idleClips,
             Dictionary<string, AnimationClip> walkClips,
             Dictionary<string, AnimationClip> attackClips,
             AnimationClip deadClip)
         {
-            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerAssetPath) != null)
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
             {
-                AssetDatabase.DeleteAsset(ControllerAssetPath);
+                AssetDatabase.DeleteAsset(controllerPath);
             }
 
-            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerAssetPath);
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
             controller.AddParameter("MoveX", AnimatorControllerParameterType.Float);
             controller.AddParameter("MoveY", AnimatorControllerParameterType.Float);
             controller.AddParameter("IsMoving", AnimatorControllerParameterType.Bool);
@@ -345,6 +442,12 @@ namespace Sukiboys.Editor
                 anyToDead.duration = 0f;
                 anyToDead.canTransitionToSelf = false;
                 anyToDead.AddCondition(AnimatorConditionMode.If, 0f, "IsDead");
+
+                // Allow respawning bots to transition cleanly back to Idle when revived.
+                AnimatorStateTransition deadToIdle = deadState.AddTransition(idleState);
+                deadToIdle.hasExitTime = false;
+                deadToIdle.duration = 0f;
+                deadToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsDead");
             }
 
             EditorUtility.SetDirty(controller);
@@ -380,20 +483,6 @@ namespace Sukiboys.Editor
                 state.speedParameter = "AnimSpeed";
             }
             return state;
-        }
-
-        private static void EnsureFolder(string assetPath)
-        {
-            if (AssetDatabase.IsValidFolder(assetPath))
-            {
-                return;
-            }
-            string parent = Path.GetDirectoryName(assetPath)?.Replace("\\", "/");
-            string name = Path.GetFileName(assetPath);
-            if (!string.IsNullOrEmpty(parent) && !string.IsNullOrEmpty(name))
-            {
-                AssetDatabase.CreateFolder(parent, name);
-            }
         }
     }
 }
