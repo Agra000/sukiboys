@@ -11,7 +11,8 @@ namespace Sukiboys.Core
         Ring,
         Capsule,
         Diamond,
-        BowArc
+        BowArc,
+        SoftGlow
     }
 
     /// <summary>
@@ -52,6 +53,7 @@ namespace Sukiboys.Core
                 SampleShapeType.Capsule => CreateCapsuleSprite(64, 32),
                 SampleShapeType.Diamond => CreateDiamondSprite(64),
                 SampleShapeType.BowArc => CreateBowArcSprite(64),
+                SampleShapeType.SoftGlow => CreateSoftGlowSprite(64),
                 _ => CreateSquareSprite(32)
             };
 
@@ -252,6 +254,28 @@ namespace Sukiboys.Core
                     bool inBand = dist >= inner && dist <= outer;
                     bool inArc = dist > 0.001f && dx / dist >= minCos;
                     pixels[y * size + x] = inBand && inArc ? Color.white : Color.clear;
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        private static Sprite CreateSoftGlowSprite(int size)
+        {
+            Texture2D tex = CreateTexture(size, size);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float falloff = Mathf.Clamp01(1f - dist);
+                    float alpha = falloff * falloff;
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
                 }
             }
             tex.SetPixels(pixels);

@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Sukiboys.Items
 {
     /// <summary>
-    /// World loot sample object: colored ring + item shape with a light bob.
-    /// Walking over it auto-collects when the inventory has room; Player can press E to swap when full.
+    /// World loot object with Fortnite-style glowing light beam, optional arc launch animation
+    /// when popping out of a chest, auto-pickup when inventory has room, and E swap when full.
     /// </summary>
     [RequireComponent(typeof(CircleCollider2D))]
     public class LootPickup : MonoBehaviour
@@ -23,12 +23,23 @@ namespace Sukiboys.Items
         private Transform _visualRoot;
         private SpriteRenderer _ringRenderer;
         private SpriteRenderer _iconRenderer;
+        private FortniteLootGlow _lootGlow;
         private GameObject _ignoredCollector;
         private float _ignoreUntil;
         private float _bobPhase;
 
+        // Arc launch animation state (when popping out of a LootChest)
+        private bool _isLaunching;
+        private Vector2 _launchStart;
+        private Vector2 _launchEnd;
+        private float _launchArcHeight;
+        private float _launchDuration;
+        private float _launchElapsed;
+
         public ItemData Item => item;
         public int Count => count;
+        public bool IsLaunching => _isLaunching;
+        public FortniteLootGlow LootGlow => _lootGlow;
 
         /// <summary>Every live pickup in the world (destroyed entries pruned).</summary>
         public static IReadOnlyList<LootPickup> All
@@ -110,6 +121,24 @@ namespace Sukiboys.Items
             gameObject.name = item != null ? $"Loot_{item.shortName}" : "Loot_Empty";
         }
 
+        /// <summary>
+        /// Animates the pickup popping out of a chest along a parabolic arc before settling on the ground.
+        /// </summary>
+        public void LaunchArc(Vector2 startPos, Vector2 landingPos, float arcHeight = 1.25f, float duration = 0.45f)
+        {
+            _isLaunching = true;
+            _launchStart = startPos;
+            _launchEnd = landingPos;
+            _launchArcHeight = arcHeight;
+            _launchDuration = Mathf.Max(0.05f, duration);
+            _launchElapsed = 0f;
+            transform.position = new Vector3(startPos.x, startPos.y, 0f);
+            if (_visualRoot != null)
+            {
+                _visualRoot.localScale = Vector3.one * 0.35f;
+            }
+        }
+
         public void IgnoreCollector(GameObject collector, float seconds)
         {
             _ignoredCollector = collector;
@@ -118,7 +147,7 @@ namespace Sukiboys.Items
 
         public bool CanBeCollectedBy(GameObject collector)
         {
-            if (item == null || count <= 0)
+            if (_isLaunching || item == null || count <= 0)
             {
                 return false;
             }
@@ -131,7 +160,7 @@ namespace Sukiboys.Items
         /// </summary>
         public int TryCollect(InventorySystem inventory, bool manual = false)
         {
-            if (inventory == null || item == null || count <= 0)
+            if (inventory == null || item == null || count <= 0 || _isLaunching)
             {
                 return 0;
             }
@@ -169,7 +198,7 @@ namespace Sukiboys.Items
 
         private void OnTriggerStay2D(Collider2D other)
         {
-            if (!GameplayState.IsActive || item == null)
+            if (!GameplayState.IsActive || item == null || _isLaunching)
             {
                 return;
             }
@@ -184,6 +213,33 @@ namespace Sukiboys.Items
 
         private void Update()
         {
+            if (_isLaunching)
+            {
+                _launchElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(_launchElapsed / _launchDuration);
+                Vector2 flatPos = Vector2.Lerp(_launchStart, _launchEnd, t);
+                float arcY = Mathf.Sin(t * Mathf.PI) * _launchArcHeight;
+                transform.position = new Vector3(flatPos.x, flatPos.y, 0f);
+
+                if (_visualRoot != null)
+                {
+                    _visualRoot.localPosition = new Vector3(0f, arcY, 0f);
+                    float scale = Mathf.Lerp(0.35f, 1f, Mathf.SmoothStep(0f, 1f, t));
+                    _visualRoot.localScale = Vector3.one * scale;
+                }
+
+                if (t >= 1f)
+                {
+                    _isLaunching = false;
+                    transform.position = new Vector3(_launchEnd.x, _launchEnd.y, 0f);
+                    if (_visualRoot != null)
+                    {
+                        _visualRoot.localScale = Vector3.one;
+                    }
+                }
+                return;
+            }
+
             if (_visualRoot == null)
             {
                 return;
@@ -219,15 +275,25 @@ namespace Sukiboys.Items
                 return;
             }
 
+            Color rarityColor = FortniteLootGlow.GetRarityColor(item);
+
             Transform ringT = FindOrCreate(_visualRoot, "Ring");
-            ringT.localScale = new Vector3(0.95f, 0.95f, 1f);
-            _ringRenderer = SampleSpriteFactory.ConfigureRenderer(ringT.gameObject, SampleShapeType.Ring, item.PickupRingColor, SortingOrders.LootRing);
+            ringT.localScale = new Vector3(0.92f, 0.92f, 1f);
+            _ringRenderer = SampleSpriteFactory.ConfigureRenderer(ringT.gameObject, SampleShapeType.Ring, rarityColor, SortingOrders.LootRing);
 
             Transform iconT = FindOrCreate(_visualRoot, "Icon");
             iconT.localScale = new Vector3(item.iconScale.x, item.iconScale.y, 1f);
             iconT.localRotation = item.ItemType == ItemType.Weapon ? Quaternion.Euler(0f, 0f, 45f) : Quaternion.identity;
             _iconRenderer = SampleSpriteFactory.ConfigureRenderer(iconT.gameObject, item.shapeType, item.GetIconColor(), SortingOrders.LootItem);
             _iconRenderer.sprite = item.GetIcon();
+
+            // Fortnite-style vertical light beam, aura & rising sparkles
+            _lootGlow = GetComponent<FortniteLootGlow>();
+            if (_lootGlow == null)
+            {
+                _lootGlow = gameObject.AddComponent<FortniteLootGlow>();
+            }
+            _lootGlow.Configure(item);
         }
 
         private static Transform FindOrCreate(Transform parent, string childName)

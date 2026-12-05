@@ -7,10 +7,10 @@ using UnityEngine.Tilemaps;
 namespace Sukiboys.World
 {
     /// <summary>
-    /// Converts tiles painted on Tilemap_Obstacles (using Chibi Forest Terrain Palette) into runtime
-    /// ChibiForestObstacle instances with solid physics colliders, TreeOccluder raycast cover,
-    /// DynamicTreeShadow, canopy fade, and Y-depth sorting — while preserving the Tilemap for Edit Mode painting.
-    /// Also spawns Milestone 3 food loot and cover test dummies on clear ground.
+    /// Converts tiles painted on Tilemap_Obstacles into runtime ChibiForestObstacle instances
+    /// (solid colliders, TreeOccluder raycast cover, DynamicTreeShadow, canopy fade, Y-depth sorting)
+    /// while preserving the Tilemap for Edit Mode Tile Palette painting.
+    /// Packs surrounding world loot into interactive LootChests (2D Chests & Coins) and spawns cover dummies.
     /// </summary>
     public class TilemapObstacleConverter : MonoBehaviour
     {
@@ -24,21 +24,25 @@ namespace Sukiboys.World
         [SerializeField] private float borderThickness = 2.5f;
         [SerializeField] private float cornucopiaRadius = 6f;
         [SerializeField] private float closeRevealRadius = 3.5f;
-        [SerializeField] private float treeShadowLength = 6.8f;
+        [SerializeField] private float treeShadowLength = 7.4f;
 
-        [Header("Food Loot & Cover Dummies")]
-        [SerializeField] private bool spawnFoodLoot = true;
-        [SerializeField] private int cornucopiaFoodCount = 6;
-        [SerializeField] private int forestFoodCount = 20;
-        [SerializeField] private float minLootSpacing = 2.4f;
+        [Header("Loot Chests & Cover Dummies")]
+        [SerializeField] private bool spawnLootInChests = true;
+        [SerializeField] private int cornucopiaChestCount = 4;
+        [SerializeField] private int forestChestCount = 12;
+        [SerializeField] private float minChestSpacing = 4.2f;
         [SerializeField] private bool spawnCoverTestDummies = true;
         [SerializeField] private int coverTestDummyCount = 6;
         [SerializeField] private int spawnSeed = 2026;
 
+        [Header("Chest Visuals (Optional Scene Overrides)")]
+        [SerializeField] private RuntimeAnimatorController chestAnimatorController;
+        [SerializeField] private Sprite chestClosedSprite;
+        [SerializeField] private Sprite chestOpenSprite;
+
         private readonly List<ChibiForestObstacle> _obstacles = new List<ChibiForestObstacle>();
-        private readonly List<Vector2> _lootPositions = new List<Vector2>();
+        private readonly List<Vector2> _chestPositions = new List<Vector2>();
         private Transform _viewer;
-        private Transform _lootRoot;
         private bool _initialized;
 
         public Vector2 ArenaSize => new Vector2(mapWidth, mapHeight);
@@ -51,13 +55,24 @@ namespace Sukiboys.World
             InitializeMap();
         }
 
-        public void ConfigureReferences(Tilemap obstacles, Tilemap water, float width = 60f, float height = 60f, float border = 2.5f)
+        public void ConfigureReferences(
+            Tilemap obstacles,
+            Tilemap water,
+            float width = 60f,
+            float height = 60f,
+            float border = 2.5f,
+            RuntimeAnimatorController chestController = null,
+            Sprite closedChest = null,
+            Sprite openChest = null)
         {
             obstacleTilemap = obstacles;
             waterTilemap = water;
             mapWidth = width;
             mapHeight = height;
             borderThickness = border;
+            if (chestController != null) chestAnimatorController = chestController;
+            if (closedChest != null) chestClosedSprite = closedChest;
+            if (openChest != null) chestOpenSprite = openChest;
         }
 
         public void SetViewer(Transform viewer)
@@ -80,7 +95,7 @@ namespace Sukiboys.World
             }
 
             _obstacles.Clear();
-            _lootPositions.Clear();
+            _chestPositions.Clear();
 
             EnsureWaterCollision();
             ConvertObstacleTiles();
@@ -88,9 +103,9 @@ namespace Sukiboys.World
 
             Physics2D.SyncTransforms();
 
-            if (spawnFoodLoot)
+            if (spawnLootInChests)
             {
-                SpawnFoodLoot();
+                PopulateOrSpawnChests();
             }
 
             if (spawnCoverTestDummies)
@@ -169,7 +184,6 @@ namespace Sukiboys.World
                     continue;
                 }
 
-                // Place bottom-center pivoted Chibi Forest props near the bottom-center of their tile cell.
                 Vector3 cellOrigin = obstacleTilemap.CellToWorld(cell);
                 Vector3 cellSize = obstacleTilemap.layoutGrid != null ? obstacleTilemap.layoutGrid.cellSize : Vector3.one;
                 Vector3 worldPos = new Vector3(
@@ -196,8 +210,6 @@ namespace Sukiboys.World
                 index++;
             }
 
-            // Hide the authoring TilemapRenderer at runtime so tiles aren't drawn twice,
-            // while keeping all painted tiles untouched for Edit Mode Tile Palette editing.
             if (Application.isPlaying)
             {
                 TilemapRenderer tr = obstacleTilemap.GetComponent<TilemapRenderer>();
@@ -225,7 +237,7 @@ namespace Sukiboys.World
             }
         }
 
-        private void SpawnFoodLoot()
+        private void PopulateOrSpawnChests()
         {
             IReadOnlyList<FoodData> foods = ItemCatalog.Foods;
             if (foods.Count == 0)
@@ -233,49 +245,132 @@ namespace Sukiboys.World
                 return;
             }
 
-            GameObject lootRootGo = new GameObject("FoodLoot");
-            lootRootGo.transform.SetParent(transform, false);
-            _lootRoot = lootRootGo.transform;
+            System.Random rng = new System.Random(spawnSeed + 505);
 
-            System.Random rng = new System.Random(spawnSeed + 303);
-
-            for (int i = 0; i < cornucopiaFoodCount; i++)
+            // Populate any pre-placed scene chests first so manually positioned landmark chests always hold items.
+            LootChest[] existingChests = GetComponentsInChildren<LootChest>(false);
+            for (int i = 0; i < existingChests.Length; i++)
             {
-                FoodData food = foods[Mathf.Min(foods.Count - 1, 1 + (i % 2))];
-                if (TryFindClearPosition(rng, true, out Vector2 pos))
+                LootChest chest = existingChests[i];
+                chest.ConfigureVisuals(chestAnimatorController, chestClosedSprite, chestOpenSprite);
+                _chestPositions.Add(chest.transform.position);
+                if (chest.ContentCount == 0)
                 {
-                    _lootPositions.Add(pos);
-                    LootPickup.Spawn(food, 1, pos, null, 0f, _lootRoot);
+                    bool rich = ((Vector2)chest.transform.position).magnitude <= cornucopiaRadius + 2f;
+                    chest.SetContents(BuildChestContents(rng, foods, rich));
                 }
             }
 
-            for (int i = 0; i < forestFoodCount; i++)
+            // If scene already has placed chests covering the quota, skip extra random spawning.
+            int remainingCornucopia = Mathf.Max(0, cornucopiaChestCount - CountChestsInRadius(cornucopiaRadius + 2f));
+            int remainingForest = Mathf.Max(0, forestChestCount - Mathf.Max(0, existingChests.Length - cornucopiaChestCount));
+            if (remainingCornucopia == 0 && remainingForest == 0)
             {
-                double roll = rng.NextDouble();
-                int idx = roll < 0.6 ? 0 : roll < 0.9 ? 1 : 2;
-                FoodData food = foods[Mathf.Min(foods.Count - 1, idx)];
-                int count = idx == 0 ? 1 + rng.Next(3) : 1;
-                if (TryFindClearPosition(rng, false, out Vector2 pos))
+                return;
+            }
+
+            Transform chestRoot = transform.Find("LootChests");
+            if (chestRoot == null)
+            {
+                GameObject rootGo = new GameObject("LootChests");
+                rootGo.transform.SetParent(transform, false);
+                chestRoot = rootGo.transform;
+            }
+
+            // Cornucopia chests (high value: Cooked Meat + Wild Apple)
+            for (int i = 0; i < remainingCornucopia; i++)
+            {
+                if (TryFindClearChestPosition(rng, true, out Vector2 pos))
                 {
-                    _lootPositions.Add(pos);
-                    LootPickup.Spawn(food, count, pos, null, 0f, _lootRoot);
+                    _chestPositions.Add(pos);
+                    LootChest.Spawn(
+                        pos,
+                        BuildChestContents(rng, foods, true),
+                        chestRoot,
+                        chestAnimatorController,
+                        chestClosedSprite,
+                        chestOpenSprite
+                    );
+                }
+            }
+
+            // Forest chests scattered across biomes
+            for (int i = 0; i < remainingForest; i++)
+            {
+                if (TryFindClearChestPosition(rng, false, out Vector2 pos))
+                {
+                    _chestPositions.Add(pos);
+                    LootChest.Spawn(
+                        pos,
+                        BuildChestContents(rng, foods, false),
+                        chestRoot,
+                        chestAnimatorController,
+                        chestClosedSprite,
+                        chestOpenSprite
+                    );
                 }
             }
         }
 
-        private bool TryFindClearPosition(System.Random rng, bool inCornucopia, out Vector2 position)
+        private int CountChestsInRadius(float radius)
         {
-            float halfW = mapWidth * 0.5f - 3.0f;
-            float halfH = mapHeight * 0.5f - 3.0f;
+            int count = 0;
+            for (int i = 0; i < _chestPositions.Count; i++)
+            {
+                if (_chestPositions[i].magnitude <= radius)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        private static List<ChestLootEntry> BuildChestContents(System.Random rng, IReadOnlyList<FoodData> foods, bool rich)
+        {
+            List<ChestLootEntry> list = new List<ChestLootEntry>();
+            if (rich)
+            {
+                // Cornucopia / landmark chest: 2-3 higher-tier food items
+                FoodData meat = foods[Mathf.Min(foods.Count - 1, 2)];
+                FoodData apple = foods[Mathf.Min(foods.Count - 1, 1)];
+                FoodData berry = foods[0];
+
+                list.Add(new ChestLootEntry(meat, 1));
+                list.Add(new ChestLootEntry(apple, 1 + rng.Next(2)));
+                if (rng.NextDouble() < 0.65)
+                {
+                    list.Add(new ChestLootEntry(berry, 2));
+                }
+            }
+            else
+            {
+                // Standard forest chest: 2 items (mix of berries, apples, occasional meat)
+                int itemSlots = 2 + (rng.NextDouble() < 0.35 ? 1 : 0);
+                for (int i = 0; i < itemSlots; i++)
+                {
+                    double roll = rng.NextDouble();
+                    int idx = roll < 0.55 ? 0 : (roll < 0.85 ? 1 : 2);
+                    FoodData food = foods[Mathf.Min(foods.Count - 1, idx)];
+                    int qty = idx == 0 ? 1 + rng.Next(3) : 1;
+                    list.Add(new ChestLootEntry(food, qty));
+                }
+            }
+            return list;
+        }
+
+        private bool TryFindClearChestPosition(System.Random rng, bool inCornucopia, out Vector2 position)
+        {
+            float halfW = mapWidth * 0.5f - 4.0f;
+            float halfH = mapHeight * 0.5f - 4.0f;
             int blockingMask = GameLayers.ObstacleMask | GameLayers.TreeOccluderMask;
 
-            for (int attempt = 0; attempt < 50; attempt++)
+            for (int attempt = 0; attempt < 60; attempt++)
             {
                 Vector2 candidate;
                 if (inCornucopia)
                 {
                     float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
-                    float radius = Mathf.Lerp(1.5f, cornucopiaRadius - 1.0f, (float)rng.NextDouble());
+                    float radius = Mathf.Lerp(2.2f, cornucopiaRadius - 0.8f, (float)rng.NextDouble());
                     candidate = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
                 }
                 else
@@ -284,21 +379,21 @@ namespace Sukiboys.World
                         (float)(rng.NextDouble() * 2.0 - 1.0) * halfW,
                         (float)(rng.NextDouble() * 2.0 - 1.0) * halfH
                     );
-                    if (candidate.magnitude < cornucopiaRadius + 1.8f)
+                    if (candidate.magnitude < cornucopiaRadius + 2.5f)
                     {
                         continue;
                     }
                 }
 
-                if (Physics2D.OverlapCircle(candidate, 0.85f, blockingMask) != null)
+                if (Physics2D.OverlapCircle(candidate, 1.15f, blockingMask) != null)
                 {
                     continue;
                 }
 
                 bool tooClose = false;
-                for (int i = 0; i < _lootPositions.Count; i++)
+                for (int i = 0; i < _chestPositions.Count; i++)
                 {
-                    if (Vector2.Distance(candidate, _lootPositions[i]) < minLootSpacing)
+                    if (Vector2.Distance(candidate, _chestPositions[i]) < (inCornucopia ? 2.6f : minChestSpacing))
                     {
                         tooClose = true;
                         break;
@@ -318,14 +413,13 @@ namespace Sukiboys.World
 
         private void SpawnCoverDummies()
         {
-            // Pick inner cover obstacles (closest to center) so cover invisibility is easy to test right away.
             List<ChibiForestObstacle> coverObstacles = new List<ChibiForestObstacle>();
             for (int i = 0; i < _obstacles.Count; i++)
             {
-                if (_obstacles[i] != null && _obstacles[i].HasCover)
+                if (_obstacles[i] != null && _obstacles[i].HasCover && _obstacles[i].Kind != ObstacleKind.Building)
                 {
                     Vector2 p = _obstacles[i].transform.position;
-                    if (p.magnitude > cornucopiaRadius && p.magnitude < 16f)
+                    if (p.magnitude > cornucopiaRadius && p.magnitude < 18f)
                     {
                         coverObstacles.Add(_obstacles[i]);
                     }
@@ -343,7 +437,7 @@ namespace Sukiboys.World
                 ChibiForestObstacle obs = coverObstacles[i];
                 Vector2 obsPos = obs.transform.position;
                 Vector2 away = obsPos.sqrMagnitude > 0.01f ? obsPos.normalized : Vector2.right;
-                Vector2 dummyPos = obsPos + new Vector2(0f, 0.35f) + away * (obs.OccluderRadius + 1.1f);
+                Vector2 dummyPos = obsPos + new Vector2(0f, 0.55f) + away * (obs.OccluderRadius + 1.15f);
 
                 if (Physics2D.OverlapCircle(dummyPos, 0.45f, GameLayers.ObstacleMask) != null)
                 {

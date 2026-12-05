@@ -9,21 +9,26 @@ using UnityEngine.InputSystem;
 namespace Sukiboys.Player
 {
     /// <summary>
-    /// Player hotbar / item input (New Input System only):
-    /// 1-5 or Scroll select, E pick up / swap, F or RMB quick eat, LMB eat selected food (or attack), G drop.
+    /// Player hotbar, chest, and item input (New Input System only):
+    /// 1-5 or Scroll select slot, E open nearby chest / pick up or swap item,
+    /// F consume food in the currently selected slot ONLY (does NOT auto-jump to other slots when empty), G drop.
     /// </summary>
     [RequireComponent(typeof(InventorySystem))]
     public class PlayerInteractionController : MonoBehaviour
     {
         [SerializeField] private float interactRadius = 1.25f;
+        [SerializeField] private float chestInteractRadius = 1.75f;
         [SerializeField] private float dropDistance = 1.1f;
 
         private InventorySystem _inventory;
         private HealthSystem _health;
         private TopDownMover _mover;
         private LootPickup _nearestPickup;
+        private LootChest _nearestChest;
+        private LootChest _highlightedChest;
 
         public LootPickup NearestPickup => _nearestPickup;
+        public LootChest NearestChest => _nearestChest;
 
         private void Awake()
         {
@@ -32,10 +37,16 @@ namespace Sukiboys.Player
             _mover = GetComponent<TopDownMover>();
         }
 
+        private void OnDisable()
+        {
+            ClearChestHighlight();
+        }
+
         private void Update()
         {
             if (_health != null && _health.IsDead)
             {
+                ClearChestHighlight();
                 GameHUD.Instance?.SetInteractionPrompt(null);
                 return;
             }
@@ -45,6 +56,8 @@ namespace Sukiboys.Player
 
             HandleSlotSelection(keyboard, mouse);
 
+            _nearestChest = FindNearestClosedChest();
+            UpdateChestHighlight();
             _nearestPickup = FindNearestPickup();
             UpdatePrompt();
 
@@ -53,28 +66,50 @@ namespace Sukiboys.Player
                 return;
             }
 
-            if (keyboard != null && keyboard.eKey.wasPressedThisFrame && _nearestPickup != null)
+            // E: prioritize opening nearby closed chest, otherwise pick up / swap ground loot
+            if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
             {
-                _inventory.SwapSelectedWithPickup(_nearestPickup);
+                if (_nearestChest != null && !_nearestChest.IsOpen)
+                {
+                    _nearestChest.TryOpen(gameObject);
+                    ClearChestHighlight();
+                }
+                else if (_nearestPickup != null)
+                {
+                    _inventory.SwapSelectedWithPickup(_nearestPickup);
+                }
             }
 
-            bool quickEat = (keyboard != null && keyboard.fKey.wasPressedThisFrame)
-                || (mouse != null && mouse.rightButton.wasPressedThisFrame);
-            if (quickEat)
+            // F: consume ONLY the food in the currently selected inventory slot.
+            // If the selected slot is empty or not food, do nothing until the player switches slots.
+            if (keyboard != null && keyboard.fKey.wasPressedThisFrame)
             {
-                _inventory.ConsumeAnyFood();
+                TryConsumeSelectedSlotOnly();
             }
 
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && _inventory.SelectedItem is FoodData)
-            {
-                _inventory.ConsumeSelectedFood();
-            }
-
+            // G: drop selected item
             if (keyboard != null && keyboard.gKey.wasPressedThisFrame)
             {
                 Vector2 aim = _mover != null ? _mover.AimDirection : Vector2.right;
                 _inventory.DropSlot(_inventory.SelectedIndex, (Vector2)transform.position + aim * dropDistance);
             }
+        }
+
+        /// <summary>
+        /// Consumes food strictly from the currently selected slot.
+        /// Returns false without touching other slots when the selected slot is empty or non-food.
+        /// </summary>
+        public bool TryConsumeSelectedSlotOnly()
+        {
+            if (_inventory == null || _inventory.SelectedSlot == null || _inventory.SelectedSlot.IsEmpty)
+            {
+                return false;
+            }
+            if (!(_inventory.SelectedItem is FoodData))
+            {
+                return false;
+            }
+            return _inventory.ConsumeSelectedFood();
         }
 
         private void HandleSlotSelection(Keyboard keyboard, Mouse mouse)
@@ -102,6 +137,55 @@ namespace Sukiboys.Player
             }
         }
 
+        private LootChest FindNearestClosedChest()
+        {
+            Vector2 pos = transform.position;
+            LootChest best = null;
+            float bestDist = chestInteractRadius;
+            var chests = LootChest.All;
+            for (int i = 0; i < chests.Count; i++)
+            {
+                LootChest c = chests[i];
+                if (c == null || c.IsOpen)
+                {
+                    continue;
+                }
+                float d = Vector2.Distance(pos, (Vector2)c.transform.position + new Vector2(0f, 0.35f));
+                if (d <= bestDist)
+                {
+                    bestDist = d;
+                    best = c;
+                }
+            }
+            return best;
+        }
+
+        private void UpdateChestHighlight()
+        {
+            if (_highlightedChest != _nearestChest)
+            {
+                if (_highlightedChest != null)
+                {
+                    _highlightedChest.SetPromptVisible(false);
+                }
+                _highlightedChest = _nearestChest;
+            }
+
+            if (_highlightedChest != null)
+            {
+                _highlightedChest.SetPromptVisible(!_highlightedChest.IsOpen);
+            }
+        }
+
+        private void ClearChestHighlight()
+        {
+            if (_highlightedChest != null)
+            {
+                _highlightedChest.SetPromptVisible(false);
+                _highlightedChest = null;
+            }
+        }
+
         private LootPickup FindNearestPickup()
         {
             Vector2 pos = transform.position;
@@ -111,7 +195,7 @@ namespace Sukiboys.Player
             for (int i = 0; i < pickups.Count; i++)
             {
                 LootPickup p = pickups[i];
-                if (p == null || p.Item == null)
+                if (p == null || p.Item == null || p.IsLaunching)
                 {
                     continue;
                 }
@@ -130,6 +214,12 @@ namespace Sukiboys.Player
             GameHUD hud = GameHUD.Instance;
             if (hud == null)
             {
+                return;
+            }
+
+            if (_nearestChest != null && !_nearestChest.IsOpen)
+            {
+                hud.SetInteractionPrompt("[E] Open Chest");
                 return;
             }
 
