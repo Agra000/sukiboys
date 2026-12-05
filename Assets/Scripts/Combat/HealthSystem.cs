@@ -127,6 +127,11 @@ namespace Sukiboys.Combat
             return healed;
         }
 
+        public void SetFlashColor(Color color)
+        {
+            flashColor = color;
+        }
+
         public void Revive()
         {
             EnsureInitialized();

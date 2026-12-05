@@ -283,7 +283,8 @@ namespace Sukiboys.Items
 
             Transform iconT = FindOrCreate(_visualRoot, "Icon");
             iconT.localScale = new Vector3(item.iconScale.x, item.iconScale.y, 1f);
-            iconT.localRotation = item.ItemType == ItemType.Weapon ? Quaternion.Euler(0f, 0f, 45f) : Quaternion.identity;
+            // Real sprites (e.g. the 16x16 weapon pack) are already drawn diagonally; only rotate geometric placeholders.
+            iconT.localRotation = item.ItemType == ItemType.Weapon && !item.HasCustomIcon ? Quaternion.Euler(0f, 0f, 45f) : Quaternion.identity;
             _iconRenderer = SampleSpriteFactory.ConfigureRenderer(iconT.gameObject, item.shapeType, item.GetIconColor(), SortingOrders.LootItem);
             _iconRenderer.sprite = item.GetIcon();
 

@@ -325,6 +325,16 @@ namespace Sukiboys.World
                 }
             }
 
+            // Cornucopia weapons: two of each.
+            IReadOnlyList<WeaponData> weapons = ItemCatalog.Weapons;
+            for (int i = 0; i < weapons.Count * 2; i++)
+            {
+                if (TryFindLootPosition(rng, true, out Vector2 weaponPos))
+                {
+                    SpawnLoot(weapons[i % weapons.Count], 1, weaponPos);
+                }
+            }
+
             // Forest: mostly berries, some apples, rare meat.
             for (int i = 0; i < forestFoodCount; i++)
             {
@@ -414,23 +424,7 @@ namespace Sukiboys.World
                 Vector2 awayFromCenter = treePos.sqrMagnitude > 0.01f ? treePos.normalized : Vector2.right;
                 Vector2 dummyPos = treePos + awayFromCenter * (tree.OccluderRadius + 1.15f);
 
-                GameObject dummyGo = new GameObject($"CoverDummy_{i + 1}");
-                dummyGo.layer = GameLayers.Combatant;
-                dummyGo.transform.SetParent(dummyRoot.transform, false);
-                dummyGo.transform.localPosition = new Vector3(dummyPos.x, dummyPos.y, 0f);
-
-                CircleCollider2D col = dummyGo.AddComponent<CircleCollider2D>();
-                col.radius = 0.42f;
-                col.isTrigger = false;
-
-                SampleCharacterVisual visual = dummyGo.AddComponent<SampleCharacterVisual>();
-                visual.ConfigureColors(
-                    new Color(0.88f, 0.25f, 0.25f, 1f),
-                    new Color(1f, 0.85f, 0.35f, 1f)
-                );
-
-                CoverVisibilityTarget visibilityTarget = dummyGo.AddComponent<CoverVisibilityTarget>();
-                visibilityTarget.RefreshRenderers();
+                CharacterFactory.CreateTrainingDummy($"CoverDummy_{i + 1}", dummyPos, dummyRoot.transform, false);
             }
         }
     }

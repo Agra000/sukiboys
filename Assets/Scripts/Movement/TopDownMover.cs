@@ -17,6 +17,9 @@ namespace Sukiboys.Movement
         private Vector2 _moveInput;
         private bool _isSprinting;
         private Vector2 _aimDirection = Vector2.right;
+        private Vector2 _aimPoint;
+        private bool _hasAimPoint;
+        private float _knockbackTimer;
 
         public float MoveSpeed => moveSpeed;
         public float SprintMultiplier => sprintMultiplier;
@@ -24,6 +27,10 @@ namespace Sukiboys.Movement
         public bool IsSprinting => _isSprinting && _moveInput.sqrMagnitude > 0.001f;
         public Vector2 AimDirection => _aimDirection;
         public Vector2 CurrentTargetVelocity => ComputeTargetVelocity(_moveInput, _isSprinting);
+        /// <summary>World point being aimed at (e.g. the mouse), when one was supplied via SetAimPoint.</summary>
+        public Vector2 AimPoint => _aimPoint;
+        public bool HasAimPoint => _hasAimPoint;
+        public bool IsKnockedBack => _knockbackTimer > 0f;
 
         private void Awake()
         {
@@ -72,6 +79,29 @@ namespace Sukiboys.Movement
             }
         }
 
+        /// <summary>Aims at a world point (direction is measured from this body's position).</summary>
+        public void SetAimPoint(Vector2 worldPoint)
+        {
+            _aimPoint = worldPoint;
+            _hasAimPoint = true;
+            SetAimDirection(worldPoint - (Vector2)transform.position);
+        }
+
+        /// <summary>Shoves the body with the given velocity and briefly suspends steering.</summary>
+        public void ApplyKnockback(Vector2 velocity, float duration = 0.16f)
+        {
+            if (_rb == null)
+            {
+                _rb = GetComponent<Rigidbody2D>();
+            }
+            if (_rb == null)
+            {
+                return;
+            }
+            _rb.linearVelocity = velocity;
+            _knockbackTimer = Mathf.Max(_knockbackTimer, duration);
+        }
+
         public void StopImmediately()
         {
             _moveInput = Vector2.zero;
@@ -86,6 +116,13 @@ namespace Sukiboys.Movement
         {
             if (_rb == null)
             {
+                return;
+            }
+
+            if (_knockbackTimer > 0f)
+            {
+                _knockbackTimer -= Time.fixedDeltaTime;
+                _rb.linearVelocity = Vector2.MoveTowards(_rb.linearVelocity, Vector2.zero, acceleration * 0.5f * Time.fixedDeltaTime);
                 return;
             }
 

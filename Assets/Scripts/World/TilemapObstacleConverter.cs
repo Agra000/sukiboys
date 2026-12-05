@@ -246,6 +246,7 @@ namespace Sukiboys.World
             }
 
             System.Random rng = new System.Random(spawnSeed + 505);
+            int chestIndex = 0;
 
             // Populate any pre-placed scene chests first so manually positioned landmark chests always hold items.
             LootChest[] existingChests = GetComponentsInChildren<LootChest>(false);
@@ -257,7 +258,7 @@ namespace Sukiboys.World
                 if (chest.ContentCount == 0)
                 {
                     bool rich = ((Vector2)chest.transform.position).magnitude <= cornucopiaRadius + 2f;
-                    chest.SetContents(BuildChestContents(rng, foods, rich));
+                    chest.SetContents(BuildChestContents(rng, foods, rich, chestIndex++));
                 }
             }
 
@@ -285,7 +286,7 @@ namespace Sukiboys.World
                     _chestPositions.Add(pos);
                     LootChest.Spawn(
                         pos,
-                        BuildChestContents(rng, foods, true),
+                        BuildChestContents(rng, foods, true, chestIndex++),
                         chestRoot,
                         chestAnimatorController,
                         chestClosedSprite,
@@ -302,7 +303,7 @@ namespace Sukiboys.World
                     _chestPositions.Add(pos);
                     LootChest.Spawn(
                         pos,
-                        BuildChestContents(rng, foods, false),
+                        BuildChestContents(rng, foods, false, chestIndex++),
                         chestRoot,
                         chestAnimatorController,
                         chestClosedSprite,
@@ -325,9 +326,17 @@ namespace Sukiboys.World
             return count;
         }
 
-        private static List<ChestLootEntry> BuildChestContents(System.Random rng, IReadOnlyList<FoodData> foods, bool rich)
+        private static List<ChestLootEntry> BuildChestContents(System.Random rng, IReadOnlyList<FoodData> foods, bool rich, int chestIndex)
         {
             List<ChestLootEntry> list = new List<ChestLootEntry>();
+
+            // Weapons: every Cornucopia chest holds one (alternating Sword / Arrow), forest chests sometimes do.
+            IReadOnlyList<WeaponData> weapons = ItemCatalog.Weapons;
+            if (weapons.Count > 0 && (rich || rng.NextDouble() < 0.3))
+            {
+                list.Add(new ChestLootEntry(weapons[chestIndex % weapons.Count], 1));
+            }
+
             if (rich)
             {
                 // Cornucopia / landmark chest: 2-3 higher-tier food items
@@ -444,26 +453,7 @@ namespace Sukiboys.World
                     continue;
                 }
 
-                GameObject dummyGo = new GameObject($"CoverDummy_{placed + 1}");
-                dummyGo.layer = GameLayers.Combatant;
-                dummyGo.transform.SetParent(dummyRoot.transform, false);
-                dummyGo.transform.position = new Vector3(dummyPos.x, dummyPos.y, 0f);
-
-                CircleCollider2D col = dummyGo.AddComponent<CircleCollider2D>();
-                col.radius = CharacterFactory.BodyRadius;
-                col.isTrigger = false;
-
-                SampleCharacterVisual visual = dummyGo.AddComponent<SampleCharacterVisual>();
-                visual.ConfigureColors(
-                    new Color(0.88f, 0.25f, 0.25f, 1f),
-                    new Color(1f, 0.85f, 0.35f, 1f)
-                );
-
-                YDepthSorter sorter = dummyGo.AddComponent<YDepthSorter>();
-                sorter.Configure(visual.BodyRenderer, -0.32f, false);
-
-                CoverVisibilityTarget visibilityTarget = dummyGo.AddComponent<CoverVisibilityTarget>();
-                visibilityTarget.RefreshRenderers();
+                CharacterFactory.CreateTrainingDummy($"CoverDummy_{placed + 1}", dummyPos, dummyRoot.transform);
                 placed++;
             }
         }

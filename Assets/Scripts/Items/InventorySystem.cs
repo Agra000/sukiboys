@@ -268,6 +268,30 @@ namespace Sukiboys.Items
 
         public bool HasFood => FindFirstSlot(ItemType.Food) >= 0;
 
+        // ---------- Weapons ----------
+
+        public WeaponData SelectedWeapon => SelectedItem as WeaponData;
+
+        /// <summary>Index of the weapon with the highest damage per second, or -1 when unarmed.</summary>
+        public int GetBestWeaponSlot()
+        {
+            int best = -1;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (Slots[i].IsEmpty || !(Slots[i].Item is WeaponData weapon))
+                {
+                    continue;
+                }
+                if (weapon.DamagePerSecond > bestScore)
+                {
+                    bestScore = weapon.DamagePerSecond;
+                    best = i;
+                }
+            }
+            return best;
+        }
+
         public int FindFirstSlot(ItemType type)
         {
             for (int i = 0; i < SlotCount; i++)

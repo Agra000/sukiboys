@@ -75,11 +75,7 @@ namespace Sukiboys.Player
 
             Vector2 screenPos = mouse.position.ReadValue();
             Vector3 worldPos = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
-            Vector2 aimDir = (Vector2)worldPos - (Vector2)transform.position;
-            if (aimDir.sqrMagnitude > 0.001f)
-            {
-                _mover.SetAimDirection(aimDir);
-            }
+            _mover.SetAimPoint(worldPos);
         }
     }
 }

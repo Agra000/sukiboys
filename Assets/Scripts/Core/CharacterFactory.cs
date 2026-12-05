@@ -2,6 +2,7 @@ using Sukiboys.Combat;
 using Sukiboys.Items;
 using Sukiboys.Movement;
 using Sukiboys.Player;
+using Sukiboys.UI;
 using Sukiboys.World;
 using UnityEngine;
 
@@ -54,6 +55,49 @@ namespace Sukiboys.Core
             GetOrAdd<PlayerInteractionController>(go);
             GetOrAdd<BoyCharacterAnimator>(go);
             GetOrAdd<ObstacleRaycastSensor>(go);
+            GetOrAdd<CombatController>(go);
+        }
+
+        public static readonly Color DummyBodyColor = new Color(0.88f, 0.25f, 0.25f, 1f);
+        public static readonly Color DummyIndicatorColor = new Color(1f, 0.85f, 0.35f, 1f);
+
+        /// <summary>
+        /// Stationary red practice target with health, a floating health bar and tree-cover visibility.
+        /// Respawns a few seconds after being knocked out.
+        /// </summary>
+        public static GameObject CreateTrainingDummy(string name, Vector2 position, Transform parent = null, bool ySort = true)
+        {
+            GameObject go = new GameObject(name);
+            go.layer = GameLayers.Combatant;
+            if (parent != null)
+            {
+                go.transform.SetParent(parent, false);
+            }
+            go.transform.position = new Vector3(position.x, position.y, 0f);
+
+            CircleCollider2D col = go.AddComponent<CircleCollider2D>();
+            col.radius = BodyRadius;
+            col.isTrigger = false;
+
+            SampleCharacterVisual visual = go.AddComponent<SampleCharacterVisual>();
+            visual.ConfigureColors(DummyBodyColor, DummyIndicatorColor);
+
+            if (ySort)
+            {
+                YDepthSorter sorter = go.AddComponent<YDepthSorter>();
+                sorter.Configure(visual.BodyRenderer, -0.32f, false);
+            }
+
+            HealthSystem health = go.AddComponent<HealthSystem>();
+            health.Configure(100f);
+            health.SetFlashColor(Color.white); // red body: flash white so hits read clearly
+
+            go.AddComponent<TrainingDummy>().Initialize();
+            WorldHealthBar.Attach(go, 0.75f);
+
+            CoverVisibilityTarget visibility = go.AddComponent<CoverVisibilityTarget>();
+            visibility.RefreshRenderers();
+            return go;
         }
 
         public static void EnsurePhysics(GameObject go)
