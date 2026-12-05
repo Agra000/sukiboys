@@ -1,0 +1,16 @@
+THIRD-PARTY NOTICES
+Ruby's Game Studio - Rubys2DWorlds
+Applies to the Chibi and Kawaii Countryside, Desert and Forest Free packs.
+
+No separately licensed third-party assets or package files are bundled.
+The monster sprites and clips included in the World Demos are samples from
+Ruby's Game Studio's Monster Atelier products.
+
+UNITY REGISTRY DEPENDENCIES
+Install Unity's packages through Unity Package Manager:
+- Universal Render Pipeline (com.unity.render-pipelines.universal) with the 2D Renderer
+- 2D Tilemap Extras (com.unity.2d.tilemap.extras) for Rule Tiles
+- Input System (com.unity.inputsystem) if using the Input System for demo controls
+
+The installed Unity packages provide their own license and notice files.
+See Documentation/Getting Started.md inside your world pack for setup.

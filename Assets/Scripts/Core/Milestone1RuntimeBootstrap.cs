@@ -9,21 +9,41 @@ using UnityEngine;
 namespace Sukiboys.Core
 {
     /// <summary>
-    /// Ensures the Arena, Player (with vitals & inventory), cover system, camera and HUD run seamlessly when pressing Play,
-    /// even before running the Editor menu setup.
+    /// Ensures the Arena (Chibi Forest Tilemap if present, otherwise BasicArenaBuilder fallback),
+    /// Player (Boy + vitals & inventory), cover system, camera and HUD run seamlessly when pressing Play.
     /// </summary>
     public static class Milestone1RuntimeBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureMilestone1Objects()
         {
-            BasicArenaBuilder arena = Object.FindFirstObjectByType<BasicArenaBuilder>();
-            if (arena == null)
+            TilemapObstacleConverter chibiArena = Object.FindFirstObjectByType<TilemapObstacleConverter>();
+            BasicArenaBuilder basicArena = null;
+
+            Vector2 arenaSize;
+            float borderThickness;
+            float closeRevealRadius;
+
+            if (chibiArena != null)
             {
-                GameObject arenaGo = new GameObject("Arena");
-                arena = arenaGo.AddComponent<BasicArenaBuilder>();
+                chibiArena.InitializeMap();
+                arenaSize = chibiArena.ArenaSize;
+                borderThickness = chibiArena.BorderThickness;
+                closeRevealRadius = chibiArena.CloseRevealRadius;
             }
-            arena.BuildArena();
+            else
+            {
+                basicArena = Object.FindFirstObjectByType<BasicArenaBuilder>();
+                if (basicArena == null)
+                {
+                    GameObject arenaGo = new GameObject("Arena");
+                    basicArena = arenaGo.AddComponent<BasicArenaBuilder>();
+                }
+                basicArena.BuildArena();
+                arenaSize = basicArena.ArenaSize;
+                borderThickness = basicArena.BorderThickness;
+                closeRevealRadius = basicArena.CloseRevealRadius;
+            }
 
             PlayerMovementController playerController = Object.FindFirstObjectByType<PlayerMovementController>();
             GameObject playerGo;
@@ -37,7 +57,14 @@ namespace Sukiboys.Core
                 CharacterFactory.EnsurePlayerComponents(playerGo);
             }
 
-            arena.SetViewer(playerGo.transform);
+            if (chibiArena != null)
+            {
+                chibiArena.SetViewer(playerGo.transform);
+            }
+            else if (basicArena != null)
+            {
+                basicArena.SetViewer(playerGo.transform);
+            }
 
             CoverVisibilitySystem coverSystem = Object.FindFirstObjectByType<CoverVisibilitySystem>();
             if (coverSystem == null)
@@ -46,7 +73,7 @@ namespace Sukiboys.Core
                 coverSystem = coverGo.AddComponent<CoverVisibilitySystem>();
             }
             coverSystem.SetViewer(playerGo.transform);
-            coverSystem.Configure(arena.CloseRevealRadius);
+            coverSystem.Configure(closeRevealRadius);
 
             Camera mainCam = Camera.main != null ? Camera.main : Object.FindFirstObjectByType<Camera>();
             if (mainCam != null)
@@ -61,7 +88,7 @@ namespace Sukiboys.Core
                     follow = mainCam.gameObject.AddComponent<CameraFollow2D>();
                 }
                 follow.SetTarget(playerGo.transform);
-                follow.ConfigureBounds(arena.ArenaSize, arena.BorderThickness);
+                follow.ConfigureBounds(arenaSize, borderThickness);
             }
 
             GameHUD hud = Object.FindFirstObjectByType<GameHUD>();

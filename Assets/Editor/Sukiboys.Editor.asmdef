@@ -4,7 +4,8 @@
     "references": [
         "Sukiboys.Runtime",
         "Unity.InputSystem",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.2D.Sprite.Editor"
     ],
     "includePlatforms": [
         "Editor"

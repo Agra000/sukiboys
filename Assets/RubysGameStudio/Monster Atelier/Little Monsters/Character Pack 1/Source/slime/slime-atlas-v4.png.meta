@@ -1,0 +1,2695 @@
+fileFormatVersion: 2
+guid: 48fd1244326156841880eb5145c91c47
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3205510796275478823
+    second: slime-atlas-v4_0
+  - first:
+      213: 7608554696988903416
+    second: slime-atlas-v4_1
+  - first:
+      213: 6033678635597633692
+    second: slime-atlas-v4_2
+  - first:
+      213: -7932013059035322106
+    second: slime-atlas-v4_3
+  - first:
+      213: -1494394563650497895
+    second: slime-atlas-v4_4
+  - first:
+      213: 8807243027910607480
+    second: slime-atlas-v4_5
+  - first:
+      213: 6302015065884967198
+    second: slime-atlas-v4_6
+  - first:
+      213: -8841731326121236410
+    second: slime-atlas-v4_7
+  - first:
+      213: 439956182512379584
+    second: slime-atlas-v4_8
+  - first:
+      213: 8535489063732490747
+    second: slime-atlas-v4_9
+  - first:
+      213: -4447414464333180566
+    second: slime-atlas-v4_10
+  - first:
+      213: -3175412873527979109
+    second: slime-atlas-v4_11
+  - first:
+      213: 1013544752839352081
+    second: slime-atlas-v4_12
+  - first:
+      213: 6499162178383457523
+    second: slime-atlas-v4_13
+  - first:
+      213: -6755631211896171424
+    second: slime-atlas-v4_14
+  - first:
+      213: 8235688105405334619
+    second: slime-atlas-v4_15
+  - first:
+      213: 8297302943335302994
+    second: slime-atlas-v4_16
+  - first:
+      213: -6375910862926730242
+    second: slime-atlas-v4_17
+  - first:
+      213: -7227452160872309197
+    second: slime-atlas-v4_18
+  - first:
+      213: -6325374252621205380
+    second: slime-atlas-v4_19
+  - first:
+      213: -3923193369279667493
+    second: slime-atlas-v4_20
+  - first:
+      213: -6954244360444135416
+    second: slime-atlas-v4_21
+  - first:
+      213: 6114423721484271802
+    second: slime-atlas-v4_22
+  - first:
+      213: -6238031879147014899
+    second: slime-atlas-v4_23
+  - first:
+      213: 7142453970492686200
+    second: slime-atlas-v4_24
+  - first:
+      213: 2390633763822847980
+    second: slime-atlas-v4_25
+  - first:
+      213: -6130564545463046565
+    second: slime-atlas-v4_26
+  - first:
+      213: -573479929372870010
+    second: slime-atlas-v4_27
+  - first:
+      213: -4308892666873657760
+    second: slime-atlas-v4_28
+  - first:
+      213: 6548221474641060775
+    second: slime-atlas-v4_29
+  - first:
+      213: 7613046482163065490
+    second: slime-atlas-v4_30
+  - first:
+      213: -1054818170179702942
+    second: slime-atlas-v4_31
+  - first:
+      213: -8106515247959065262
+    second: slime-atlas-v4_32
+  - first:
+      213: -6578801657125687816
+    second: slime-atlas-v4_33
+  - first:
+      213: 8119129139560537789
+    second: slime-atlas-v4_34
+  - first:
+      213: -2763533349957575178
+    second: slime-atlas-v4_35
+  - first:
+      213: -5868686575374495073
+    second: slime-atlas-v4_36
+  - first:
+      213: -5167957848604616835
+    second: slime-atlas-v4_37
+  - first:
+      213: -1886210696608826114
+    second: slime-atlas-v4_38
+  - first:
+      213: -7092587947217802717
+    second: slime-atlas-v4_39
+  - first:
+      213: 1685747631915320626
+    second: slime-atlas-v4_40
+  - first:
+      213: -5746080083825603945
+    second: slime-atlas-v4_41
+  - first:
+      213: 6016362901415372668
+    second: slime-atlas-v4_42
+  - first:
+      213: -6919583066135149412
+    second: slime-atlas-v4_43
+  - first:
+      213: -23014551987037256
+    second: slime-atlas-v4_44
+  - first:
+      213: 3681064235917463919
+    second: slime-atlas-v4_45
+  - first:
+      213: -2495040916692652588
+    second: slime-atlas-v4_46
+  - first:
+      213: -4285892398935337365
+    second: slime-atlas-v4_47
+  - first:
+      213: 4317945842825136140
+    second: slime-atlas-v4_48
+  - first:
+      213: 8964801537921459894
+    second: slime-atlas-v4_49
+  - first:
+      213: -2757065369870126048
+    second: slime-atlas-v4_50
+  - first:
+      213: 7984017219609503694
+    second: slime-atlas-v4_51
+  - first:
+      213: 9051103298591212713
+    second: slime-atlas-v4_52
+  - first:
+      213: 6666232465310196771
+    second: slime-atlas-v4_53
+  - first:
+      213: 3914040305409720401
+    second: slime-atlas-v4_54
+  - first:
+      213: 1796590596407589925
+    second: slime-atlas-v4_55
+  - first:
+      213: 225655931020608549
+    second: slime-atlas-v4_56
+  - first:
+      213: -1025412721933537027
+    second: slime-atlas-v4_57
+  - first:
+      213: -759197769904209622
+    second: slime-atlas-v4_58
+  - first:
+      213: 6313739130534108520
+    second: slime-atlas-v4_59
+  - first:
+      213: 7766414290416503087
+    second: slime-atlas-v4_60
+  - first:
+      213: -8449217508937618989
+    second: slime-atlas-v4_61
+  - first:
+      213: 4493432802185204555
+    second: slime-atlas-v4_62
+  - first:
+      213: -174210619418899627
+    second: slime-atlas-v4_63
+  - first:
+      213: -2950373756003616014
+    second: slime-atlas-v4_64
+  - first:
+      213: -3558253166499899284
+    second: slime-atlas-v4_65
+  - first:
+      213: -3973057315773601978
+    second: slime-atlas-v4_66
+  - first:
+      213: -2076360853600809356
+    second: slime-atlas-v4_67
+  - first:
+      213: -3864394359748029167
+    second: slime-atlas-v4_68
+  - first:
+      213: 5506624559425800602
+    second: slime-atlas-v4_69
+  - first:
+      213: -927177861444409475
+    second: slime-atlas-v4_70
+  - first:
+      213: 5119783386619268279
+    second: slime-atlas-v4_71
+  - first:
+      213: -4682893157452220341
+    second: slime-atlas-v4_72
+  - first:
+      213: -1902377633874041941
+    second: slime-atlas-v4_73
+  - first:
+      213: 1989549289946798337
+    second: slime-atlas-v4_74
+  - first:
+      213: 2808627131846222213
+    second: slime-atlas-v4_75
+  - first:
+      213: -7494316337125058905
+    second: slime-atlas-v4_76
+  - first:
+      213: -4339313040735351928
+    second: slime-atlas-v4_77
+  - first:
+      213: -4637200260040599992
+    second: slime-atlas-v4_78
+  - first:
+      213: -3054193735163123785
+    second: slime-atlas-v4_79
+  - first:
+      213: -1243159614623002666
+    second: slime-atlas-v4_80
+  - first:
+      213: 6766682831749508640
+    second: slime-atlas-v4_81
+  - first:
+      213: 8832211866457136859
+    second: slime-atlas-v4_82
+  - first:
+      213: 6561974987767989114
+    second: slime-atlas-v4_83
+  - first:
+      213: 5497066352689966877
+    second: slime-atlas-v4_84
+  - first:
+      213: -3875621384449277206
+    second: slime-atlas-v4_85
+  - first:
+      213: 3938856824642567322
+    second: slime-atlas-v4_86
+  - first:
+      213: 7865126382252161370
+    second: slime-atlas-v4_87
+  - first:
+      213: 7416173707611627192
+    second: slime-atlas-v4_88
+  - first:
+      213: 7837732164636933876
+    second: slime-atlas-v4_89
+  - first:
+      213: -502361555659567296
+    second: slime-atlas-v4_90
+  - first:
+      213: -8467727333182094687
+    second: slime-atlas-v4_91
+  - first:
+      213: 7670065161734481704
+    second: slime-atlas-v4_92
+  - first:
+      213: 7982167532243390209
+    second: slime-atlas-v4_93
+  - first:
+      213: -1875493563059864036
+    second: slime-atlas-v4_94
+  - first:
+      213: -2014709841130640938
+    second: slime-atlas-v4_95
+  - first:
+      213: -1728552716816068385
+    second: slime-atlas-v4_96
+  - first:
+      213: 5041692054086354498
+    second: slime-atlas-v4_97
+  - first:
+      213: -4083050976408732317
+    second: slime-atlas-v4_98
+  - first:
+      213: -6704881964565287481
+    second: slime-atlas-v4_99
+  - first:
+      213: 5229433730205224074
+    second: slime-atlas-v4_100
+  - first:
+      213: 2138039648005451302
+    second: slime-atlas-v4_101
+  - first:
+      213: -5410887837332283448
+    second: slime-atlas-v4_102
+  - first:
+      213: -5600388742318104963
+    second: slime-atlas-v4_103
+  - first:
+      213: -2116029462649306811
+    second: slime-atlas-v4_104
+  - first:
+      213: 4271040492554230192
+    second: slime-atlas-v4_105
+  - first:
+      213: -2210140784318822541
+    second: slime-atlas-v4_106
+  - first:
+      213: 1693405183146181285
+    second: slime-atlas-v4_107
+  - first:
+      213: -2728791695649042786
+    second: slime-atlas-v4_108
+  - first:
+      213: 700392888622494532
+    second: slime-atlas-v4_109
+  - first:
+      213: -5294439555893280826
+    second: slime-atlas-v4_110
+  - first:
+      213: -1271090382175580513
+    second: slime-atlas-v4_111
+  - first:
+      213: 1696433819573574536
+    second: slime-atlas-v4_112
+  - first:
+      213: 6812344386964161008
+    second: slime-atlas-v4_113
+  - first:
+      213: 2769042303299520277
+    second: slime-atlas-v4_114
+  - first:
+      213: 1615217984515471659
+    second: slime-atlas-v4_115
+  - first:
+      213: 5932104055635818881
+    second: slime-atlas-v4_116
+  - first:
+      213: -5587577266560545088
+    second: slime-atlas-v4_117
+  - first:
+      213: 7698109222335956986
+    second: slime-atlas-v4_118
+  - first:
+      213: 4948923942558982724
+    second: slime-atlas-v4_119
+  - first:
+      213: -1829949544582183604
+    second: slime-atlas-v4_120
+  - first:
+      213: -6142107715136790636
+    second: slime-atlas-v4_121
+  - first:
+      213: 6183006634966116340
+    second: slime-atlas-v4_122
+  - first:
+      213: 4290819270388614702
+    second: slime-atlas-v4_123
+  - first:
+      213: -2712607311183481501
+    second: slime-atlas-v4_124
+  - first:
+      213: 6880019719542496412
+    second: slime-atlas-v4_125
+  - first:
+      213: 2293374727427725663
+    second: slime-atlas-v4_126
+  - first:
+      213: 9198762932078820662
+    second: slime-atlas-v4_127
+  - first:
+      213: -5880750018741148762
+    second: slime-atlas-v4_128
+  - first:
+      213: 4941425612539929831
+    second: slime-atlas-v4_129
+  - first:
+      213: 9206917654434058189
+    second: slime-atlas-v4_130
+  - first:
+      213: -8615788545053241088
+    second: slime-atlas-v4_131
+  - first:
+      213: -1703092101016951077
+    second: slime-atlas-v4_132
+  - first:
+      213: 6881648256098949029
+    second: slime-atlas-v4_133
+  - first:
+      213: -437316954627398699
+    second: slime-atlas-v4_134
+  - first:
+      213: -4337430924358527165
+    second: slime-atlas-v4_135
+  - first:
+      213: 7050889175840693556
+    second: slime-atlas-v4_136
+  - first:
+      213: 8879855305194034754
+    second: slime-atlas-v4_137
+  - first:
+      213: -2356110546837069677
+    second: slime-atlas-v4_138
+  - first:
+      213: -6982713765400637994
+    second: slime-atlas-v4_139
+  - first:
+      213: -6596796619674267618
+    second: slime-atlas-v4_140
+  - first:
+      213: -8505494359051438084
+    second: slime-atlas-v4_141
+  - first:
+      213: 4208056702427999493
+    second: slime-atlas-v4_142
+  - first:
+      213: -1371721339874216460
+    second: slime-atlas-v4_143
+  - first:
+      213: -1733398112837278954
+    second: slime-atlas-v4_144
+  - first:
+      213: -7797832484376473334
+    second: slime-atlas-v4_145
+  - first:
+      213: 2680755110088296927
+    second: slime-atlas-v4_146
+  - first:
+      213: 7943976481019224045
+    second: slime-atlas-v4_147
+  - first:
+      213: 1570080052053989742
+    second: slime-atlas-v4_148
+  - first:
+      213: -293030428181198414
+    second: slime-atlas-v4_149
+  - first:
+      213: 347536740043110498
+    second: slime-atlas-v4_150
+  - first:
+      213: -6735743857013151530
+    second: slime-atlas-v4_151
+  - first:
+      213: 28379465002281470
+    second: slime-atlas-v4_152
+  - first:
+      213: 7612624682039034152
+    second: slime-atlas-v4_153
+  - first:
+      213: -6557555797398408369
+    second: slime-atlas-v4_154
+  - first:
+      213: -1986147251545170277
+    second: slime-atlas-v4_155
+  - first:
+      213: -3814194198795794076
+    second: slime-atlas-v4_156
+  - first:
+      213: -66219261313574560
+    second: slime-atlas-v4_157
+  - first:
+      213: -5964500847220690615
+    second: slime-atlas-v4_158
+  - first:
+      213: -2420761175358605266
+    second: slime-atlas-v4_159
+  - first:
+      213: 4890842224198519237
+    second: slime-atlas-v4_160
+  - first:
+      213: 1554827089111470574
+    second: slime-atlas-v4_161
+  - first:
+      213: 970833710275022972
+    second: slime-atlas-v4_162
+  - first:
+      213: 2616752913556925895
+    second: slime-atlas-v4_163
+  - first:
+      213: -5874939380491090074
+    second: slime-atlas-v4_164
+  - first:
+      213: 6018721336764714370
+    second: slime-atlas-v4_165
+  - first:
+      213: 4918508874955936732
+    second: slime-atlas-v4_166
+  - first:
+      213: 4139186035080482982
+    second: slime-atlas-v4_167
+  - first:
+      213: 9096923074979999110
+    second: slime-atlas-v4_168
+  - first:
+      213: -6089497497165326050
+    second: slime-atlas-v4_169
+  - first:
+      213: -6461255356045795477
+    second: slime-atlas-v4_170
+  - first:
+      213: 1241204483052490764
+    second: slime-atlas-v4_171
+  - first:
+      213: 666577668742862806
+    second: slime-atlas-v4_172
+  - first:
+      213: 5115226185078957574
+    second: slime-atlas-v4_173
+  - first:
+      213: 4449396327099122721
+    second: slime-atlas-v4_174
+  - first:
+      213: -5084653745664090731
+    second: slime-atlas-v4_175
+  - first:
+      213: 5025818259175875874
+    second: slime-atlas-v4_176
+  - first:
+      213: 5837721979066877297
+    second: slime-atlas-v4_177
+  - first:
+      213: 7223600241390175835
+    second: slime-atlas-v4_178
+  - first:
+      213: -3831173700501955323
+    second: slime-atlas-v4_179
+  - first:
+      213: -7150537983073020416
+    second: slime-atlas-v4_180
+  - first:
+      213: -8328145273058346206
+    second: slime-atlas-v4_181
+  - first:
+      213: -7077113627996338949
+    second: slime-atlas-v4_182
+  - first:
+      213: 5243725437633757505
+    second: slime-atlas-v4_183
+  - first:
+      213: -1448774279627176904
+    second: slime-atlas-v4_184
+  - first:
+      213: -5108837646754193219
+    second: slime-atlas-v4_185
+  - first:
+      213: 1906543883770388458
+    second: slime-atlas-v4_186
+  - first:
+      213: -6200232534279716253
+    second: slime-atlas-v4_187
+  - first:
+      213: -6282630250334411558
+    second: slime-atlas-v4_188
+  - first:
+      213: 7250796632384766491
+    second: slime-atlas-v4_189
+  - first:
+      213: 779143370473684603
+    second: slime-atlas-v4_190
+  - first:
+      213: -1642812368655007277
+    second: slime-atlas-v4_191
+  - first:
+      213: -2401475820764039282
+    second: slime-atlas-v4_192
+  - first:
+      213: 4668052513325543394
+    second: slime-atlas-v4_193
+  - first:
+      213: 703094034104558951
+    second: slime-atlas-v4_194
+  - first:
+      213: 105214984338418308
+    second: slime-atlas-v4_195
+  - first:
+      213: -5007669016961213769
+    second: slime-atlas-v4_196
+  - first:
+      213: 5080788354194051994
+    second: slime-atlas-v4_197
+  - first:
+      213: -8374635757860437702
+    second: slime-atlas-v4_198
+  - first:
+      213: -1182458092228447009
+    second: slime-atlas-v4_199
+  - first:
+      213: -2611261166486870499
+    second: slime-atlas-v4_200
+  - first:
+      213: -4314998915722655958
+    second: slime-atlas-v4_201
+  - first:
+      213: -4427403779210717288
+    second: slime-atlas-v4_202
+  - first:
+      213: -5421389016724667305
+    second: slime-atlas-v4_203
+  - first:
+      213: 235227753939814027
+    second: slime-atlas-v4_204
+  - first:
+      213: -2679006456852628026
+    second: slime-atlas-v4_205
+  - first:
+      213: 6980769408707628660
+    second: slime-atlas-v4_206
+  - first:
+      213: -1526250736234453648
+    second: slime-atlas-v4_207
+  - first:
+      213: -304683699621974517
+    second: slime-atlas-v4_208
+  - first:
+      213: 5932986006479264228
+    second: slime-atlas-v4_209
+  - first:
+      213: 842244483845779008
+    second: slime-atlas-v4_210
+  - first:
+      213: 4141456688753121547
+    second: slime-atlas-v4_211
+  - first:
+      213: -8388909511633785476
+    second: slime-atlas-v4_212
+  - first:
+      213: 1173508134150119117
+    second: slime-atlas-v4_213
+  - first:
+      213: 5093696550736609657
+    second: slime-atlas-v4_214
+  - first:
+      213: 817793079769844166
+    second: slime-atlas-v4_215
+  - first:
+      213: 8809954645453519857
+    second: slime-atlas-v4_216
+  - first:
+      213: -1947529588805717734
+    second: slime-atlas-v4_217
+  - first:
+      213: -6741945960209281502
+    second: slime-atlas-v4_218
+  - first:
+      213: 2628127568195443668
+    second: slime-atlas-v4_219
+  - first:
+      213: -2691577546448513056
+    second: slime-atlas-v4_220
+  - first:
+      213: -1418117916706761055
+    second: slime-atlas-v4_221
+  - first:
+      213: 3932230765003411357
+    second: slime-atlas-v4_222
+  - first:
+      213: 7577276858113872619
+    second: slime-atlas-v4_223
+  - first:
+      213: -7999580870385493698
+    second: slime-atlas-v4_224
+  - first:
+      213: 2496846859505137884
+    second: slime-atlas-v4_225
+  - first:
+      213: -8660706507600503202
+    second: slime-atlas-v4_226
+  - first:
+      213: 7398137565145799535
+    second: slime-atlas-v4_227
+  - first:
+      213: 1794352593609784569
+    second: slime-atlas-v4_228
+  - first:
+      213: -2666503998936910595
+    second: slime-atlas-v4_229
+  - first:
+      213: 8783736048689952942
+    second: slime-atlas-v4_230
+  - first:
+      213: 880435822049113502
+    second: slime-atlas-v4_231
+  - first:
+      213: -5024905336528004413
+    second: slime-atlas-v4_232
+  - first:
+      213: -4197541155874601206
+    second: slime-atlas-v4_233
+  - first:
+      213: -8612317417857572732
+    second: slime-atlas-v4_234
+  - first:
+      213: 6782938775645311965
+    second: slime-atlas-v4_235
+  - first:
+      213: -7399947277936264424
+    second: slime-atlas-v4_236
+  - first:
+      213: -3497340045033779918
+    second: slime-atlas-v4_237
+  - first:
+      213: -6730767443394727609
+    second: slime-atlas-v4_238
+  - first:
+      213: -6007159410667551704
+    second: slime-atlas-v4_239
+  - first:
+      213: -5669251320185340780
+    second: slime-atlas-v4_240
+  - first:
+      213: 5283236513421840915
+    second: slime-atlas-v4_241
+  - first:
+      213: -5918116957469504917
+    second: slime-atlas-v4_242
+  - first:
+      213: -7839533172888954661
+    second: slime-atlas-v4_243
+  - first:
+      213: -3988240366318890835
+    second: slime-atlas-v4_244
+  - first:
+      213: -1292039961942557684
+    second: slime-atlas-v4_245
+  - first:
+      213: 2226094486036380965
+    second: slime-atlas-v4_246
+  - first:
+      213: -5330396340608419129
+    second: slime-atlas-v4_247
+  - first:
+      213: -3413740576353912715
+    second: slime-atlas-v4_248
+  - first:
+      213: 5191986850408404249
+    second: slime-atlas-v4_249
+  - first:
+      213: 8344236099918452526
+    second: slime-atlas-v4_250
+  - first:
+      213: 8539316924057137254
+    second: slime-atlas-v4_251
+  - first:
+      213: 2622449460747842689
+    second: slime-atlas-v4_252
+  - first:
+      213: 8972506678698200628
+    second: slime-atlas-v4_253
+  - first:
+      213: -2949162753719000030
+    second: slime-atlas-v4_254
+  - first:
+      213: 3607358345837803688
+    second: slime-atlas-v4_255
+  - first:
+      213: -770971251962294126
+    second: slime-atlas-v4_256
+  - first:
+      213: 5794270740512236356
+    second: slime-atlas-v4_257
+  - first:
+      213: 5097275813454393005
+    second: slime-atlas-v4_258
+  - first:
+      213: 4078115035795221636
+    second: slime-atlas-v4_259
+  - first:
+      213: 6333718187107304376
+    second: slime-atlas-v4_260
+  - first:
+      213: -8598636038359957229
+    second: slime-atlas-v4_261
+  - first:
+      213: -4822057574051115357
+    second: slime-atlas-v4_262
+  - first:
+      213: -5564874855824977730
+    second: slime-atlas-v4_263
+  - first:
+      213: 8695211406466705289
+    second: slime-atlas-v4_264
+  - first:
+      213: -2245139115304527132
+    second: slime-atlas-v4_265
+  - first:
+      213: 8087574690412899341
+    second: slime-atlas-v4_266
+  - first:
+      213: -3779379068929769005
+    second: slime-atlas-v4_267
+  - first:
+      213: 7762802075937499042
+    second: slime-atlas-v4_268
+  - first:
+      213: -5163821002617356212
+    second: slime-atlas-v4_269
+  - first:
+      213: 3674054946896098714
+    second: slime-atlas-v4_270
+  - first:
+      213: 2117757879435287826
+    second: slime-atlas-v4_271
+  - first:
+      213: 6470028665424102778
+    second: slime-atlas-v4_272
+  - first:
+      213: 602821100631284863
+    second: slime-atlas-v4_273
+  - first:
+      213: 3477296648427093597
+    second: slime-atlas-v4_274
+  - first:
+      213: 4277961285071451823
+    second: slime-atlas-v4_275
+  - first:
+      213: -2919333742123277560
+    second: slime-atlas-v4_276
+  - first:
+      213: -8781269732827225718
+    second: slime-atlas-v4_277
+  - first:
+      213: 1919150391563403717
+    second: slime-atlas-v4_278
+  - first:
+      213: 2140177594653629551
+    second: slime-atlas-v4_279
+  - first:
+      213: -2455498148094531838
+    second: slime-atlas-v4_280
+  - first:
+      213: 3965197515996103821
+    second: slime-atlas-v4_281
+  - first:
+      213: 6965241384753943322
+    second: slime-atlas-v4_282
+  - first:
+      213: 924065060325787
+    second: slime-atlas-v4_283
+  - first:
+      213: -7657104098030193198
+    second: slime-atlas-v4_284
+  - first:
+      213: 1868726153810792064
+    second: slime-atlas-v4_285
+  - first:
+      213: -206180913887303334
+    second: slime-atlas-v4_286
+  - first:
+      213: 2666340336033572167
+    second: slime-atlas-v4_287
+  - first:
+      213: -6053759309740260302
+    second: slime-atlas-v4_288
+  - first:
+      213: 7567308575582360370
+    second: slime-atlas-v4_289
+  - first:
+      213: 5828758779182417798
+    second: slime-atlas-v4_290
+  - first:
+      213: 2702734422505347019
+    second: slime-atlas-v4_291
+  - first:
+      213: 1293577973633100048
+    second: slime-atlas-v4_292
+  - first:
+      213: -7975687816238672329
+    second: slime-atlas-v4_293
+  - first:
+      213: -8716157672384412329
+    second: slime-atlas-v4_294
+  - first:
+      213: 7874854304927006268
+    second: slime-atlas-v4_295
+  - first:
+      213: 4793200303740385323
+    second: slime-atlas-v4_296
+  - first:
+      213: 3574950816318670130
+    second: slime-atlas-v4_297
+  - first:
+      213: -5341302555309471934
+    second: slime-atlas-v4_298
+  - first:
+      213: -8807082266449157495
+    second: slime-atlas-v4_299
+  - first:
+      213: 5706018382098008809
+    second: slime-atlas-v4_300
+  - first:
+      213: -6391044011750849617
+    second: slime-atlas-v4_301
+  - first:
+      213: -3885358657696070853
+    second: slime-atlas-v4_302
+  - first:
+      213: -8991931665502262381
+    second: slime-atlas-v4_303
+  - first:
+      213: -7558791418613316078
+    second: slime-atlas-v4_304
+  - first:
+      213: 1754727196872726030
+    second: slime-atlas-v4_305
+  - first:
+      213: -5015988431280557652
+    second: slime-atlas-v4_306
+  - first:
+      213: 538146393515165874
+    second: slime-atlas-v4_307
+  - first:
+      213: -95514990295966512
+    second: slime-atlas-v4_308
+  - first:
+      213: -3957353121217064428
+    second: slime-atlas-v4_309
+  - first:
+      213: -96489569535493466
+    second: slime-atlas-v4_310
+  - first:
+      213: -8136465127944004099
+    second: slime-atlas-v4_311
+  - first:
+      213: 6609937871435458670
+    second: slime-atlas-v4_312
+  - first:
+      213: -376716732765076046
+    second: slime-atlas-v4_313
+  - first:
+      213: 866048438810836391
+    second: slime-atlas-v4_314
+  - first:
+      213: 7016493379126390283
+    second: slime-atlas-v4_315
+  - first:
+      213: -2525318209767596998
+    second: slime-atlas-v4_316
+  - first:
+      213: -4863450960034535365
+    second: slime-atlas-v4_317
+  - first:
+      213: -4471658960840930515
+    second: slime-atlas-v4_318
+  - first:
+      213: 2788815168993118732
+    second: slime-atlas-v4_319
+  - first:
+      213: 3188473811316098672
+    second: slime-atlas-v4_320
+  - first:
+      213: -8712077015966144305
+    second: slime-atlas-v4_321
+  - first:
+      213: -6137027571098325546
+    second: slime-atlas-v4_322
+  - first:
+      213: 2078480542736364451
+    second: slime-atlas-v4_323
+  - first:
+      213: -3055944500982681074
+    second: slime-atlas-v4_324
+  - first:
+      213: -4365220573163559688
+    second: slime-atlas-v4_325
+  - first:
+      213: -2461849922227175895
+    second: slime-atlas-v4_326
+  - first:
+      213: 4781454429904117371
+    second: slime-atlas-v4_327
+  - first:
+      213: -357833428654871855
+    second: slime-atlas-v4_328
+  - first:
+      213: 5217068220865886918
+    second: slime-atlas-v4_329
+  - first:
+      213: 6425321041494458381
+    second: slime-atlas-v4_330
+  - first:
+      213: -6173205494953090284
+    second: slime-atlas-v4_331
+  - first:
+      213: 1613791978520057686
+    second: slime-atlas-v4_332
+  - first:
+      213: -8596640609779035355
+    second: slime-atlas-v4_333
+  - first:
+      213: -433116353109707685
+    second: slime-atlas-v4_334
+  - first:
+      213: -3445087439604529068
+    second: slime-atlas-v4_335
+  - first:
+      213: 5601449884434924896
+    second: slime-atlas-v4_336
+  - first:
+      213: -211505397758508683
+    second: slime-atlas-v4_337
+  - first:
+      213: 3183186644096737295
+    second: slime-atlas-v4_338
+  - first:
+      213: -3726372903400250920
+    second: slime-atlas-v4_339
+  - first:
+      213: -3106384185430446890
+    second: slime-atlas-v4_340
+  - first:
+      213: 4577973136630160692
+    second: slime-atlas-v4_341
+  - first:
+      213: -8652642884785397783
+    second: slime-atlas-v4_342
+  - first:
+      213: -1863955015024247974
+    second: slime-atlas-v4_343
+  - first:
+      213: 1264894471874106896
+    second: slime-atlas-v4_344
+  - first:
+      213: 2056219722494960056
+    second: slime-atlas-v4_345
+  - first:
+      213: 913464449189109577
+    second: slime-atlas-v4_346
+  - first:
+      213: -202272647930124856
+    second: slime-atlas-v4_347
+  - first:
+      213: -3217438794750339176
+    second: slime-atlas-v4_348
+  - first:
+      213: -2563661324137002857
+    second: slime-atlas-v4_349
+  - first:
+      213: -2303703505506312938
+    second: slime-atlas-v4_350
+  - first:
+      213: 8309271584357857164
+    second: slime-atlas-v4_351
+  - first:
+      213: 5183420035466865017
+    second: slime-atlas-v4_352
+  - first:
+      213: -2397311047147707954
+    second: slime-atlas-v4_353
+  - first:
+      213: 7814975363539407070
+    second: slime-atlas-v4_354
+  - first:
+      213: -2554306624812707944
+    second: slime-atlas-v4_355
+  - first:
+      213: 2380509159132593777
+    second: slime-atlas-v4_356
+  - first:
+      213: 6207853783758033300
+    second: slime-atlas-v4_357
+  - first:
+      213: -8541478391594926998
+    second: slime-atlas-v4_358
+  - first:
+      213: 7037153711036359144
+    second: slime-atlas-v4_359
+  - first:
+      213: -2120996501630931633
+    second: slime-atlas-v4_360
+  - first:
+      213: 3555876606116182510
+    second: slime-atlas-v4_361
+  - first:
+      213: 6264075671492334496
+    second: slime-atlas-v4_362
+  - first:
+      213: -6851603860506888906
+    second: slime-atlas-v4_363
+  - first:
+      213: 4045392484118125623
+    second: slime-atlas-v4_364
+  - first:
+      213: -1799214923542275844
+    second: slime-atlas-v4_365
+  - first:
+      213: 3404874093880673054
+    second: slime-atlas-v4_366
+  - first:
+      213: 4939123692247014718
+    second: slime-atlas-v4_367
+  - first:
+      213: -1573639386549373597
+    second: slime-atlas-v4_368
+  - first:
+      213: -4889801128662026770
+    second: slime-atlas-v4_369
+  - first:
+      213: -9127007085030655056
+    second: slime-atlas-v4_370
+  - first:
+      213: 8566420230040538566
+    second: slime-atlas-v4_371
+  - first:
+      213: 3021053491053646655
+    second: slime-atlas-v4_372
+  - first:
+      213: -6846787038965090915
+    second: slime-atlas-v4_373
+  - first:
+      213: 3717547347391894107
+    second: slime-atlas-v4_374
+  - first:
+      213: 528841050630556462
+    second: slime-atlas-v4_375
+  - first:
+      213: 9008606655676873703
+    second: slime-atlas-v4_376
+  - first:
+      213: 87180180681933158
+    second: slime-atlas-v4_377
+  - first:
+      213: -249276549954146194
+    second: slime-atlas-v4_378
+  - first:
+      213: 3952354959269343579
+    second: slime-atlas-v4_379
+  - first:
+      213: -5500719158597719300
+    second: slime-atlas-v4_380
+  - first:
+      213: -834089966419663591
+    second: slime-atlas-v4_381
+  - first:
+      213: -361921724197070717
+    second: slime-atlas-v4_382
+  - first:
+      213: -3286107410021748763
+    second: slime-atlas-v4_383
+  - first:
+      213: -1749357392876400779
+    second: slime-atlas-v4_384
+  - first:
+      213: -6807396767546139366
+    second: slime-atlas-v4_385
+  - first:
+      213: -4775404738189177501
+    second: slime-atlas-v4_386
+  - first:
+      213: 6952153478699835896
+    second: slime-atlas-v4_387
+  - first:
+      213: 2057950188968630792
+    second: slime-atlas-v4_388
+  - first:
+      213: -7416287016627273415
+    second: slime-atlas-v4_389
+  - first:
+      213: 5766244720600489869
+    second: slime-atlas-v4_390
+  - first:
+      213: 5893276791472483614
+    second: slime-atlas-v4_391
+  - first:
+      213: -8278411931017105741
+    second: slime-atlas-v4_392
+  - first:
+      213: 4978745944908200760
+    second: slime-atlas-v4_393
+  - first:
+      213: -1079347653474339246
+    second: slime-atlas-v4_394
+  - first:
+      213: -1081853993099029287
+    second: slime-atlas-v4_395
+  - first:
+      213: 492175061078325016
+    second: slime-atlas-v4_396
+  - first:
+      213: 7923841926322399306
+    second: slime-atlas-v4_397
+  - first:
+      213: -6645130837904906510
+    second: slime-atlas-v4_398
+  - first:
+      213: 6986553485307092142
+    second: slime-atlas-v4_399
+  - first:
+      213: 5504845108261278588
+    second: slime-atlas-v4_400
+  - first:
+      213: 5251125808590029198
+    second: slime-atlas-v4_401
+  - first:
+      213: 1861115777585647590
+    second: slime-atlas-v4_402
+  - first:
+      213: 5248490574740037945
+    second: slime-atlas-v4_403
+  - first:
+      213: 5425392239933610828
+    second: slime-atlas-v4_404
+  - first:
+      213: -5003879758837356452
+    second: slime-atlas-v4_405
+  - first:
+      213: 5902698627764052433
+    second: slime-atlas-v4_406
+  - first:
+      213: -3299363116486458301
+    second: slime-atlas-v4_407
+  - first:
+      213: -541530545404301003
+    second: slime-atlas-v4_408
+  - first:
+      213: 7649837542529876854
+    second: slime-atlas-v4_409
+  - first:
+      213: -6558633636961008810
+    second: slime-atlas-v4_410
+  - first:
+      213: -6504464749656144903
+    second: slime-atlas-v4_411
+  - first:
+      213: -2656727674241541433
+    second: slime-atlas-v4_412
+  - first:
+      213: 8945397032156848368
+    second: slime-atlas-v4_413
+  - first:
+      213: -7946818974907840271
+    second: slime-atlas-v4_414
+  - first:
+      213: -2919904096371895185
+    second: slime-atlas-v4_415
+  - first:
+      213: -2447943017862932006
+    second: slime-atlas-v4_416
+  - first:
+      213: 8720516567728265752
+    second: slime-atlas-v4_417
+  - first:
+      213: 8719324498721192095
+    second: slime-atlas-v4_418
+  - first:
+      213: 2669974365509925580
+    second: slime-atlas-v4_419
+  - first:
+      213: -1453229801615547894
+    second: slime-atlas-v4_420
+  - first:
+      213: 8009997987372010690
+    second: slime-atlas-v4_421
+  - first:
+      213: -8771629314763186183
+    second: slime-atlas-v4_422
+  - first:
+      213: 5599306706392746904
+    second: slime-atlas-v4_423
+  - first:
+      213: 5562607220748118670
+    second: slime-atlas-v4_424
+  - first:
+      213: 2395604589466869218
+    second: slime-atlas-v4_425
+  - first:
+      213: 1921091391806765088
+    second: slime-atlas-v4_426
+  - first:
+      213: 6522328477207209064
+    second: slime-atlas-v4_427
+  - first:
+      213: -4320615276089866460
+    second: slime-atlas-v4_428
+  - first:
+      213: 2172364779602878788
+    second: slime-atlas-v4_429
+  - first:
+      213: 8004728126128603121
+    second: slime-atlas-v4_430
+  - first:
+      213: 7192198626238731993
+    second: slime-atlas-v4_431
+  - first:
+      213: 3081753958850217277
+    second: slime-atlas-v4_432
+  - first:
+      213: -8956094571527194974
+    second: slime-atlas-v4_433
+  - first:
+      213: -9036688784541883734
+    second: slime-atlas-v4_434
+  - first:
+      213: 3697465151506377889
+    second: slime-atlas-v4_435
+  - first:
+      213: 5481431478040173432
+    second: slime-atlas-v4_436
+  - first:
+      213: 483055202581739414
+    second: slime-atlas-v4_437
+  - first:
+      213: 3558516116373377482
+    second: slime-atlas-v4_438
+  - first:
+      213: -6943536786746773742
+    second: slime-atlas-v4_439
+  - first:
+      213: -3984608014295004462
+    second: slime-atlas-v4_440
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 160
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 29
+    textureCompression: 2
+    compressionQuality: 100
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 29
+    textureCompression: 2
+    compressionQuality: 100
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: slime-idle-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2240
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0631dd2da04a856a2c6fe15dc1c4bdd4
+      internalID: -828375876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-idle-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 2240
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 856b4745bfd6e0979723c9cc406ed790
+      internalID: -26583102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-idle-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 2240
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34fb3bdb5acf8558a388bd9f057c56b0
+      internalID: -886847568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-idle-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 2240
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65a8cf3f4de1083c22dc83ba754264fe
+      internalID: 1322920951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-idle-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 2240
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5f72f262523e3ba255e89fd53852240
+      internalID: -113272788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-idle-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 2240
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c432ce80c3af30669817e725886469b
+      internalID: -988948582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-happy-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1920
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd2d2073ce722bdd16922ff1ce0e2c59
+      internalID: 177838876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-happy-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1920
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de688c8557848cb13b1b4ef61bc04681
+      internalID: -381919678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-happy-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 1920
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e88193799765719aab18cdbc25fbe9
+      internalID: -708643336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-happy-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 1920
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a0a087fdad5a8af26c1a90eefe1578b
+      internalID: -681437186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-happy-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1920
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddad0f45deb4b3cadae1d514a7501ea5
+      internalID: -1318792913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-happy-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1920
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f76c5d40fdb02aa2ff7d9200380f40e
+      internalID: 1976411639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-cry-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1600
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fc66a074dac70afa29d0071f0f0c4c5
+      internalID: 809854003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-cry-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1600
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27b28ad3ab4442d362a4422b6494bfb4
+      internalID: 1098104792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-cry-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 1600
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42b73f12272309bd6608467cccc0833b
+      internalID: 1727951268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-cry-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 1600
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11c0c6e08c33f472dc1453ce4f11c99d
+      internalID: -1817887784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-cry-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1600
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2541d6aa731a0a61f30ea98a59da4d0b
+      internalID: -1827918693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-cry-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1600
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3b1ee3198174455d581c487024e4635
+      internalID: 1171122764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 454076160e1d42fa790e8a99d4f41137
+      internalID: 1232174122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcb63542e837a4dc5ead14ff63a916d6
+      internalID: 964494320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bae93887af2753e2fef254321be0030c
+      internalID: 1668926487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e767ee17d02bbee42775dd6a31755d8
+      internalID: 362816542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e67620ea5485e26e818467dbad2e6ec
+      internalID: 1528713056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc7761b055e7754e0dd272f5ebc4d016
+      internalID: 1352555144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-6
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4123c73086b07d866c13fb53a3f1f78
+      internalID: 1289841583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-walk-7
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 1280
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78b7ec8fcb69ced43619fc77539e2e6d
+      internalID: 1469775949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-attack-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 960
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cfafeb920cf019796231183ba028140
+      internalID: -977786534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-attack-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 960
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cab38fad94ee5f5312e802b7b6a89abc
+      internalID: 796725499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-attack-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 960
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72a62bd679c491742dcaf41d5468e6d2
+      internalID: -634011629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-attack-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 960
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ae08225eccfef54b2c3c7cf6c5f616b
+      internalID: -1137510361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-attack-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 960
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e352d62604771ada6101e84c9fa6599
+      internalID: -1176457909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-attack-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 960
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ebc44ec2b4463db2129d7e142ab6342
+      internalID: 339815746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-jump-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 823dc164178ffe8b7efe3f673ec67134
+      internalID: -995321415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-jump-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 640
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d92fa6544e85b127272f60f074a3de38
+      internalID: 1299645768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-jump-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0014a32bba640528f80a05bb26dbf6c9
+      internalID: -1036358334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-jump-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 640
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 072af44ef7b56b41dbde9e38964157fa
+      internalID: -1100557617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-jump-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 640
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc3377705a3d03dafdf34abfb1eff923
+      internalID: -1718003268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-jump-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 640
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2e54d53ef5991d102baf2a3157bc6cb
+      internalID: -1321688627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36d4b5609a81b047e9de7283e26aab6b
+      internalID: -294208506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c63a8f0f4fee524b556ac1f535c46ed
+      internalID: 2119539808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4096ea425e729f040a2f938ad2fe070
+      internalID: -2087622454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4722b36f7656e44d3effa5075d1e2799
+      internalID: 153905697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eee93b99276683859fa66674321260dd
+      internalID: 2016082090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d07264f22fefed1ece95bd3cc7a502a4
+      internalID: 561724715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-6
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a04f51f751599c9e9bb6bab76c7fe58e
+      internalID: 463687340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-hit-7
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 320
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddc4041f51c10670829ebde72b458c12
+      internalID: -1043001802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20012084eafaa9f9edc331473c82f609
+      internalID: -716571023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5eab38a93d5a1e4b1fe6922d280b9c6
+      internalID: 1795951241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7114422d9774e60075744a9e64c870cc
+      internalID: 1667039007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-3
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5aa48ed44942eddf89bb97ee7e3420b
+      internalID: 2037719397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-4
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc3f9dd7d46d38e1e54992b225e767b3
+      internalID: 1127037429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-5
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6a3116815a2ac1f64c7d76668ad81bd
+      internalID: 330742682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-6
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2c60836ae423a4c500b296af53252e
+      internalID: -658674186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slime-death-7
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 0
+        width: 320
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb47b6e46dda0c3582b3fb43e632094
+      internalID: 735154566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b272725a5672ccb44b74b9394f15f127
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      slime-attack-0: -977786534
+      slime-attack-1: 796725499
+      slime-attack-2: -634011629
+      slime-attack-3: -1137510361
+      slime-attack-4: -1176457909
+      slime-attack-5: 339815746
+      slime-cry-0: 809854003
+      slime-cry-1: 1098104792
+      slime-cry-2: 1727951268
+      slime-cry-3: -1817887784
+      slime-cry-4: -1827918693
+      slime-cry-5: 1171122764
+      slime-death-0: -716571023
+      slime-death-1: 1795951241
+      slime-death-2: 1667039007
+      slime-death-3: 2037719397
+      slime-death-4: 1127037429
+      slime-death-5: 330742682
+      slime-death-6: -658674186
+      slime-death-7: 735154566
+      slime-happy-0: 177838876
+      slime-happy-1: -381919678
+      slime-happy-2: -708643336
+      slime-happy-3: -681437186
+      slime-happy-4: -1318792913
+      slime-happy-5: 1976411639
+      slime-hit-0: -294208506
+      slime-hit-1: 2119539808
+      slime-hit-2: -2087622454
+      slime-hit-3: 153905697
+      slime-hit-4: 2016082090
+      slime-hit-5: 561724715
+      slime-hit-6: 463687340
+      slime-hit-7: -1043001802
+      slime-idle-0: -828375876
+      slime-idle-1: -26583102
+      slime-idle-2: -886847568
+      slime-idle-3: 1322920951
+      slime-idle-4: -113272788
+      slime-idle-5: -988948582
+      slime-jump-0: -995321415
+      slime-jump-1: 1299645768
+      slime-jump-2: -1036358334
+      slime-jump-3: -1100557617
+      slime-jump-4: -1718003268
+      slime-jump-5: -1321688627
+      slime-walk-0: 1232174122
+      slime-walk-1: 964494320
+      slime-walk-2: 1668926487
+      slime-walk-3: 362816542
+      slime-walk-4: 1528713056
+      slime-walk-5: 1352555144
+      slime-walk-6: 1289841583
+      slime-walk-7: 1469775949
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
