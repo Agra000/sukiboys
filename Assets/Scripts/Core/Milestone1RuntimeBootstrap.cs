@@ -1,13 +1,15 @@
 using Sukiboys.CameraSystem;
-using Sukiboys.Movement;
+using Sukiboys.Combat;
+using Sukiboys.Items;
 using Sukiboys.Player;
+using Sukiboys.UI;
 using Sukiboys.World;
 using UnityEngine;
 
 namespace Sukiboys.Core
 {
     /// <summary>
-    /// Ensures Milestone 1 (Arena, Player, CameraFollow2D) runs seamlessly when pressing Play,
+    /// Ensures the Arena, Player (with vitals & inventory), cover system, camera and HUD run seamlessly when pressing Play,
     /// even before running the Editor menu setup.
     /// </summary>
     public static class Milestone1RuntimeBootstrap
@@ -27,33 +29,12 @@ namespace Sukiboys.Core
             GameObject playerGo;
             if (playerController == null)
             {
-                playerGo = new GameObject("Player");
-                playerGo.layer = GameLayers.Combatant;
-                playerGo.transform.position = Vector3.zero;
-
-                Rigidbody2D rb = playerGo.AddComponent<Rigidbody2D>();
-                rb.gravityScale = 0f;
-                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-                rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-                rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-
-                CircleCollider2D col = playerGo.AddComponent<CircleCollider2D>();
-                col.radius = 0.42f;
-                col.isTrigger = false;
-
-                playerGo.AddComponent<TopDownMover>();
-                playerGo.AddComponent<PlayerMovementController>();
-                SampleCharacterVisual visual = playerGo.AddComponent<SampleCharacterVisual>();
-                visual.EnsureVisuals();
+                playerGo = CharacterFactory.CreatePlayer(Vector2.zero);
             }
             else
             {
                 playerGo = playerController.gameObject;
-                SampleCharacterVisual visual = playerGo.GetComponent<SampleCharacterVisual>();
-                if (visual != null)
-                {
-                    visual.EnsureVisuals();
-                }
+                CharacterFactory.EnsurePlayerComponents(playerGo);
             }
 
             arena.SetViewer(playerGo.transform);
@@ -82,6 +63,16 @@ namespace Sukiboys.Core
                 follow.SetTarget(playerGo.transform);
                 follow.ConfigureBounds(arena.ArenaSize, arena.BorderThickness);
             }
+
+            GameHUD hud = Object.FindFirstObjectByType<GameHUD>();
+            if (hud == null)
+            {
+                hud = GameHUD.Create();
+            }
+            hud.Bind(
+                playerGo.GetComponent<HealthSystem>(),
+                playerGo.GetComponent<HungerSystem>(),
+                playerGo.GetComponent<InventorySystem>());
         }
     }
 }

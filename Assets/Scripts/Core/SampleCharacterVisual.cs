@@ -12,7 +12,17 @@ namespace Sukiboys.Core
         [SerializeField] private Color indicatorColor = new Color(0.96f, 0.98f, 1f, 1f);
         [SerializeField] private float bodyScale = 0.85f;
 
+        [Tooltip("Optional real art for the body. When set it replaces the sample circle (tinted white).")]
+        [SerializeField] private Sprite customBodySprite;
+
         private bool _initialized;
+        private SpriteRenderer _bodyRenderer;
+        private Transform _facingPivot;
+
+        public SpriteRenderer BodyRenderer => _bodyRenderer;
+        public Color BodyColor => customBodySprite != null ? Color.white : bodyColor;
+        public Transform FacingPivot => _facingPivot;
+        public float BodyScale => bodyScale;
 
         private void Awake()
         {
@@ -23,6 +33,13 @@ namespace Sukiboys.Core
         {
             bodyColor = body;
             indicatorColor = indicator;
+            _initialized = false;
+            EnsureVisuals();
+        }
+
+        public void SetCustomBodySprite(Sprite sprite)
+        {
+            customBodySprite = sprite;
             _initialized = false;
             EnsureVisuals();
         }
@@ -49,16 +66,21 @@ namespace Sukiboys.Core
             Transform bodyT = FindOrCreateChild("Body");
             bodyT.localPosition = Vector3.zero;
             bodyT.localScale = new Vector3(bodyScale, bodyScale, 1f);
-            SampleSpriteFactory.ConfigureRenderer(
+            _bodyRenderer = SampleSpriteFactory.ConfigureRenderer(
                 bodyT.gameObject,
                 SampleShapeType.Circle,
-                bodyColor,
+                BodyColor,
                 SortingOrders.Character
             );
+            if (customBodySprite != null)
+            {
+                _bodyRenderer.sprite = customBodySprite;
+            }
 
             // Facing pivot & triangle pointer
             Transform pivotT = FindOrCreateChild("FacingPivot");
             pivotT.localPosition = Vector3.zero;
+            _facingPivot = pivotT;
 
             Transform pointerT = FindOrCreateChild("Pointer", pivotT);
             pointerT.localPosition = new Vector3(bodyScale * 0.62f, 0f, 0f);
