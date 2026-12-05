@@ -1,3 +1,5 @@
+using Sukiboys.Combat;
+using Sukiboys.Core;
 using Sukiboys.Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,6 +12,7 @@ namespace Sukiboys.Player
         [SerializeField] private Camera targetCamera = null;
 
         private TopDownMover _mover;
+        private HealthSystem _health;
 
         public void SetCamera(Camera cam)
         {
@@ -19,10 +22,18 @@ namespace Sukiboys.Player
         private void Awake()
         {
             _mover = GetComponent<TopDownMover>();
+            _health = GetComponent<HealthSystem>();
         }
 
         private void Update()
         {
+            // Frozen during Game Over (and later countdowns); dead players can't move or turn.
+            if (!GameplayState.IsActive || (_health != null && _health.IsDead))
+            {
+                _mover.SetMoveInput(Vector2.zero, false);
+                return;
+            }
+
             HandleMovementInput();
             HandleAimInput();
         }
@@ -64,11 +75,7 @@ namespace Sukiboys.Player
 
             Vector2 screenPos = mouse.position.ReadValue();
             Vector3 worldPos = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
-            Vector2 aimDir = (Vector2)worldPos - (Vector2)transform.position;
-            if (aimDir.sqrMagnitude > 0.001f)
-            {
-                _mover.SetAimDirection(aimDir);
-            }
+            _mover.SetAimPoint(worldPos);
         }
     }
 }

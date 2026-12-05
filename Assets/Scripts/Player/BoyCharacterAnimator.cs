@@ -30,6 +30,7 @@ namespace Sukiboys.Player
         private TopDownMover _mover;
         private HealthSystem _health;
         private SampleCharacterVisual _visual;
+        private CombatController _combat;
         private Animator _animator;
         private Vector2 _lastFacing = Vector2.down;
         private bool _isBound;
@@ -170,7 +171,17 @@ namespace Sukiboys.Player
                 isMoving = move.sqrMagnitude > 0.01f;
                 isSprinting = _mover.IsSprinting;
 
-                if (isMoving)
+                if (_combat == null)
+                {
+                    _combat = GetComponent<CombatController>();
+                }
+
+                if (_combat != null && _combat.IsArmed)
+                {
+                    // Holding a weapon: always face the mouse so the weapon and body agree.
+                    desiredDir = SnapToCardinal(_combat.AimDirection);
+                }
+                else if (isMoving)
                 {
                     desiredDir = SnapToCardinal(move);
                 }

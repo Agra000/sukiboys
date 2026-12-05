@@ -269,7 +269,7 @@ namespace Sukiboys.UI
         private void BuildHintBar()
         {
             Text hint = CreateText("ControlHints", _root,
-                "WASD Move   Shift Sprint   Mouse Aim   1-5 / Scroll Select Slot   E Open Chest / Swap   F Eat Selected   G Drop",
+                "WASD Move   Shift Sprint   Mouse Aim   LMB Attack   1-5 / Scroll Select Slot   E Open Chest / Swap   F Eat Selected   G Drop",
                 16, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleCenter);
             RectTransform rect = hint.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0f);
@@ -357,7 +357,7 @@ namespace Sukiboys.UI
                 view.Icon.color = item.GetIconColor();
                 float maxScale = Mathf.Max(item.iconScale.x, item.iconScale.y, 0.01f);
                 view.Icon.rectTransform.sizeDelta = new Vector2(item.iconScale.x, item.iconScale.y) / maxScale * 54f;
-                view.Icon.rectTransform.localRotation = item.ItemType == ItemType.Weapon && item.customIcon == null
+                view.Icon.rectTransform.localRotation = item.ItemType == ItemType.Weapon && !item.HasCustomIcon
                     ? Quaternion.Euler(0f, 0f, 45f)
                     : Quaternion.identity;
                 view.Name.text = item.shortName;

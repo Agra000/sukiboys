@@ -33,8 +33,22 @@ namespace Sukiboys.World
             CoverVisibilitySystem.UnregisterTarget(this);
         }
 
+        /// <summary>
+        /// Re-collects child renderers (call after adding visuals such as a held weapon or health bar).
+        /// Already-tracked renderers keep their original base alpha, so refreshing while faded/hidden
+        /// never bakes a reduced alpha in permanently.
+        /// </summary>
         public void RefreshRenderers()
         {
+            Dictionary<SpriteRenderer, float> known = new Dictionary<SpriteRenderer, float>();
+            for (int i = 0; i < _renderers.Count; i++)
+            {
+                if (_renderers[i] != null)
+                {
+                    known[_renderers[i]] = _baseAlphas[i];
+                }
+            }
+
             _renderers.Clear();
             _baseAlphas.Clear();
 
@@ -42,7 +56,7 @@ namespace Sukiboys.World
             for (int i = 0; i < found.Length; i++)
             {
                 _renderers.Add(found[i]);
-                _baseAlphas.Add(found[i].color.a);
+                _baseAlphas.Add(known.TryGetValue(found[i], out float baseAlpha) ? baseAlpha : found[i].color.a);
             }
 
             ApplyVisibility(_currentVisibility);

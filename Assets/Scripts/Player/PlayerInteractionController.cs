@@ -23,6 +23,7 @@ namespace Sukiboys.Player
         private InventorySystem _inventory;
         private HealthSystem _health;
         private TopDownMover _mover;
+        private CombatController _combat;
         private LootPickup _nearestPickup;
         private LootChest _nearestChest;
         private LootChest _highlightedChest;
@@ -35,6 +36,7 @@ namespace Sukiboys.Player
             _inventory = GetComponent<InventorySystem>();
             _health = GetComponent<HealthSystem>();
             _mover = GetComponent<TopDownMover>();
+            _combat = GetComponent<CombatController>();
         }
 
         private void OnDisable()
@@ -85,6 +87,19 @@ namespace Sukiboys.Player
             if (keyboard != null && keyboard.fKey.wasPressedThisFrame)
             {
                 TryConsumeSelectedSlotOnly();
+            }
+
+            // LMB (hold): attack with the selected weapon (Sword swing / Arrow shot)
+            if (mouse != null && mouse.leftButton.isPressed)
+            {
+                if (_combat == null)
+                {
+                    _combat = GetComponent<CombatController>();
+                }
+                if (_combat != null)
+                {
+                    _combat.TryAttack();
+                }
             }
 
             // G: drop selected item
