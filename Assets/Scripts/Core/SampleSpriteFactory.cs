@@ -8,7 +8,10 @@ namespace Sukiboys.Core
         Circle,
         Square,
         Triangle,
-        Ring
+        Ring,
+        Capsule,
+        Diamond,
+        BowArc
     }
 
     /// <summary>
@@ -46,6 +49,9 @@ namespace Sukiboys.Core
                 SampleShapeType.Square => CreateSquareSprite(32),
                 SampleShapeType.Triangle => CreateTriangleSprite(64),
                 SampleShapeType.Ring => CreateRingSprite(64, 0.72f, 0.96f),
+                SampleShapeType.Capsule => CreateCapsuleSprite(64, 32),
+                SampleShapeType.Diamond => CreateDiamondSprite(64),
+                SampleShapeType.BowArc => CreateBowArcSprite(64),
                 _ => CreateSquareSprite(32)
             };
 
@@ -151,6 +157,101 @@ namespace Sukiboys.Core
                     float nx = x / (float)(size - 1);
                     float maxHalfHeight = 1f - nx;
                     pixels[y * size + x] = Mathf.Abs(ny) <= maxHalfHeight ? Color.white : Color.clear;
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        /// <summary>
+        /// Horizontal pill shape (1 x 0.5 world units at scale 1).
+        /// </summary>
+        private static Sprite CreateCapsuleSprite(int width, int height)
+        {
+            Texture2D tex = CreateTexture(width, height);
+            Color[] pixels = new Color[width * height];
+            float radius = height * 0.5f - 1f;
+            float cy = (height - 1) * 0.5f;
+            float leftCx = radius + 0.5f;
+            float rightCx = width - 1 - radius - 0.5f;
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float cx = Mathf.Clamp(x, leftCx, rightCx);
+                    float dx = x - cx;
+                    float dy = y - cy;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (dist <= radius)
+                    {
+                        float alpha = Mathf.Clamp01(radius - dist + 0.5f);
+                        float shade = dist > radius - 2f ? 0.82f : 1f;
+                        pixels[y * width + x] = new Color(shade, shade, shade, alpha);
+                    }
+                    else
+                    {
+                        pixels[y * width + x] = Color.clear;
+                    }
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), width);
+        }
+
+        private static Sprite CreateDiamondSprite(int size)
+        {
+            Texture2D tex = CreateTexture(size, size);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Abs(x - half) + Mathf.Abs(y - half);
+                    float edge = half - 1f;
+                    if (d <= edge)
+                    {
+                        float alpha = Mathf.Clamp01(edge - d + 0.5f);
+                        float shade = d > edge - 2.5f ? 0.82f : 1f;
+                        pixels[y * size + x] = new Color(shade, shade, shade, alpha);
+                    }
+                    else
+                    {
+                        pixels[y * size + x] = Color.clear;
+                    }
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        /// <summary>
+        /// Curved bow limb bulging toward +X (aim direction), spanning roughly +/-75 degrees.
+        /// </summary>
+        private static Sprite CreateBowArcSprite(int size)
+        {
+            Texture2D tex = CreateTexture(size, size);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+            float inner = half * 0.66f;
+            float outer = half * 0.90f;
+            float minCos = Mathf.Cos(75f * Mathf.Deg2Rad);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - half;
+                    float dy = y - half;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    bool inBand = dist >= inner && dist <= outer;
+                    bool inArc = dist > 0.001f && dx / dist >= minCos;
+                    pixels[y * size + x] = inBand && inArc ? Color.white : Color.clear;
                 }
             }
             tex.SetPixels(pixels);

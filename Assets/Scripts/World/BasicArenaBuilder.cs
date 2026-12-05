@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sukiboys.Core;
+using Sukiboys.Items;
 using UnityEngine;
 
 namespace Sukiboys.World
@@ -29,6 +30,13 @@ namespace Sukiboys.World
         [SerializeField] private bool spawnCoverTestDummies = true;
         [SerializeField] private int coverTestDummyCount = 6;
 
+        [Header("Loot Spawning")]
+        [SerializeField] private bool spawnLoot = true;
+        [SerializeField] private int cornucopiaFoodCount = 6;
+        [SerializeField] private int forestFoodCount = 16;
+        [SerializeField] private float lootClearanceFromTrees = 0.9f;
+        [SerializeField] private float minLootSpacing = 1.3f;
+
         [Header("Palette (Sample Geometric Colors)")]
         [SerializeField] private Color groundColor = new Color(0.24f, 0.44f, 0.22f, 1f);
         [SerializeField] private Color patchDarkColor = new Color(0.20f, 0.38f, 0.19f, 1f);
@@ -37,6 +45,8 @@ namespace Sukiboys.World
         [SerializeField] private Color borderColor = new Color(0.11f, 0.15f, 0.12f, 1f);
 
         private readonly List<TreeCover> _trees = new List<TreeCover>();
+        private readonly List<Vector2> _lootPositions = new List<Vector2>();
+        private Transform _lootRoot;
         private Transform _viewer;
         private bool _built;
 
@@ -44,6 +54,8 @@ namespace Sukiboys.World
         public float BorderThickness => borderThickness;
         public float CloseRevealRadius => closeRevealRadius;
         public IReadOnlyList<TreeCover> Trees => _trees;
+        public float CornucopiaRadius => cornucopiaRadius;
+        public Transform LootRoot => _lootRoot;
 
         private void Awake()
         {
@@ -84,6 +96,11 @@ namespace Sukiboys.World
                 {
                     CreateCoverTestDummies();
                 }
+            }
+
+            if (spawnLoot)
+            {
+                CreateLoot();
             }
 
             Physics2D.SyncTransforms();
@@ -273,6 +290,115 @@ namespace Sukiboys.World
             }
 
             _trees.Add(tree);
+        }
+
+        // ------------------------------------------------------------------ Loot
+
+        private void CreateLoot()
+        {
+            GameObject lootRootGo = new GameObject("Loot");
+            lootRootGo.transform.SetParent(transform, false);
+            _lootRoot = lootRootGo.transform;
+            LootPickup.SetDefaultParent(_lootRoot);
+            _lootPositions.Clear();
+
+            System.Random rng = new System.Random(visualSeed + 303);
+            SpawnLootGroup(rng);
+        }
+
+        /// <summary>Spawns the item mix. Split out so later milestones can extend the pool.</summary>
+        private void SpawnLootGroup(System.Random rng)
+        {
+            IReadOnlyList<FoodData> foods = ItemCatalog.Foods;
+            if (foods.Count == 0)
+            {
+                return;
+            }
+
+            // Cornucopia: richer food (apples & meat).
+            for (int i = 0; i < cornucopiaFoodCount; i++)
+            {
+                FoodData food = foods[Mathf.Min(foods.Count - 1, 1 + (i % 2))];
+                if (TryFindLootPosition(rng, true, out Vector2 pos))
+                {
+                    SpawnLoot(food, 1, pos);
+                }
+            }
+
+            // Forest: mostly berries, some apples, rare meat.
+            for (int i = 0; i < forestFoodCount; i++)
+            {
+                double roll = rng.NextDouble();
+                int index = roll < 0.6 ? 0 : roll < 0.9 ? 1 : 2;
+                FoodData food = foods[Mathf.Min(foods.Count - 1, index)];
+                int count = index == 0 ? 1 + rng.Next(3) : 1;
+                if (TryFindLootPosition(rng, false, out Vector2 pos))
+                {
+                    SpawnLoot(food, count, pos);
+                }
+            }
+        }
+
+        public LootPickup SpawnLoot(ItemData item, int count, Vector2 position)
+        {
+            _lootPositions.Add(position);
+            return LootPickup.Spawn(item, count, position, null, 0f, _lootRoot);
+        }
+
+        private bool TryFindLootPosition(System.Random rng, bool inCornucopia, out Vector2 position)
+        {
+            float halfW = mapWidth * 0.5f - 2.5f;
+            float halfH = mapHeight * 0.5f - 2.5f;
+
+            for (int attempt = 0; attempt < 40; attempt++)
+            {
+                Vector2 candidate;
+                if (inCornucopia)
+                {
+                    float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                    float radius = Mathf.Lerp(1.2f, cornucopiaRadius - 1.0f, (float)rng.NextDouble());
+                    candidate = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                }
+                else
+                {
+                    candidate = new Vector2(
+                        (float)(rng.NextDouble() * 2.0 - 1.0) * halfW,
+                        (float)(rng.NextDouble() * 2.0 - 1.0) * halfH);
+                    if (candidate.magnitude < cornucopiaRadius + 1.5f)
+                    {
+                        continue;
+                    }
+                }
+
+                if (IsLootPositionClear(candidate))
+                {
+                    position = candidate;
+                    return true;
+                }
+            }
+
+            position = Vector2.zero;
+            return false;
+        }
+
+        private bool IsLootPositionClear(Vector2 candidate)
+        {
+            for (int i = 0; i < _trees.Count; i++)
+            {
+                if (_trees[i] != null &&
+                    Vector2.Distance(candidate, _trees[i].transform.position) < _trees[i].OccluderRadius + lootClearanceFromTrees)
+                {
+                    return false;
+                }
+            }
+            for (int i = 0; i < _lootPositions.Count; i++)
+            {
+                if (Vector2.Distance(candidate, _lootPositions[i]) < minLootSpacing)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private void CreateCoverTestDummies()
