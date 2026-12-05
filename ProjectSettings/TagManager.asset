@@ -11,11 +11,11 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Obstacle
+  - TreeOccluder
+  - Combatant
+  - Loot
+  - Projectile
   - 
   - 
   - 
