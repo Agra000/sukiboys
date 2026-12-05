@@ -105,15 +105,17 @@ namespace Sukiboys.Core
         }
 
         /// <summary>
-        /// Animated patrolling bot using one of the non-Boy character skins from CharacterSkinCatalog,
-        /// with local circular patrol, 4-directional animations, health bar, respawn, and tree-cover LOS hiding.
+        /// Autonomous animated Hunger Games bot using one of the 10 non-Boy character skins from CharacterSkinCatalog,
+        /// equipped with InventorySystem, HungerSystem, CombatController (Sword & Bow), BotBrain AI,
+        /// 4-directional animations, floating health bar, and tree-cover LOS hiding.
         /// </summary>
         public static GameObject CreateBot(
             string skinName,
             Vector2 position,
             Transform parent = null,
             bool ySort = true,
-            int seedOffset = 0)
+            int seedOffset = 0,
+            bool useSmartAI = true)
         {
             string resolvedSkin = string.IsNullOrEmpty(skinName) || skinName == CharacterSkinCatalog.PlayerSkinName
                 ? CharacterSkinCatalog.GetBotSkin(seedOffset)
@@ -130,8 +132,17 @@ namespace Sukiboys.Core
             EnsurePhysics(go);
 
             TopDownMover mover = GetOrAdd<TopDownMover>(go);
-            float patrolSpeed = 2.15f + (seedOffset % 3) * 0.2f;
-            mover.Configure(patrolSpeed, 1.35f);
+            if (useSmartAI)
+            {
+                // Slightly below Player (5.5f) so duels and chases feel responsive and fair.
+                float botSpeed = 4.35f + (seedOffset % 3) * 0.2f;
+                mover.Configure(botSpeed, 1.35f);
+            }
+            else
+            {
+                float patrolSpeed = 2.15f + (seedOffset % 3) * 0.2f;
+                mover.Configure(patrolSpeed, 1.35f);
+            }
 
             SampleCharacterVisual visual = GetOrAdd<SampleCharacterVisual>(go);
             visual.ConfigureColors(DummyBodyColor, DummyIndicatorColor);
@@ -157,13 +168,30 @@ namespace Sukiboys.Core
                 sorter.Configure(visual.BodyRenderer, -0.32f, false);
             }
 
-            go.AddComponent<TrainingDummy>().Initialize();
+            if (useSmartAI)
+            {
+                HungerSystem hunger = GetOrAdd<HungerSystem>(go);
+                hunger.Configure(100f, 1.35f, 1.75f, 4.0f, true);
 
-            BotPatrolController patrol = go.AddComponent<BotPatrolController>();
-            float orbitRadius = 1.45f + (seedOffset % 4) * 0.22f;
-            float startAngle = (seedOffset * 73f) % 360f;
-            bool clockwise = (seedOffset % 2) == 0;
-            patrol.Configure(position, orbitRadius, startAngle, clockwise);
+                InventorySystem inv = GetOrAdd<InventorySystem>(go);
+                inv.AutoPickup = true;
+
+                GetOrAdd<CombatController>(go);
+
+                BotBrain brain = GetOrAdd<BotBrain>(go);
+                Vector2 defaultScatter = position.sqrMagnitude > 0.01f ? position.normalized : Vector2.right;
+                brain.Configure(defaultScatter, 23f, 3.5f, seedOffset);
+            }
+            else
+            {
+                go.AddComponent<TrainingDummy>().Initialize();
+
+                BotPatrolController patrol = go.AddComponent<BotPatrolController>();
+                float orbitRadius = 1.45f + (seedOffset % 4) * 0.22f;
+                float startAngle = (seedOffset * 73f) % 360f;
+                bool clockwise = (seedOffset % 2) == 0;
+                patrol.Configure(position, orbitRadius, startAngle, clockwise);
+            }
 
             WorldHealthBar.Attach(go, 0.92f);
 
