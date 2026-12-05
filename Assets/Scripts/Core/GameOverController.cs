@@ -24,6 +24,7 @@ namespace Sukiboys.Core
         public static GameOverController Instance { get; private set; }
 
         public bool IsGameOver { get; private set; }
+        public bool IsVictory { get; private set; }
         public float SurvivalTime { get; private set; }
         public string DeathSummary { get; private set; } = "";
         public float OverlayDelay => overlayDelay;
@@ -64,6 +65,7 @@ namespace Sukiboys.Core
             }
 
             IsGameOver = false;
+            IsVictory = false;
             DeathSummary = "";
             SurvivalTime = 0f;
             _startTime = Time.time;
@@ -87,9 +89,35 @@ namespace Sukiboys.Core
             }
 
             IsGameOver = true;
-            SurvivalTime = Mathf.Max(0f, Time.time - _startTime);
+            IsVictory = false;
+            SurvivalTime = MatchController.Instance != null
+                ? MatchController.Instance.MatchElapsedTime
+                : Mathf.Max(0f, Time.time - _startTime);
             DeathSummary = DescribeDeath(info);
             _gameOverTime = Time.unscaledTime;
+
+            GameplayState.SetActive(false);
+            if (_playerMover != null)
+            {
+                _playerMover.StopImmediately();
+            }
+
+            OnGameOver?.Invoke();
+        }
+
+        /// <summary>Ends the match in Victory when the Player is the last survivor.</summary>
+        public void TriggerVictory(float elapsedTime)
+        {
+            if (IsGameOver)
+            {
+                return;
+            }
+
+            IsGameOver = true;
+            IsVictory = true;
+            SurvivalTime = Mathf.Max(0f, elapsedTime);
+            DeathSummary = "You won the Hunger Games!";
+            _gameOverTime = Time.unscaledTime - overlayDelay; // show victory screen immediately
 
             GameplayState.SetActive(false);
             if (_playerMover != null)
