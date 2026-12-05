@@ -1,0 +1,1101 @@
+fileFormatVersion: 2
+guid: 5f4b133a67115c0479da6a3cd3db65de
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2383185621388321068
+    second: Outdoor_Decor_Free_0
+  - first:
+      213: 8281167024378096558
+    second: Outdoor_Decor_Free_1
+  - first:
+      213: 1683974080300636658
+    second: Outdoor_Decor_Free_2
+  - first:
+      213: 4594382711787611745
+    second: Outdoor_Decor_Free_3
+  - first:
+      213: -5393398564529373947
+    second: Outdoor_Decor_Free_4
+  - first:
+      213: -9085809090031716586
+    second: Outdoor_Decor_Free_5
+  - first:
+      213: 3338495331230526703
+    second: Outdoor_Decor_Free_6
+  - first:
+      213: -8302436923813310387
+    second: Outdoor_Decor_Free_7
+  - first:
+      213: -4724125506724885780
+    second: Outdoor_Decor_Free_8
+  - first:
+      213: -5810060871207019471
+    second: Outdoor_Decor_Free_9
+  - first:
+      213: -2007879195102778466
+    second: Outdoor_Decor_Free_10
+  - first:
+      213: -4964467975926673830
+    second: Outdoor_Decor_Free_11
+  - first:
+      213: -2206655580924712108
+    second: Outdoor_Decor_Free_12
+  - first:
+      213: -62387344811293004
+    second: Outdoor_Decor_Free_13
+  - first:
+      213: 3703259055243465117
+    second: Outdoor_Decor_Free_14
+  - first:
+      213: -1724842945715286110
+    second: Outdoor_Decor_Free_15
+  - first:
+      213: 7479585151034200656
+    second: Outdoor_Decor_Free_16
+  - first:
+      213: 6306059771652365211
+    second: Outdoor_Decor_Free_17
+  - first:
+      213: 7284285715301073151
+    second: Outdoor_Decor_Free_18
+  - first:
+      213: 6299992369424546210
+    second: Outdoor_Decor_Free_19
+  - first:
+      213: -8186859060342957426
+    second: Outdoor_Decor_Free_20
+  - first:
+      213: 2447717276745128951
+    second: Outdoor_Decor_Free_21
+  - first:
+      213: -7124156328152321891
+    second: Outdoor_Decor_Free_22
+  - first:
+      213: 3443239106770634827
+    second: Outdoor_Decor_Free_23
+  - first:
+      213: 7444540425010196323
+    second: Outdoor_Decor_Free_24
+  - first:
+      213: 4379626984075295356
+    second: Outdoor_Decor_Free_25
+  - first:
+      213: -2391123977803150887
+    second: Outdoor_Decor_Free_26
+  - first:
+      213: 7057932500054846024
+    second: Outdoor_Decor_Free_27
+  - first:
+      213: -1423420836228586722
+    second: Outdoor_Decor_Free_28
+  - first:
+      213: 7777503053789551968
+    second: Outdoor_Decor_Free_29
+  - first:
+      213: 4599370916355924604
+    second: Outdoor_Decor_Free_30
+  - first:
+      213: -394721616569298502
+    second: Outdoor_Decor_Free_31
+  - first:
+      213: -2902752349789573252
+    second: Outdoor_Decor_Free_32
+  - first:
+      213: -7896214040048912259
+    second: Outdoor_Decor_Free_33
+  - first:
+      213: -5441312514412757861
+    second: Outdoor_Decor_Free_34
+  - first:
+      213: 3410783443361391656
+    second: Outdoor_Decor_Free_35
+  - first:
+      213: -6681418620714420198
+    second: Outdoor_Decor_Free_36
+  - first:
+      213: -8230066881174583576
+    second: Outdoor_Decor_Free_37
+  - first:
+      213: -6528892960639380785
+    second: Outdoor_Decor_Free_38
+  - first:
+      213: -7431908411586812069
+    second: Outdoor_Decor_Free_39
+  - first:
+      213: -7999935909234475359
+    second: Outdoor_Decor_Free_40
+  - first:
+      213: -5830633844922959675
+    second: Outdoor_Decor_Free_41
+  - first:
+      213: 5344016625197411868
+    second: Outdoor_Decor_Free_42
+  - first:
+      213: 8728758659891995499
+    second: Outdoor_Decor_Free_43
+  - first:
+      213: -7068317879412436848
+    second: Outdoor_Decor_Free_44
+  - first:
+      213: 2652284482401262406
+    second: Outdoor_Decor_Free_45
+  - first:
+      213: 1586734882751032750
+    second: Outdoor_Decor_Free_46
+  - first:
+      213: 5013649662296540496
+    second: Outdoor_Decor_Free_47
+  - first:
+      213: 1409056548728700055
+    second: Outdoor_Decor_Free_48
+  - first:
+      213: -3453179661471363787
+    second: Outdoor_Decor_Free_49
+  - first:
+      213: 8496759009406633739
+    second: Outdoor_Decor_Free_50
+  - first:
+      213: -3181205189961261736
+    second: Outdoor_Decor_Free_51
+  - first:
+      213: -8419395259242012619
+    second: Outdoor_Decor_Free_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GrassTuft_A
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86730b53d4d78ff4d811be44d37763f3
+      internalID: 1680586343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrassTuft_B
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c40daae688a7fad47b129d8015d23d29
+      internalID: -215631249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrassTuft_C
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2852aa34d9db78846bdc5bb36f763efa
+      internalID: 1435526142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sign_Carrot
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77b7f1ee155b62d4ba4bc62c8350addd
+      internalID: 1421783532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Carrot
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03d72a1dba401b4419791f34f6e8d808
+      internalID: 1479488787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sign_Wheat
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b7201bc81e167941b8c647cc5401538
+      internalID: -303152611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Wheat
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 176
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fd808ed0d6a1b345a0ad0b1fe9c76bd
+      internalID: 621365804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WildFlowers_A
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 160
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb3f959af64279f4bb569265367fdc29
+      internalID: -689591031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WildFlowers_B
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 160
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46ace42878f29ed47b60d573d0541d51
+      internalID: 612810255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WildFlowers_C
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 160
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5d549c2a252e274ca347597f2f8c0b8
+      internalID: 1245622997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stump_Large
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80ff1b6a1afd2e440b8b11e4a5fcac15
+      internalID: -1298659578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Small
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf662eebd576bb84d8d9e7e320822829
+      internalID: 1231908270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Flat
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88f205d5272920142b4623df71d183bb
+      internalID: 416504252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crop_Carrot_A
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 210e50e00a89f6b4ba83c3cf19030fad
+      internalID: 1732682066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crop_Carrot_B
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7621cdf185ad94b4bbca82531a9a30a1
+      internalID: 822939757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crop_Wheat_A
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f084f9eb5ee71af47b5faef077a8e605
+      internalID: 816780966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crop_Wheat_B
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 144
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65474db1fad1a9941b6528529ff5697e
+      internalID: 383915994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Boulder_A
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f02f1f8293b24ec45bff25c0e944c6a4
+      internalID: 1721436440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Boulder_B
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 128
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f63a3e3b03d4884eb5c9bdc0fadfb1f
+      internalID: -2066362033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Cluster
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 128
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f347494f445b59a4781405562794feab
+      internalID: 155026425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crystal_Stone
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 128
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27217b906a9ba444b86960b2cd7e26c6
+      internalID: 131614705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gold_Ore_A
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9127a8c7bfcd06f4297bddf72872e771
+      internalID: 1196210861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gold_Ore_B
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 96
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 860f5ca61d0283e4ebeafe3c125f3a89
+      internalID: 1914057826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crystal_Gold
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 96
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b599a2cdeb29a94b82c5ae5d220c134
+      internalID: -142373850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LampPost
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 80
+        width: 16
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 245e286cfd3d0454d8171bc52c85cdbf
+      internalID: -1462604716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fallen_Log
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 64
+        width: 32
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42c569c89c764fb4c930e26636b60d94
+      internalID: 551684433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mushroom_Red
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 64
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cea42e3766f5e1841908bb923a2b0430
+      internalID: -674405452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tulip_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 48
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44299aa008d338e44befa1a9c4366469
+      internalID: 63507392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tulip_Yellow
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 48
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62360a5f20bf8c74fb24794750d7a511
+      internalID: 1902982985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flower_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 16
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de43b0717731d344ea450bd9b77c2499
+      internalID: 532104683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flower_Yellow
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 16
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df02a6b62592af14e9438b1424d97d28
+      internalID: -687647494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFlower_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2390a55b8853b5f409297e2b8f79a4d2
+      internalID: 2127212763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFlower_Yellow
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 0
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a8b37b260a45ff439a88055eb6e2c64
+      internalID: -2138540230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: bcba5bfe90d46e84396b9c056630820c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Barrel_Carrot: 1479488787
+      Barrel_Wheat: 621365804
+      BellFlower_Red: 2127212763
+      BellFlower_Yellow: -2138540230
+      Crop_Carrot_A: 1732682066
+      Crop_Carrot_B: 822939757
+      Crop_Wheat_A: 816780966
+      Crop_Wheat_B: 383915994
+      Crystal_Gold: -142373850
+      Crystal_Stone: 131614705
+      Fallen_Log: 551684433
+      Flower_Red: 532104683
+      Flower_Yellow: -687647494
+      Gold_Ore_A: 1196210861
+      Gold_Ore_B: 1914057826
+      GrassTuft_A: 1680586343
+      GrassTuft_B: -215631249
+      GrassTuft_C: 1435526142
+      LampPost: -1462604716
+      Mushroom_Red: -674405452
+      Outdoor_Decor_Free_0: 2383185621388321068
+      Outdoor_Decor_Free_1: 8281167024378096558
+      Outdoor_Decor_Free_10: -2007879195102778466
+      Outdoor_Decor_Free_11: -4964467975926673830
+      Outdoor_Decor_Free_12: -2206655580924712108
+      Outdoor_Decor_Free_13: -62387344811293004
+      Outdoor_Decor_Free_14: 3703259055243465117
+      Outdoor_Decor_Free_15: -1724842945715286110
+      Outdoor_Decor_Free_16: 7479585151034200656
+      Outdoor_Decor_Free_17: 6306059771652365211
+      Outdoor_Decor_Free_18: 7284285715301073151
+      Outdoor_Decor_Free_19: 6299992369424546210
+      Outdoor_Decor_Free_2: 1683974080300636658
+      Outdoor_Decor_Free_20: -8186859060342957426
+      Outdoor_Decor_Free_21: 2447717276745128951
+      Outdoor_Decor_Free_22: -7124156328152321891
+      Outdoor_Decor_Free_23: 3443239106770634827
+      Outdoor_Decor_Free_24: 7444540425010196323
+      Outdoor_Decor_Free_25: 4379626984075295356
+      Outdoor_Decor_Free_26: -2391123977803150887
+      Outdoor_Decor_Free_27: 7057932500054846024
+      Outdoor_Decor_Free_28: -1423420836228586722
+      Outdoor_Decor_Free_29: 7777503053789551968
+      Outdoor_Decor_Free_3: 4594382711787611745
+      Outdoor_Decor_Free_30: 4599370916355924604
+      Outdoor_Decor_Free_31: -394721616569298502
+      Outdoor_Decor_Free_32: -2902752349789573252
+      Outdoor_Decor_Free_33: -7896214040048912259
+      Outdoor_Decor_Free_34: -5441312514412757861
+      Outdoor_Decor_Free_35: 3410783443361391656
+      Outdoor_Decor_Free_36: -6681418620714420198
+      Outdoor_Decor_Free_37: -8230066881174583576
+      Outdoor_Decor_Free_38: -6528892960639380785
+      Outdoor_Decor_Free_39: -7431908411586812069
+      Outdoor_Decor_Free_4: -5393398564529373947
+      Outdoor_Decor_Free_40: -7999935909234475359
+      Outdoor_Decor_Free_41: -5830633844922959675
+      Outdoor_Decor_Free_42: 5344016625197411868
+      Outdoor_Decor_Free_43: 8728758659891995499
+      Outdoor_Decor_Free_44: -7068317879412436848
+      Outdoor_Decor_Free_45: 2652284482401262406
+      Outdoor_Decor_Free_46: 1586734882751032750
+      Outdoor_Decor_Free_47: 5013649662296540496
+      Outdoor_Decor_Free_48: 1409056548728700055
+      Outdoor_Decor_Free_49: -3453179661471363787
+      Outdoor_Decor_Free_5: -9085809090031716586
+      Outdoor_Decor_Free_50: 8496759009406633739
+      Outdoor_Decor_Free_51: -3181205189961261736
+      Outdoor_Decor_Free_52: -8419395259242012619
+      Outdoor_Decor_Free_6: 3338495331230526703
+      Outdoor_Decor_Free_7: -8302436923813310387
+      Outdoor_Decor_Free_8: -4724125506724885780
+      Outdoor_Decor_Free_9: -5810060871207019471
+      Rock_Boulder_A: 1721436440
+      Rock_Boulder_B: -2066362033
+      Rock_Cluster: 155026425
+      Rock_Flat: 416504252
+      Rock_Small: 1231908270
+      Sign_Carrot: 1421783532
+      Sign_Wheat: -303152611
+      Stump_Large: -1298659578
+      Tulip_Red: 63507392
+      Tulip_Yellow: 1902982985
+      WildFlowers_A: -689591031
+      WildFlowers_B: 612810255
+      WildFlowers_C: 1245622997
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

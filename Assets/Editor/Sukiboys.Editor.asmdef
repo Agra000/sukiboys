@@ -5,7 +5,9 @@
         "Sukiboys.Runtime",
         "Unity.InputSystem",
         "UnityEngine.UI",
-        "Unity.2D.Sprite.Editor"
+        "Unity.2D.Sprite.Editor",
+        "Unity.2D.Tilemap.Editor",
+        "Unity.2D.Tilemap.Extras"
     ],
     "includePlatforms": [
         "Editor"
