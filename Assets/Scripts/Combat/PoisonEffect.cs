@@ -15,8 +15,8 @@ namespace Sukiboys.Combat
     {
         public const string DamageCause = "Poison";
         public const float DefaultDuration = 15f;
-        public const float DefaultDamagePerSecond = 2f;
-        public const float DefaultHungerDrainPerSecond = 2f;
+        public const float DefaultDamagePerSecond = 1f;
+        public const float DefaultHungerDrainPerSecond = 1f;
         public const float DefaultTickInterval = 1f;
         public const string BubbleSpritePath = "Status/PoisonBubble";
         private const int BubbleParticleCount = 5;

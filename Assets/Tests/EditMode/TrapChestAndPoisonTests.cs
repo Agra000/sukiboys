@@ -209,7 +209,7 @@ namespace Sukiboys.Tests.EditMode
             Assert.Greater(chestsWithPoison, 35, "~55% of chests should contain 1 poisoned fruit.");
             Assert.Less(chestsWithPoison, 75, "~55% of chests should contain 1 poisoned fruit.");
 
-            // Player eats Poisoned Wild Apple: initial +12.5 HP and +15 Hunger (half of healthy), then 15s poison drains -30 HP & -30 Hunger.
+            // Player eats Poisoned Wild Apple: initial +12.5 HP and +15 Hunger (half of healthy), then 15s poison drains -15 HP & -15 Hunger (-1/s each).
             GameObject player = Track(CharacterFactory.CreatePlayer(Vector2.zero));
             HealthSystem playerHealth = player.GetComponent<HealthSystem>();
             HungerSystem playerHunger = player.GetComponent<HungerSystem>();
@@ -230,18 +230,18 @@ namespace Sukiboys.Tests.EditMode
                 playerPoison.Tick(1f);
             }
             Assert.IsFalse(playerPoison.IsPoisoned, "Poison must end after 15 seconds.");
-            Assert.AreEqual(52.5f, playerHealth.CurrentHealth, 0.01f, "15s of 2 HP/s poison should drain 30 HP.");
-            Assert.AreEqual(45f, playerHunger.CurrentHunger, 0.01f, "15s of 2 Hunger/s poison should drain 30 Hunger.");
+            Assert.AreEqual(67.5f, playerHealth.CurrentHealth, 0.01f, "15s of 1 HP/s poison should drain 15 HP.");
+            Assert.AreEqual(60f, playerHunger.CurrentHunger, 0.01f, "15s of 1 Hunger/s poison should drain 15 Hunger.");
             Assert.AreEqual(PoisonEffect.DamageCause, playerHealth.LastDamage.Cause);
 
             // Eating healthy fruit heals full amount and never poisons.
             Assert.IsTrue(playerHunger.Eat(healthyBerry));
             Assert.IsFalse(playerHunger.LastEatWasPoisoned);
             Assert.IsFalse(playerPoison.IsPoisoned);
-            Assert.AreEqual(67.5f, playerHealth.CurrentHealth, 0.01f);
-            Assert.AreEqual(65f, playerHunger.CurrentHunger, 0.01f);
+            Assert.AreEqual(82.5f, playerHealth.CurrentHealth, 0.01f);
+            Assert.AreEqual(80f, playerHunger.CurrentHunger, 0.01f);
 
-            // Bot also suffers 15s HP + Hunger poison drain when eating a poisoned fruit.
+            // Bot also suffers 15s HP + Hunger poison drain (-1/s each) when eating a poisoned fruit.
             GameObject bot = Track(CharacterFactory.CreateBot("Knight", new Vector2(4f, 0f), null, true, 0, true));
             HealthSystem botHealth = bot.GetComponent<HealthSystem>();
             HungerSystem botHunger = bot.GetComponent<HungerSystem>();
@@ -256,8 +256,8 @@ namespace Sukiboys.Tests.EditMode
 
             botPoison.Tick(15f);
             Assert.IsFalse(botPoison.IsPoisoned);
-            Assert.AreEqual(57.5f, botHealth.CurrentHealth, 0.01f);
-            Assert.AreEqual(50f, botHunger.CurrentHunger, 0.01f);
+            Assert.AreEqual(72.5f, botHealth.CurrentHealth, 0.01f);
+            Assert.AreEqual(65f, botHunger.CurrentHunger, 0.01f);
         }
 
         [Test]

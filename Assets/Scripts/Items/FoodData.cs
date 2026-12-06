@@ -44,8 +44,8 @@ namespace Sukiboys.Items
 
         public const float DefaultFruitPoisonChance = 0.55f;
         public const float DefaultPoisonDuration = 15f;
-        public const float DefaultPoisonDamagePerSecond = 2f;
-        public const float DefaultPoisonHungerDrainPerSecond = 2f;
+        public const float DefaultPoisonDamagePerSecond = 1f;
+        public const float DefaultPoisonHungerDrainPerSecond = 1f;
 
         public static FoodData CreateForestBerry()
         {

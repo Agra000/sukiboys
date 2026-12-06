@@ -41,7 +41,6 @@ namespace Sukiboys.World
         [SerializeField] private Phase[] phases = DefaultPhases();
         [SerializeField] private Color fogColor = new Color(0.50f, 0.28f, 0.82f, 0.55f);
         [SerializeField] private Color edgeColor = new Color(0.78f, 0.52f, 1f, 0.95f);
-        [SerializeField] private Color nextEdgeColor = new Color(1f, 1f, 1f, 0.70f);
         [SerializeField] private float fogDriftSpeed = 0.35f;
 
         private Vector2 _arenaSize = new Vector2(192f, 192f);
@@ -61,7 +60,6 @@ namespace Sukiboys.World
         private SpriteRenderer _fogRenderer;
         private Transform _maskTransform;
         private LineRenderer _edgeLine;
-        private LineRenderer _nextEdgeLine;
         private Sprite _fogSprite;
         private Sprite _maskSprite;
         private Texture2D _maskTexture;
@@ -307,7 +305,7 @@ namespace Sukiboys.World
             _maskTransform = maskGo.transform;
 
             _edgeLine = CreateCircleLine("StormEdge", edgeColor, 0.35f, StormSortingOrder + 1);
-            _nextEdgeLine = CreateCircleLine("NextZoneEdge", nextEdgeColor, 0.18f, StormSortingOrder + 1);
+            // Next safe-zone white circle is shown on the minimap only (PUBG-style), not drawn in the world arena.
         }
 
         /// <summary>
@@ -382,7 +380,6 @@ namespace Sukiboys.World
             }
 
             SetCircle(_edgeLine, show && _radius > 0.01f, _center, _radius);
-            SetCircle(_nextEdgeLine, show && !IsFinished && _nextRadius > 0.01f, _nextCenter, _nextRadius);
         }
 
         private void SetCircle(LineRenderer line, bool visible, Vector2 center, float radius)

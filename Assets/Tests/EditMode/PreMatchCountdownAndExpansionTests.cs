@@ -122,6 +122,8 @@ namespace Sukiboys.Tests.EditMode
             mc.Tick(4.1f);
             Assert.IsFalse(mc.IsInGracePeriod);
             Assert.IsTrue(storm.IsRunning);
+            Assert.IsNull(storm.transform.Find("NextZoneEdge"),
+                "White next-zone circle must not be drawn in the world arena (minimap only, PUBG-style).");
         }
 
         [Test]
