@@ -13,3 +13,12 @@ Storm fog (Assets/Resources/Zone/Fog.png, used unmodified)
   License: CC0 1.0. The author also asks: don't resell or redistribute the asset itself,
   don't put it in game-making tools/templates, don't use it to train AI image generators,
   and don't use it in crypto/NFT projects.
+
+Title screen launch shaft (Assets/Resources/Title/Industrial.png, unmodified)
+  "16x16 Industrial Tileset" (industrial.v2.png) by 0x72 (Robert)
+  https://0x72.itch.io/16x16-industrial-tileset
+  License: CC0 1.0
+
+Title screen grass platform (Assets/Resources/Title/Grass.png)
+  Unmodified copy of Grass_Middle.png from the Cute Fantasy asset pack already used for the map
+  (Assets/Art/Map/CuteFantasy), under that pack's license.
