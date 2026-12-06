@@ -16,7 +16,8 @@ namespace Sukiboys.World
         EngageCombat,
         FleeAndHeal,
         Roam,
-        EscapeZone
+        EscapeZone,
+        ContestAirDrop
     }
 
     /// <summary>
@@ -36,6 +37,8 @@ namespace Sukiboys.World
         [SerializeField] private float visionRange = 12f;
         [SerializeField] private float rangedVisionRange = 14.5f;
         [SerializeField] private float lootSearchRange = 24f;
+        [SerializeField] private float unarmedChestSearchRange = 80f;
+        [SerializeField] private float unarmedFleeRange = 11.5f;
         [SerializeField] private float chestInteractRange = 1.65f;
         [SerializeField] private float closeRevealRadius = 3.5f;
         [SerializeField] private float aimJitterDegrees = 4.5f;
@@ -60,6 +63,7 @@ namespace Sukiboys.World
 
         private HealthSystem _targetEnemy;
         private LootChest _targetChest;
+        private AirDropCrate _targetAirDrop;
         private LootPickup _targetPickup;
         private Vector2 _roamWaypoint;
         private bool _hasRoamWaypoint;
@@ -90,12 +94,12 @@ namespace Sukiboys.World
             arenaHalfExtent = Mathf.Max(8f, arenaHalfSize);
             closeRevealRadius = Mathf.Max(1.5f, revealRadius);
             _seed = seedOffset;
-            _graceLootCutoff = 3.3f + (seedOffset % 5) * 0.3f; // doubled with the spawn ring: the run to the chests is longer
+            _graceLootCutoff = 4.4f + (seedOffset % 5) * 0.25f; // sized for the wide r=16.5 spawn ring to reach the 10 center chests
             _strafeSign = (seedOffset % 2) == 0 ? 1f : -1f;
             _strafeSwitchTimer = 1.2f + (seedOffset % 4) * 0.35f;
             _thinkTimer = (seedOffset % 6) * 0.025f; // stagger AI scans across frames
             _lastCheckPos = transform.position;
-            _state = MatchController.Instance != null && MatchController.Instance.IsInGracePeriod
+            _state = MatchController.Instance != null && (MatchController.Instance.IsInGracePeriod || MatchController.Instance.IsInPreMatchCountdown)
                 ? BotState.GraceLoot
                 : BotState.Roam;
         }
@@ -142,6 +146,7 @@ namespace Sukiboys.World
             _deathHideTimer = deathAnimHoldSeconds;
             _targetEnemy = null;
             _targetChest = null;
+            _targetAirDrop = null;
             _targetPickup = null;
 
             if (_mover != null)
@@ -178,7 +183,7 @@ namespace Sukiboys.World
                 return;
             }
 
-            if (!GameplayState.IsActive || deltaTime <= 0f)
+            if (!MatchController.IsMovementAllowedStatic || deltaTime <= 0f)
             {
                 if (_mover != null)
                 {
@@ -309,9 +314,9 @@ namespace Sukiboys.World
                 bool keepScrambling = match.MatchElapsedTime < _graceLootCutoff && !hasWeapon;
                 if (keepScrambling)
                 {
-                    // Ranges sized for the spawn ring (r 10.6) so bots can reach the center chests.
-                    _targetPickup = FindBestPickup(myPos, 12.5f, true);
-                    _targetChest = _targetPickup == null ? FindNearestClosedChest(myPos, 12.5f) : null;
+                    // Ranges sized for the wide spawn ring (r=16.5) so bots can sprint to the 10 center chests.
+                    _targetPickup = FindBestPickup(myPos, 22f, true);
+                    _targetChest = _targetPickup == null ? FindNearestClosedChest(myPos, 22f) : null;
                     if (_targetPickup != null || _targetChest != null)
                     {
                         _state = BotState.GraceLoot;
@@ -342,12 +347,12 @@ namespace Sukiboys.World
                 return;
             }
 
-            // 3. Survival check: low HP or unarmed with a nearby armed threat -> Flee & Heal
+            // 3. Survival check: low HP or unarmed with a nearby enemy -> immediately flee to safety!
             bool lowHp = _health != null && _health.Normalized < 0.35f;
             if (_targetEnemy != null)
             {
                 float enemyDist = Vector2.Distance(myPos, _targetEnemy.transform.position);
-                if (lowHp || (!hasWeapon && enemyDist < 6.5f))
+                if (lowHp || (!hasWeapon && enemyDist < unarmedFleeRange))
                 {
                     _state = BotState.FleeAndHeal;
                     return;
@@ -373,12 +378,39 @@ namespace Sukiboys.World
                 return;
             }
 
-            // 5. Loot priority: find weapons first, or food when inventory can hold it
+            // 4b. Air Drop contention: nearby selected bots rush to open & fight over the Air Drop,
+            // and automatically return to normal behavior the moment it is opened.
+            AirDropManager airDropMgr = AirDropManager.Instance;
+            AirDropCrate activeDrop = airDropMgr != null ? airDropMgr.ActiveDrop : null;
+            if (activeDrop != null && !activeDrop.IsOpen && airDropMgr.ShouldBotContest(this, activeDrop) && IsZoneSafe(activeDrop.transform.position))
+            {
+                _targetAirDrop = activeDrop;
+                _targetChest = null;
+                _targetPickup = null;
+                _state = BotState.ContestAirDrop;
+                return;
+            }
+            _targetAirDrop = null;
+
+            // 5. Loot priority: unarmed bots aggressively hunt across a wide radius for weapons & unopened chests!
             bool wantFood = _inventory != null && (!_inventory.HasFood || (_hunger != null && _hunger.Normalized < 0.65f));
-            _targetPickup = FindBestPickup(myPos, lootSearchRange, !hasWeapon);
-            if (_targetPickup != null && !IsZoneSafe(_targetPickup.transform.position))
+            float pickupRange = !hasWeapon ? Mathf.Max(lootSearchRange, 32f) : lootSearchRange;
+            _targetPickup = FindBestPickup(myPos, pickupRange, !hasWeapon);
+            if (_targetPickup != null && (!IsZoneSafe(_targetPickup.transform.position) || ChestTrapFog.IsPointInAnyFog(_targetPickup.transform.position)))
             {
                 _targetPickup = null;
+            }
+            // If unarmed and only found food (not a weapon), prefer sprinting to an unopened chest for a weapon.
+            if (!hasWeapon && _targetPickup != null && _targetPickup.Item.ItemType != ItemType.Weapon)
+            {
+                LootChest weaponChest = FindNearestSafeClosedChest(myPos, unarmedChestSearchRange);
+                if (weaponChest != null)
+                {
+                    _targetPickup = null;
+                    _targetChest = weaponChest;
+                    _state = BotState.Loot;
+                    return;
+                }
             }
             if (_targetPickup != null)
             {
@@ -389,11 +421,8 @@ namespace Sukiboys.World
 
             if (!hasWeapon || wantFood)
             {
-                _targetChest = FindNearestClosedChest(myPos, lootSearchRange);
-                if (_targetChest != null && !IsZoneSafe(_targetChest.transform.position))
-                {
-                    _targetChest = null;
-                }
+                float chestRange = !hasWeapon ? unarmedChestSearchRange : lootSearchRange;
+                _targetChest = FindNearestSafeClosedChest(myPos, chestRange);
                 if (_targetChest != null)
                 {
                     _state = BotState.Loot;
@@ -451,11 +480,67 @@ namespace Sukiboys.World
                 case BotState.EscapeZone:
                     ExecuteEscapeZone(myPos);
                     break;
+
+                case BotState.ContestAirDrop:
+                    ExecuteContestAirDrop(myPos);
+                    break;
             }
+        }
+
+        private void ExecuteContestAirDrop(Vector2 myPos)
+        {
+            if (ChestTrapFog.TryGetEscapeDirection(myPos, out Vector2 fogEscape, 0.35f))
+            {
+                SteerDirection(myPos, fogEscape, true, true);
+                return;
+            }
+
+            AirDropManager airDropMgr = AirDropManager.Instance;
+            if (_targetAirDrop == null || _targetAirDrop.IsOpen ||
+                (airDropMgr != null && !airDropMgr.ShouldBotContest(this, _targetAirDrop)))
+            {
+                // Air Drop was opened or no longer valid -> immediately return to normal behavior.
+                _targetAirDrop = null;
+                _state = BotState.Roam;
+                ExecuteRoam(myPos);
+                return;
+            }
+
+            Vector2 dropPos = _targetAirDrop.transform.position;
+            float dist = Vector2.Distance(myPos, dropPos);
+
+            if (_targetAirDrop.IsLanded && dist <= chestInteractRange + 0.35f)
+            {
+                _targetAirDrop.TryOpen(gameObject);
+                _targetAirDrop = null;
+                _chestWaitTimer = 0.55f;
+                _state = BotState.Loot;
+                _mover.SetMoveInput(Vector2.zero, false);
+                return;
+            }
+
+            if (_targetAirDrop.IsDescending && dist <= 2.0f)
+            {
+                // Circle slightly around the drop zone while waiting for touchdown.
+                Vector2 toDrop = dropPos - myPos;
+                Vector2 dir = toDrop.sqrMagnitude > 0.001f ? toDrop.normalized : Vector2.right;
+                Vector2 orbit = new Vector2(-dir.y, dir.x) * _strafeSign;
+                SteerDirection(myPos, orbit, false, true);
+                return;
+            }
+
+            SteerToward(myPos, dropPos, true);
         }
 
         private void ExecuteLoot(Vector2 myPos, bool sprint)
         {
+            // Step out of active trap chest fog immediately instead of standing inside it.
+            if (ChestTrapFog.TryGetEscapeDirection(myPos, out Vector2 fogEscape, 0.35f))
+            {
+                SteerDirection(myPos, fogEscape, true, true);
+                return;
+            }
+
             // Collect ground pickup first if available
             if (_targetPickup != null && _inventory != null && _inventory.CanAccept(_targetPickup.Item))
             {
@@ -489,7 +574,7 @@ namespace Sukiboys.World
                 float dist = Vector2.Distance(myPos, _targetChest.transform.position);
                 if (dist <= chestInteractRange)
                 {
-                    _targetChest.TryOpen();
+                    _targetChest.TryOpen(gameObject);
                     _targetChest = null;
                     _chestWaitTimer = 0.55f;
                     _mover.SetMoveInput(Vector2.zero, false);
@@ -736,15 +821,46 @@ namespace Sukiboys.World
                 }
 
                 float score = dist;
-                if (p.Item.ItemType == ItemType.Weapon)
+                if (p.Item is WeaponData wd)
                 {
-                    score *= prioritizeWeapons ? 0.35f : 0.75f;
+                    score *= wd.legendary ? 0.15f : (prioritizeWeapons ? 0.35f : 0.75f);
                 }
 
                 if (score < bestScore)
                 {
                     bestScore = score;
                     best = p;
+                }
+            }
+
+            return best;
+        }
+
+        private LootChest FindNearestSafeClosedChest(Vector2 origin, float maxRange)
+        {
+            IReadOnlyList<LootChest> all = LootChest.All;
+            LootChest best = null;
+            float bestDistSq = maxRange * maxRange;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                LootChest c = all[i];
+                if (c == null || c.IsOpen)
+                {
+                    continue;
+                }
+
+                Vector2 chestPos = c.transform.position;
+                if (!IsZoneSafe(chestPos) || ChestTrapFog.IsPointInAnyFog(chestPos))
+                {
+                    continue;
+                }
+
+                float dSq = (chestPos - origin).sqrMagnitude;
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    best = c;
                 }
             }
 
@@ -794,7 +910,8 @@ namespace Sukiboys.World
         {
             if (_inventory == null) return;
 
-            int swordSlot = -1;
+            int bestMeleeSlot = -1;
+            float bestMeleeDps = float.MinValue;
             int bowSlot = -1;
             for (int i = 0; i < _inventory.SlotCount; i++)
             {
@@ -803,8 +920,15 @@ namespace Sukiboys.World
                 {
                     continue;
                 }
-                if (w.IsRanged) bowSlot = i;
-                else swordSlot = i;
+                if (w.IsRanged)
+                {
+                    bowSlot = i;
+                }
+                else if (w.DamagePerSecond > bestMeleeDps)
+                {
+                    bestMeleeDps = w.DamagePerSecond;
+                    bestMeleeSlot = i;
+                }
             }
 
             int chosen = -1;
@@ -812,9 +936,9 @@ namespace Sukiboys.World
             {
                 chosen = bowSlot;
             }
-            else if (swordSlot >= 0)
+            else if (bestMeleeSlot >= 0)
             {
-                chosen = swordSlot;
+                chosen = bestMeleeSlot;
             }
             else if (bowSlot >= 0)
             {

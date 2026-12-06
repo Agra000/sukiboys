@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sukiboys.Audio;
 using Sukiboys.Combat;
 using Sukiboys.Movement;
 using UnityEngine;
@@ -15,16 +16,22 @@ namespace Sukiboys.Core
     /// </summary>
     public class MatchController : MonoBehaviour
     {
+        public const float DefaultCountdownSeconds = 3f;
+        public const float DefaultGoBannerSeconds = 0.9f;
         public const float DefaultGracePeriodSeconds = 5f;
-        public const float DefaultCornucopiaRingRadius = 10.6f; // 2x the original 5.3 so tributes start further apart
+        public const float DefaultCornucopiaRingRadius = 16.5f; // wide starting ring far from the 10 center chests for ~27 tributes
 
         [Header("Hunger Games Match Settings")]
+        [SerializeField] private float countdownSeconds = DefaultCountdownSeconds;
         [SerializeField] private float gracePeriodSeconds = DefaultGracePeriodSeconds;
         [SerializeField] private float cornucopiaRingRadius = DefaultCornucopiaRingRadius;
         [SerializeField] private bool eliminateBotsOnDeath = true;
 
         private readonly List<HealthSystem> _combatants = new List<HealthSystem>();
         private GameObject _player;
+        private float _countdownRemaining;
+        private int _lastCountdownSec;
+        private float _goBannerRemaining;
         private float _matchElapsedTime;
         private bool _matchRunning;
         private bool _graceEndedFired;
@@ -34,16 +41,27 @@ namespace Sukiboys.Core
         public static MatchController Instance { get; private set; }
 
         /// <summary>
+        /// True when entities (Player and Bots) are allowed to move and interact.
+        /// False during the 3-2-1 pre-match countdown or when GameplayState is inactive.
+        /// </summary>
+        public static bool IsMovementAllowedStatic => GameplayState.IsActive && (Instance == null || !Instance.IsInPreMatchCountdown);
+
+        /// <summary>
         /// True when combat damage is allowed. Defaults to true if no MatchController exists
         /// (so isolated EditMode combat tests continue working without a match controller).
         /// </summary>
         public static bool IsCombatAllowedStatic => Instance == null || Instance.IsCombatAllowed;
 
         public float MatchElapsedTime => _matchElapsedTime;
+        public float CountdownSeconds => countdownSeconds;
+        public float CountdownRemaining => Mathf.Max(0f, _countdownRemaining);
+        public bool IsInPreMatchCountdown => _matchRunning && _countdownRemaining > 0f;
+        public int CountdownDisplayNumber => IsInPreMatchCountdown ? Mathf.Clamp(Mathf.CeilToInt(_countdownRemaining), 1, 99) : 0;
+        public float GoBannerRemaining => _goBannerRemaining;
         public float GracePeriodSeconds => gracePeriodSeconds;
         public float GraceTimeRemaining => Mathf.Max(0f, gracePeriodSeconds - _matchElapsedTime);
-        public bool IsInGracePeriod => _matchRunning && _matchElapsedTime < gracePeriodSeconds;
-        public bool IsCombatAllowed => GameplayState.IsActive && !IsInGracePeriod;
+        public bool IsInGracePeriod => _matchRunning && !IsInPreMatchCountdown && _matchElapsedTime < gracePeriodSeconds;
+        public bool IsCombatAllowed => GameplayState.IsActive && !IsInPreMatchCountdown && !IsInGracePeriod;
         public bool EliminateBotsOnDeath => eliminateBotsOnDeath;
         public float FightBannerRemaining => _fightBannerRemaining;
         public int PlayerKills => _playerKills;
@@ -67,6 +85,8 @@ namespace Sukiboys.Core
             }
         }
 
+        public event Action<int> OnCountdownTick;
+        public event Action OnCountdownFinished;
         public event Action OnGracePeriodEnded;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -89,27 +109,41 @@ namespace Sukiboys.Core
             }
         }
 
-        public void Configure(float graceSeconds, float ringRadius = DefaultCornucopiaRingRadius, bool eliminateOnDeath = true)
+        public void Configure(
+            float graceSeconds,
+            float ringRadius = DefaultCornucopiaRingRadius,
+            bool eliminateOnDeath = true,
+            float preMatchCountdownSeconds = 0f)
         {
             gracePeriodSeconds = Mathf.Max(0f, graceSeconds);
             cornucopiaRingRadius = Mathf.Max(2.5f, ringRadius);
             eliminateBotsOnDeath = eliminateOnDeath;
+            countdownSeconds = Mathf.Max(0f, preMatchCountdownSeconds);
         }
 
         /// <summary>
-        /// Registers Player + Bots, arranges them in a Hunger Games circle around the Cornucopia center,
-        /// and starts the 00:00 match clock + 5-second Grace/Scatter phase.
+        /// Registers Player + Bots, arranges them in a wide Hunger Games circle far from the 10 Cornucopia chests,
+        /// starts the 3-2-1 freeze countdown, and then launches the 00:00 match clock + 5-second Grace/Scatter phase.
         /// </summary>
         public void StartMatch(GameObject player, IReadOnlyList<GameObject> bots, bool arrangeInCornucopiaRing = true)
         {
             UnbindAll();
             Instance = this;
             _player = player;
+            _countdownRemaining = Mathf.Max(0f, countdownSeconds);
+            _lastCountdownSec = _countdownRemaining > 0f ? Mathf.CeilToInt(_countdownRemaining) : 0;
+            _goBannerRemaining = 0f;
             _matchElapsedTime = 0f;
             _matchRunning = true;
             _graceEndedFired = gracePeriodSeconds <= 0f;
             _fightBannerRemaining = 0f;
             _playerKills = 0;
+
+            if (_lastCountdownSec > 0)
+            {
+                OnCountdownTick?.Invoke(_lastCountdownSec);
+                GameAudioManager.PlayPromptTick();
+            }
 
             RegisterCombatant(player);
             if (bots != null)
@@ -179,21 +213,25 @@ namespace Sukiboys.Core
 
         private static Vector2 ResolveRingSlotPosition(float angleDeg, float radius)
         {
-            float rad = angleDeg * Mathf.Deg2Rad;
-            Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-
-            // Try exact ring radius first, then nudge slightly inward/outward if an obstacle clips the edge.
-            float[] candidateRadii = { radius, radius - 0.55f, radius + 0.55f, radius - 1.1f };
-            for (int i = 0; i < candidateRadii.Length; i++)
+            // Try exact ring radius first, then nudge radially/tangentially if an obstacle clips the spot.
+            float[] angleOffsets = { 0f, 3f, -3f, 6f, -6f };
+            float[] candidateRadii = { radius, radius - 0.7f, radius + 0.7f, radius - 1.4f, radius + 1.4f };
+            for (int a = 0; a < angleOffsets.Length; a++)
             {
-                Vector2 candidate = dir * candidateRadii[i];
-                if (Physics2D.OverlapCircle(candidate, CharacterFactory.BodyRadius * 0.9f, GameLayers.ObstacleMask) == null)
+                float rad = (angleDeg + angleOffsets[a]) * Mathf.Deg2Rad;
+                Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                for (int i = 0; i < candidateRadii.Length; i++)
                 {
-                    return candidate;
+                    Vector2 candidate = dir * candidateRadii[i];
+                    if (Physics2D.OverlapCircle(candidate, CharacterFactory.BodyRadius * 0.9f, GameLayers.ObstacleMask) == null)
+                    {
+                        return candidate;
+                    }
                 }
             }
 
-            return dir * radius;
+            float fallbackRad = angleDeg * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(fallbackRad), Mathf.Sin(fallbackRad)) * radius;
         }
 
         private static void PlaceEntityOnRing(GameObject entity, Vector2 pos, Vector2 facingInward)
@@ -248,12 +286,48 @@ namespace Sukiboys.Core
             Tick(Time.deltaTime);
         }
 
-        /// <summary>Advances the match timer and grace state. Public for deterministic EditMode tests.</summary>
+        /// <summary>Advances the pre-match countdown, match timer, and grace state. Public for deterministic EditMode tests.</summary>
         public void Tick(float deltaTime)
         {
             if (!_matchRunning || !GameplayState.IsActive || deltaTime <= 0f)
             {
                 return;
+            }
+
+            if (_countdownRemaining > 0f)
+            {
+                float step = Mathf.Min(deltaTime, _countdownRemaining);
+                _countdownRemaining = Mathf.Max(0f, _countdownRemaining - step);
+                float leftover = deltaTime - step;
+
+                if (_countdownRemaining > 0f)
+                {
+                    int sec = Mathf.CeilToInt(_countdownRemaining);
+                    if (sec != _lastCountdownSec)
+                    {
+                        _lastCountdownSec = sec;
+                        OnCountdownTick?.Invoke(sec);
+                        GameAudioManager.PlayPromptTick();
+                    }
+                    return;
+                }
+
+                // Countdown just reached 0 -> unlock everyone and show "GO!".
+                _lastCountdownSec = 0;
+                _goBannerRemaining = DefaultGoBannerSeconds;
+                OnCountdownFinished?.Invoke();
+                GameAudioManager.PlayCountdownGo();
+
+                if (leftover <= 0f)
+                {
+                    return;
+                }
+                deltaTime = leftover;
+            }
+
+            if (_goBannerRemaining > 0f)
+            {
+                _goBannerRemaining = Mathf.Max(0f, _goBannerRemaining - deltaTime);
             }
 
             _matchElapsedTime += deltaTime;

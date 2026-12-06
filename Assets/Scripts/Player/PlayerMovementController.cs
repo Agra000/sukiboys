@@ -27,8 +27,8 @@ namespace Sukiboys.Player
 
         private void Update()
         {
-            // Frozen during Game Over (and later countdowns); dead players can't move or turn.
-            if (!GameplayState.IsActive || (_health != null && _health.IsDead))
+            // Frozen during pre-match 3-2-1 countdown & Game Over; dead players can't move or turn.
+            if (!MatchController.IsMovementAllowedStatic || (_health != null && _health.IsDead))
             {
                 _mover.SetMoveInput(Vector2.zero, false);
                 return;

@@ -19,6 +19,7 @@ namespace Sukiboys.Player
     {
         [SerializeField] private float interactRadius = 1.25f;
         [SerializeField] private float chestInteractRadius = 1.75f;
+        [SerializeField] private float airDropInteractRadius = 2.0f;
         [SerializeField] private float dropDistance = 1.1f;
 
         private InventorySystem _inventory;
@@ -28,9 +29,12 @@ namespace Sukiboys.Player
         private LootPickup _nearestPickup;
         private LootChest _nearestChest;
         private LootChest _highlightedChest;
+        private AirDropCrate _nearestAirDrop;
+        private AirDropCrate _highlightedAirDrop;
 
         public LootPickup NearestPickup => _nearestPickup;
         public LootChest NearestChest => _nearestChest;
+        public AirDropCrate NearestAirDrop => _nearestAirDrop;
 
         private void Awake()
         {
@@ -43,6 +47,7 @@ namespace Sukiboys.Player
         private void OnDisable()
         {
             ClearChestHighlight();
+            ClearAirDropHighlight();
         }
 
         private void Update()
@@ -50,6 +55,7 @@ namespace Sukiboys.Player
             if (_health != null && _health.IsDead)
             {
                 ClearChestHighlight();
+                ClearAirDropHighlight();
                 GameHUD.Instance?.SetInteractionPrompt(null);
                 return;
             }
@@ -59,20 +65,27 @@ namespace Sukiboys.Player
 
             HandleSlotSelection(keyboard, mouse);
 
-            _nearestChest = FindNearestClosedChest();
+            _nearestAirDrop = FindNearestAirDrop();
+            UpdateAirDropHighlight();
+            _nearestChest = _nearestAirDrop == null ? FindNearestClosedChest() : null;
             UpdateChestHighlight();
             _nearestPickup = FindNearestPickup();
             UpdatePrompt();
 
-            if (!GameplayState.IsActive)
+            if (!MatchController.IsMovementAllowedStatic)
             {
                 return;
             }
 
-            // E: prioritize opening nearby closed chest, otherwise pick up / swap ground loot
+            // E: prioritize opening nearby Air Drop, then closed chest, otherwise pick up / swap ground loot
             if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
             {
-                if (_nearestChest != null && !_nearestChest.IsOpen)
+                if (_nearestAirDrop != null && _nearestAirDrop.IsLanded && !_nearestAirDrop.IsOpen)
+                {
+                    _nearestAirDrop.TryOpen(gameObject);
+                    ClearAirDropHighlight();
+                }
+                else if (_nearestChest != null && !_nearestChest.IsOpen)
                 {
                     _nearestChest.TryOpen(gameObject);
                     ClearChestHighlight();
@@ -208,6 +221,59 @@ namespace Sukiboys.Player
             }
         }
 
+        private AirDropCrate FindNearestAirDrop()
+        {
+            Vector2 pos = transform.position;
+            AirDropCrate best = null;
+            float bestDist = airDropInteractRadius;
+            var drops = AirDropCrate.All;
+            for (int i = 0; i < drops.Count; i++)
+            {
+                AirDropCrate d = drops[i];
+                if (d == null || !d.IsLanded || d.IsOpen)
+                {
+                    continue;
+                }
+                float dist = Vector2.Distance(pos, (Vector2)d.transform.position + new Vector2(0f, 0.45f));
+                if (dist <= bestDist)
+                {
+                    bestDist = dist;
+                    best = d;
+                }
+            }
+            return best;
+        }
+
+        private void UpdateAirDropHighlight()
+        {
+            if (_highlightedAirDrop != _nearestAirDrop)
+            {
+                if (_highlightedAirDrop != null)
+                {
+                    _highlightedAirDrop.SetPromptVisible(false);
+                }
+                _highlightedAirDrop = _nearestAirDrop;
+                if (_highlightedAirDrop != null && _highlightedAirDrop.IsLanded && !_highlightedAirDrop.IsOpen)
+                {
+                    GameAudioManager.PlayPromptTick();
+                }
+            }
+
+            if (_highlightedAirDrop != null)
+            {
+                _highlightedAirDrop.SetPromptVisible(_highlightedAirDrop.IsLanded && !_highlightedAirDrop.IsOpen);
+            }
+        }
+
+        private void ClearAirDropHighlight()
+        {
+            if (_highlightedAirDrop != null)
+            {
+                _highlightedAirDrop.SetPromptVisible(false);
+                _highlightedAirDrop = null;
+            }
+        }
+
         private LootChest FindNearestClosedChest()
         {
             Vector2 pos = transform.position;
@@ -289,6 +355,12 @@ namespace Sukiboys.Player
             GameHUD hud = GameHUD.Instance;
             if (hud == null)
             {
+                return;
+            }
+
+            if (_nearestAirDrop != null && _nearestAirDrop.IsLanded && !_nearestAirDrop.IsOpen)
+            {
+                hud.SetInteractionPrompt("[E] Open Air Drop");
                 return;
             }
 
