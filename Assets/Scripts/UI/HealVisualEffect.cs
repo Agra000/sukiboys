@@ -11,6 +11,7 @@ namespace Sukiboys.UI
     /// World-space heal visual feedback: spawns clean floating green "+" symbols around any entity
     /// (Player or Bot) that eats food or restores health.
     /// Automatically respects CoverVisibilityTarget so bots hidden behind trees do not leak their position.
+    /// With the Ninja Adventure art, one particle is the heart-plus Heal icon and the rest play the Boost sparkle sheet.
     /// </summary>
     public class HealVisualEffect : MonoBehaviour
     {
@@ -41,6 +42,7 @@ namespace Sukiboys.UI
             public float BaseScale;
             public float Delay;
             public Color BaseColor;
+            public Sprite[] Frames;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -147,6 +149,20 @@ namespace Sukiboys.UI
                 SpriteRenderer sr = SampleSpriteFactory.ConfigureRenderer(pGo, SampleShapeType.Plus, tint, SortingOrders.WorldUIFill + 10);
                 float baseScale = Random.Range(0.45f, 0.60f);
                 pGo.transform.localScale = Vector3.zero;
+                Sprite[] frames = null;
+                Sprite heart = NinjaSkin.HealIcon;
+                if (heart != null && i == 0)
+                {
+                    sr.sprite = heart;
+                    tint = Color.white;
+                    offset = new Vector2(0f, 0.55f);
+                }
+                else if (NinjaSkin.HealFrames.Length > 0)
+                {
+                    frames = NinjaSkin.HealFrames;
+                    sr.sprite = frames[0];
+                    baseScale *= 0.45f;
+                }
 
                 _particles.Add(new PlusParticle
                 {
@@ -158,7 +174,8 @@ namespace Sukiboys.UI
                     SwayAmplitude = Random.Range(0.06f, 0.12f),
                     BaseScale = baseScale,
                     Delay = i * 0.05f,
-                    BaseColor = tint
+                    BaseColor = tint,
+                    Frames = frames
                 });
             }
         }
@@ -209,6 +226,10 @@ namespace Sukiboys.UI
                 Color c = p.BaseColor;
                 c.a = alpha * coverAlpha;
                 p.Renderer.color = c;
+                if (p.Frames != null)
+                {
+                    p.Renderer.sprite = p.Frames[Mathf.Min((int)(t * p.Frames.Length), p.Frames.Length - 1)];
+                }
                 p.Renderer.enabled = c.a > 0.01f;
             }
         }

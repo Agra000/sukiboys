@@ -394,7 +394,7 @@ namespace Sukiboys.Items
             textRect.offsetMax = Vector2.zero;
 
             Text label = textGo.AddComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = Sukiboys.UI.NinjaSkin.Font;
             label.text = "[E] Open";
             label.fontSize = 22;
             label.fontStyle = FontStyle.Bold;

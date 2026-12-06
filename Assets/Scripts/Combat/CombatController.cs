@@ -85,6 +85,7 @@ namespace Sukiboys.Combat
         private SpriteRenderer _slamRing;
         private float _slamRingTimer;
         private float _slamRingDiameter;
+        private Sprite[] _slamFrames;
 
         private InventorySystem Inventory => _inventory != null ? _inventory : (_inventory = GetComponent<InventorySystem>());
         private TopDownMover Mover => _mover != null ? _mover : (_mover = GetComponent<TopDownMover>());
@@ -444,12 +445,18 @@ namespace Sukiboys.Combat
                 _slamRing.transform.localScale = new Vector3(scale, scale, 1f);
                 Color c = slamRingColor;
                 c.a *= 1f - t;
+                if (_slamFrames != null && _slamFrames.Length > 0)
+                {
+                    // Ninja Adventure dust ring: play the sheet over the ring's life, untinted.
+                    c = new Color(1f, 1f, 1f, 1f - t * t);
+                    _slamRing.sprite = _slamFrames[Mathf.Min((int)(t * _slamFrames.Length), _slamFrames.Length - 1)];
+                }
                 _slamRing.color = c;
                 _slamRing.enabled = _slamRingTimer > 0f;
             }
         }
 
-        /// <summary>Brief ring on the ground showing where the slam hit (existing code-drawn ring shape).</summary>
+        /// <summary>Brief ring on the ground showing where the slam hit (Ninja Adventure dust ring, or the code-drawn ring without it).</summary>
         private void ShowSlamRing(Vector2 center, float radius)
         {
             if (!Application.isPlaying)
@@ -460,8 +467,15 @@ namespace Sukiboys.Combat
             {
                 GameObject go = new GameObject("SlamRing");
                 _slamRing = SampleSpriteFactory.ConfigureRenderer(go, SampleShapeType.Ring, slamRingColor, SortingOrders.AttackEffect);
+                _slamFrames = Sukiboys.UI.NinjaSkin.SmokeRingFrames;
+                if (_slamFrames.Length > 0)
+                {
+                    _slamRing.sprite = _slamFrames[0];
+                }
             }
-            _slamRingDiameter = radius * 2f / 0.96f; // the ring sprite's outer edge is at 96% of its size
+            _slamRingDiameter = _slamFrames.Length > 0
+                ? radius * 2f / _slamFrames[0].bounds.size.x
+                : radius * 2f / 0.96f; // the ring sprite's outer edge is at 96% of its size
             _slamRing.transform.position = new Vector3(center.x, center.y, 0f);
             _slamRing.transform.localScale = new Vector3(_slamRingDiameter * 0.75f, _slamRingDiameter * 0.75f, 1f);
             _slamRing.enabled = true;

@@ -106,6 +106,7 @@ namespace Sukiboys.UI
             AddImage(inner.gameObject, MinimapBgColor);
             inner.gameObject.AddComponent<RectMask2D>();
             _minimapContent = inner;
+            NinjaSkin.AddFrame(_minimapPanel);
 
             // Baked terrain RawImage
             RectTransform terrainRect = CreateRect("TerrainMap", _minimapContent, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);

@@ -69,8 +69,21 @@ namespace Sukiboys.UI
 
             Transform bg = new GameObject("Background").transform;
             bg.SetParent(_root, false);
-            bg.localScale = new Vector3(width + 0.06f, height + 0.06f, 1f);
-            SampleSpriteFactory.ConfigureRenderer(bg.gameObject, SampleShapeType.Square, new Color(0.08f, 0.08f, 0.08f, 0.85f), SortingOrders.WorldUIBg);
+            Sprite frame = NinjaSkin.LifeBarUnder;
+            if (frame != null)
+            {
+                // Ninja Adventure life bar as the frame; the code-coloured fill sits inside its 1px outline.
+                SpriteRenderer bgRenderer = SampleSpriteFactory.ConfigureRenderer(bg.gameObject, SampleShapeType.Square, Color.white, SortingOrders.WorldUIBg);
+                bgRenderer.sprite = frame;
+                bgRenderer.drawMode = SpriteDrawMode.Sliced;
+                float outline = 2f / frame.pixelsPerUnit;
+                bgRenderer.size = new Vector2(width + outline, height + outline);
+            }
+            else
+            {
+                bg.localScale = new Vector3(width + 0.06f, height + 0.06f, 1f);
+                SampleSpriteFactory.ConfigureRenderer(bg.gameObject, SampleShapeType.Square, new Color(0.08f, 0.08f, 0.08f, 0.85f), SortingOrders.WorldUIBg);
+            }
 
             _fill = new GameObject("Fill").transform;
             _fill.SetParent(_root, false);
@@ -118,7 +131,7 @@ namespace Sukiboys.UI
                 textRect.offsetMax = Vector2.zero;
 
                 _nameText = textGo.AddComponent<Text>();
-                _nameText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                _nameText.font = NinjaSkin.Font;
                 _nameText.fontSize = 22;
                 _nameText.fontStyle = FontStyle.Bold;
                 _nameText.color = new Color(0.97f, 0.98f, 0.96f, 0.96f);

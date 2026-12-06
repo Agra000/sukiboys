@@ -69,6 +69,7 @@ namespace Sukiboys.UI
             inner.offsetMin = new Vector2(2f, 2f);
             inner.offsetMax = new Vector2(-2f, -2f);
             AddImage(inner.gameObject, KillPanelBg);
+            NinjaSkin.AddFrame(_killCounterPanel);
 
             Text title = CreateText("KillsLabel", inner, "KILLS", 17, new Color(0.95f, 0.86f, 0.45f, 1f), TextAnchor.MiddleLeft);
             title.fontStyle = FontStyle.Bold;

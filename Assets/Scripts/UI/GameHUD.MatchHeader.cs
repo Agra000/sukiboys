@@ -75,6 +75,7 @@ namespace Sukiboys.UI
             _aliveCountText.fontStyle = FontStyle.Bold;
             _aliveCountText.rectTransform.anchoredPosition = new Vector2(72f, 0f);
             _aliveCountText.rectTransform.sizeDelta = new Vector2(114f, 34f);
+            NinjaSkin.AddFrame(border);
 
             // Grace / Scatter / Storm Zone countdown pill directly under timer
             _graceBannerRect = CreateRect("GracePeriodBanner", _root,

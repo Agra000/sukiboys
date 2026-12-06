@@ -45,3 +45,12 @@ Poison cue (Assets/Resources/Audio/26_poison_bubble.wav, unmodified)
   "Bubble Sound Effects" (bubbles-single1.wav) by BMacZero
   https://opengameart.org/node/118339
   License: CC0 1.0
+
+HUD frames, buttons, font and effects (Assets/Resources/UI/Ninja/, Assets/Resources/FX/Ninja/)
+  "Ninja Adventure - Asset Pack" by Pixel-Boy & AAA
+  https://pixel-boy.itch.io/ninja-adventure-asset-pack
+  License: CC0 1.0. Files are unmodified and renamed: Theme Wood nine_path_panel_2 (Panel),
+  inventory_cell (Cell), button_normal/hover/pressed, LifeBarMiniUnder/Progress, emote22
+  (StarvingEmote), NormalFont.ttf, Raylight, Magic/Spark (Spark), Magic/Boost (Boost),
+  Items/Symbol/Heal (HealIcon), Smoke (Smoke), SmokeCircular (SmokeRing). The game cuts the
+  effect sheets into frames, takes the first beam of Raylight, and tints some of them in code.

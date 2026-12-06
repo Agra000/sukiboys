@@ -50,6 +50,8 @@ namespace Sukiboys.Items
         private SpriteRenderer _highlightAura;
         private Transform _beaconRoot;
         private readonly List<FlarePuff> _flarePuffs = new List<FlarePuff>(FlarePuffCount);
+        private readonly List<SpriteRenderer> _trailPuffs = new List<SpriteRenderer>();
+        private Sprite[] _smokeFrames = new Sprite[0];
         private GameObject _promptIndicator;
 
         private int _dropId;
@@ -390,9 +392,24 @@ namespace Sukiboys.Items
                 SampleSpriteFactory.ConfigureRenderer(emblem.gameObject, SampleShapeType.Diamond, Color.white, SortingOrders.Character + 4);
             }
 
-            // Parachute canopy & rigging lines (visible while descending).
+            // Parachute canopy & rigging lines (visible while descending). With the Ninja Adventure smoke art
+            // (no CC0 parachute exists) the crate trails smoke instead.
             _parachuteRoot = FindOrCreateChild("Parachute", _visualRoot);
             _parachuteRoot.localPosition = new Vector3(0f, 1.05f, 0f);
+            _smokeFrames = Sukiboys.UI.NinjaSkin.SmokeFrames;
+            _trailPuffs.Clear();
+            if (_smokeFrames.Length > 0)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    Transform puff = FindOrCreateChild($"TrailPuff_{i}", _parachuteRoot);
+                    SpriteRenderer sr = SampleSpriteFactory.ConfigureRenderer(puff.gameObject, SampleShapeType.Square, Color.white, SortingOrders.CanopyHighlight + 2);
+                    sr.sprite = _smokeFrames[0];
+                    _trailPuffs.Add(sr);
+                }
+            }
+            else
+            {
 
             Transform ropeL = FindOrCreateChild("RopeL", _parachuteRoot);
             ropeL.localPosition = new Vector3(-0.46f, 0.65f, 0f);
@@ -415,15 +432,29 @@ namespace Sukiboys.Items
             canopyStripe.localPosition = new Vector3(0f, 1.48f, 0f);
             canopyStripe.localScale = new Vector3(0.75f, 1.05f, 1f);
             SampleSpriteFactory.ConfigureRenderer(canopyStripe.gameObject, SampleShapeType.Capsule, CrateRedColor, SortingOrders.CanopyHighlight + 4);
+            }
 
             // Tall vertical light beacon & rising red-gold flare puffs (visible after landing until opened).
             _beaconRoot = FindOrCreateChild("Beacon");
             _beaconRoot.localPosition = new Vector3(0f, 0.95f, 0f);
 
             Transform beam = FindOrCreateChild("BeaconBeam", _beaconRoot);
-            beam.localPosition = new Vector3(0f, 2.6f, 0f);
-            beam.localScale = new Vector3(0.55f, 5.2f, 1f);
-            SampleSpriteFactory.ConfigureRenderer(beam.gameObject, SampleShapeType.SoftGlow, BeaconGoldColor, SortingOrders.CanopyHighlight + 1);
+            SpriteRenderer beamRenderer = SampleSpriteFactory.ConfigureRenderer(beam.gameObject, SampleShapeType.SoftGlow, BeaconGoldColor, SortingOrders.CanopyHighlight + 1);
+            Sprite beamArt = Sukiboys.UI.NinjaSkin.LightBeam;
+            if (beamArt != null)
+            {
+                // Raylight beam, foot on the crate (the beam leans right, so its foot sits left of the sprite centre).
+                float scale = 5.2f / beamArt.bounds.size.y;
+                beam.localPosition = new Vector3(1.4f * scale, -0.4f, 0f);
+                beam.localScale = new Vector3(scale, scale, 1f);
+                beamRenderer.sprite = beamArt;
+                beamRenderer.color = new Color(1f, 0.86f, 0.4f, 0.8f);
+            }
+            else
+            {
+                beam.localPosition = new Vector3(0f, 2.6f, 0f);
+                beam.localScale = new Vector3(0.55f, 5.2f, 1f);
+            }
 
             _flarePuffs.Clear();
             for (int i = 0; i < FlarePuffCount; i++)
@@ -431,6 +462,10 @@ namespace Sukiboys.Items
                 Transform puff = FindOrCreateChild($"FlarePuff_{i}", _beaconRoot);
                 Color col = i % 2 == 0 ? FlareRedColor : BeaconGoldColor;
                 SpriteRenderer sr = SampleSpriteFactory.ConfigureRenderer(puff.gameObject, SampleShapeType.SoftGlow, col, SortingOrders.CanopyHighlight + 2);
+                if (_smokeFrames.Length > 0)
+                {
+                    sr.sprite = _smokeFrames[0];
+                }
                 _flarePuffs.Add(new FlarePuff
                 {
                     Transform = puff,
@@ -477,6 +512,17 @@ namespace Sukiboys.Items
                 if (_parachuteRoot != null)
                 {
                     _parachuteRoot.gameObject.SetActive(true);
+                }
+                for (int i = 0; i < _trailPuffs.Count; i++)
+                {
+                    // Puffs left behind above the falling crate, growing and fading as they rise out of frame.
+                    float cycle = Mathf.Repeat(_descentElapsed * 1.6f + i / (float)_trailPuffs.Count, 1f);
+                    Transform puff = _trailPuffs[i].transform;
+                    puff.localPosition = new Vector3(Mathf.Sin(cycle * 5f + i) * 0.15f, Mathf.Lerp(-0.4f, 1.6f, cycle), 0f);
+                    float ps = Mathf.Lerp(0.35f, 0.8f, cycle);
+                    puff.localScale = new Vector3(ps, ps, 1f);
+                    _trailPuffs[i].sprite = _smokeFrames[Mathf.Min((int)(cycle * _smokeFrames.Length), _smokeFrames.Length - 1)];
+                    _trailPuffs[i].color = new Color(1f, 1f, 1f, Mathf.Sin(cycle * Mathf.PI) * 0.85f);
                 }
                 if (_shadowTransform != null && _shadowRenderer != null)
                 {
@@ -570,8 +616,12 @@ namespace Sukiboys.Items
                 float y = Mathf.Lerp(0.15f, 3.8f, cycle);
                 float x = Mathf.Sin(_beaconElapsed * 2.4f + i) * p.DriftX;
                 p.Transform.localPosition = new Vector3(x, y, 0f);
-                float scale = Mathf.Lerp(0.55f, 1.35f, cycle);
+                float scale = _smokeFrames.Length > 0 ? Mathf.Lerp(0.3f, 0.7f, cycle) : Mathf.Lerp(0.55f, 1.35f, cycle);
                 p.Transform.localScale = new Vector3(scale, scale, 1f);
+                if (_smokeFrames.Length > 0)
+                {
+                    p.Renderer.sprite = _smokeFrames[Mathf.Min((int)(cycle * _smokeFrames.Length), _smokeFrames.Length - 1)];
+                }
 
                 Color baseCol = i % 2 == 0 ? FlareRedColor : BeaconGoldColor;
                 baseCol.a = Mathf.Sin(cycle * Mathf.PI) * 0.65f;
@@ -613,7 +663,7 @@ namespace Sukiboys.Items
             textRect.offsetMax = Vector2.zero;
 
             Text label = textGo.AddComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = Sukiboys.UI.NinjaSkin.Font;
             label.text = "[E] Air Drop";
             label.fontSize = 22;
             label.fontStyle = FontStyle.Bold;
