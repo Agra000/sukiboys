@@ -47,7 +47,7 @@ namespace Sukiboys.Tests.EditMode
         [Test]
         public void CharacterSkinCatalog_HasTenUniqueNonBoySkins()
         {
-            Assert.AreEqual(10, CharacterSkinCatalog.BotCount);
+            Assert.AreEqual(26, CharacterSkinCatalog.BotCount);
             HashSet<string> unique = new HashSet<string>();
 
             for (int i = 0; i < CharacterSkinCatalog.BotSkinNames.Length; i++)
@@ -58,7 +58,7 @@ namespace Sukiboys.Tests.EditMode
                 Assert.IsTrue(unique.Add(skin), $"Duplicate bot skin found: {skin}");
             }
 
-            Assert.AreEqual(10, unique.Count);
+            Assert.AreEqual(26, unique.Count);
         }
 
         [Test]
