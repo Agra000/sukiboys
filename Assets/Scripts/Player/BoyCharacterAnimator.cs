@@ -149,11 +149,15 @@ namespace Sukiboys.Player
 
             if (defaultIdleSprite != null)
             {
-                _visual.SetCustomBodySprite(defaultIdleSprite);
+                _visual.SetUseWhiteTint(true);
+                _visual.SetBodySpriteInPlace(defaultIdleSprite);
             }
             else
             {
                 _visual.SetUseWhiteTint(true);
+                // Clear the geometric SampleShapeType.Circle placeholder BEFORE Animator binds,
+                // so Animator WriteDefaults can NEVER cache the white circle as a fallback sprite.
+                _visual.SetBodySpriteInPlace(null);
             }
 
             _visual.SetBodyScale(boyVisualScale);
@@ -170,6 +174,7 @@ namespace Sukiboys.Player
             {
                 _animator = bodyRenderer.gameObject.AddComponent<Animator>();
             }
+            _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             _animator.runtimeAnimatorController = animatorController;
 
             YDepthSorter sorter = GetComponent<YDepthSorter>();
@@ -180,7 +185,22 @@ namespace Sukiboys.Player
             sorter.Configure(bodyRenderer, -0.32f, false);
 
             _isBound = true;
-            ApplyAnimatorParameters(_lastFacing, false, false);
+            if (_animator.isActiveAndEnabled)
+            {
+                _animator.Rebind();
+                ApplyAnimatorParameters(_lastFacing, false, false);
+                _animator.Update(0f);
+            }
+            else
+            {
+                ApplyAnimatorParameters(_lastFacing, false, false);
+            }
+
+            // Cache the real animated sprite evaluated on frame 0 as a permanent fallback.
+            if (bodyRenderer.sprite != null && bodyRenderer.sprite != SampleSpriteFactory.GetSprite(SampleShapeType.Circle))
+            {
+                defaultIdleSprite = bodyRenderer.sprite;
+            }
             return true;
         }
 
@@ -228,6 +248,26 @@ namespace Sukiboys.Player
 
             _lastFacing = desiredDir;
             ApplyAnimatorParameters(desiredDir, isMoving, isSprinting);
+        }
+
+        private void LateUpdate()
+        {
+            if (!_isBound || !HasController || _visual == null || _visual.BodyRenderer == null)
+            {
+                return;
+            }
+
+            // Safety guard: never allow an animated character to flash or stick on the white Circle placeholder.
+            Sprite current = _visual.BodyRenderer.sprite;
+            Sprite placeholderCircle = SampleSpriteFactory.GetSprite(SampleShapeType.Circle);
+            if (current == null || current == placeholderCircle)
+            {
+                _animator.Update(0f);
+                if ((_visual.BodyRenderer.sprite == null || _visual.BodyRenderer.sprite == placeholderCircle) && defaultIdleSprite != null)
+                {
+                    _visual.BodyRenderer.sprite = defaultIdleSprite;
+                }
+            }
         }
 
         public void TriggerAttack()

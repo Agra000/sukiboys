@@ -26,6 +26,7 @@ namespace Sukiboys.Combat
         private float _maxDistance;
         private string _cause;
         private Vector2 _start;
+        private Vector2 _prevPosition;
         private Vector2 _direction;
         private bool _consumed;
 
@@ -54,6 +55,7 @@ namespace Sukiboys.Combat
             _maxDistance = weapon.range;
             _cause = weapon.displayName;
             _start = origin;
+            _prevPosition = origin;
             _direction = direction.normalized;
 
             _rb = GetComponent<Rigidbody2D>();
@@ -105,12 +107,34 @@ namespace Sukiboys.Combat
             }
 
             YDepthSorter sorter = gameObject.AddComponent<YDepthSorter>();
-            sorter.Configure(sr, 0f, false);
+            sorter.Configure(sr, -0.35f, false);
         }
 
         private void FixedUpdate()
         {
-            if (!_consumed && Vector2.Distance(_start, _rb.position) >= _maxDistance)
+            if (_consumed)
+            {
+                return;
+            }
+
+            Vector2 currentPos = _rb.position;
+            Vector2 step = currentPos - _prevPosition;
+            float stepDist = step.magnitude;
+            if (stepDist > 0.001f)
+            {
+                int mask = GameLayers.ObstacleMask | GameLayers.CombatantMask;
+                RaycastHit2D[] hits = Physics2D.CircleCastAll(_prevPosition, hitRadius, step / stepDist, stepDist, mask);
+                for (int i = 0; i < hits.Length; i++)
+                {
+                    if (HandleHit(hits[i].collider))
+                    {
+                        return;
+                    }
+                }
+            }
+            _prevPosition = currentPos;
+
+            if (Vector2.Distance(_start, currentPos) >= _maxDistance)
             {
                 Consume();
             }
