@@ -21,7 +21,23 @@ namespace Sukiboys.Core
             "Knight",
             "Master",
             "NinjaEskimo",
-            "RobotGreen"
+            "RobotGreen",
+            "Flam",
+            "GladiatorBlue",
+            "GreenPig",
+            "Inspector",
+            "KnightGold",
+            "Lion",
+            "LionBoy",
+            "MaskRacoon",
+            "Monk",
+            "Monkey",
+            "MonkeyBoxerBlue",
+            "NinjaBlue",
+            "NinjaBomb",
+            "NinjaMageBlack",
+            "NinjaMasked",
+            "NinjaRed"
         };
 
         public static int BotCount => BotSkinNames.Length;

@@ -76,13 +76,18 @@ namespace Sukiboys.UI
         {
             if (health != null && healed > 0f)
             {
+                HungerSystem hunger = health.GetComponent<HungerSystem>();
+                if (hunger != null && hunger.LastEatWasPoisoned && hunger.LastEatFrame == Time.frameCount)
+                {
+                    return;
+                }
                 SpawnFor(health.transform);
             }
         }
 
         private static void HandleAnyAteFood(HungerSystem hunger, FoodData food)
         {
-            if (hunger != null && food != null)
+            if (hunger != null && food != null && !hunger.LastEatWasPoisoned)
             {
                 SpawnFor(hunger.transform);
             }

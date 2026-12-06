@@ -125,7 +125,11 @@ namespace Sukiboys.UI
                 }
                 if (_hungerFillImage != null)
                 {
-                    _hungerFillImage.color = HungerColor;
+                    bool isPoisoned = _poison != null && _poison.IsPoisoned && alive;
+                    if (!isPoisoned)
+                    {
+                        _hungerFillImage.color = HungerColor;
+                    }
                 }
                 return;
             }
@@ -133,6 +137,11 @@ namespace Sukiboys.UI
             if (!_starvingBannerRect.gameObject.activeSelf)
             {
                 _starvingBannerRect.gameObject.SetActive(true);
+            }
+            float desiredStarvingY = IsAirDropBannerVisible ? -148f : -110f;
+            if (!Mathf.Approximately(_starvingBannerRect.anchoredPosition.y, desiredStarvingY))
+            {
+                _starvingBannerRect.anchoredPosition = new Vector2(0f, desiredStarvingY);
             }
             if (!_starvingVignette.gameObject.activeSelf)
             {

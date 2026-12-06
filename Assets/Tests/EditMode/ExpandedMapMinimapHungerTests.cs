@@ -172,7 +172,7 @@ namespace Sukiboys.Tests.EditMode
 
             Assert.AreEqual(192f, converter.ArenaSize.x, 0.01f);
             Assert.AreEqual(192f, converter.ArenaSize.y, 0.01f);
-            Assert.GreaterOrEqual(converter.MinChestSpacing, 18f);
+            Assert.GreaterOrEqual(converter.MinChestSpacing, 14f);
 
             converter.ConfigureChestQuotas(4, 24, 18f);
             converter.InitializeMap();

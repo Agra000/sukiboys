@@ -47,7 +47,7 @@ namespace Sukiboys.Tests.EditMode
         [Test]
         public void CharacterSkinCatalog_HasTenUniqueNonBoySkins()
         {
-            Assert.AreEqual(10, CharacterSkinCatalog.BotCount);
+            Assert.AreEqual(26, CharacterSkinCatalog.BotCount);
             HashSet<string> unique = new HashSet<string>();
 
             for (int i = 0; i < CharacterSkinCatalog.BotSkinNames.Length; i++)
@@ -58,7 +58,7 @@ namespace Sukiboys.Tests.EditMode
                 Assert.IsTrue(unique.Add(skin), $"Duplicate bot skin found: {skin}");
             }
 
-            Assert.AreEqual(10, unique.Count);
+            Assert.AreEqual(26, unique.Count);
         }
 
         [Test]
@@ -72,8 +72,19 @@ namespace Sukiboys.Tests.EditMode
             Assert.IsNotNull(bot.GetComponent<BotPatrolController>());
             Assert.IsNotNull(bot.GetComponent<HealthSystem>());
             Assert.IsNotNull(bot.GetComponent<TrainingDummy>());
-            Assert.IsNotNull(bot.GetComponent<WorldHealthBar>());
-            Assert.IsNotNull(bot.GetComponent<CoverVisibilityTarget>());
+            WorldHealthBar bar = bot.GetComponent<WorldHealthBar>();
+            Assert.IsNotNull(bar);
+            Assert.AreEqual("Knight", bar.DisplayName);
+            Assert.IsTrue(bar.IsNameVisible);
+
+            CoverVisibilityTarget cover = bot.GetComponent<CoverVisibilityTarget>();
+            Assert.IsNotNull(cover);
+            cover.SetVisibilityImmediate(0f);
+            bar.Refresh();
+            Assert.IsFalse(bar.IsNameVisible, "Bot name label must hide together with health bar behind cover.");
+            cover.SetVisibilityImmediate(1f);
+            bar.Refresh();
+            Assert.IsTrue(bar.IsNameVisible);
 
             BoyCharacterAnimator animator = bot.GetComponent<BoyCharacterAnimator>();
             Assert.IsNotNull(animator);

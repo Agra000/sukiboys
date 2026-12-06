@@ -505,8 +505,10 @@ namespace Sukiboys.Audio
                 return;
             }
 
-            // Starvation and the storm drain health every frame; skip hurt grunt spam for those ticks.
-            if (info.Cause == HungerSystem.StarvationCause || info.Cause == World.StormZone.DamageCause)
+            // Starvation, the storm, and trap chest fog drain health every frame; skip hurt grunt spam for those ticks.
+            if (info.Cause == HungerSystem.StarvationCause
+                || info.Cause == World.StormZone.DamageCause
+                || info.Cause == World.ChestTrapFog.DamageCause)
             {
                 return;
             }
@@ -577,6 +579,10 @@ namespace Sukiboys.Audio
             if (isPlayer)
             {
                 Play2DSfx(foodEatingClip, 0.82f, 0.94f, 1.06f);
+                if (hunger.LastEatWasPoisoned)
+                {
+                    PlayUiSfx(promptBuzzClip, 0.48f, 0.72f, 0.78f);
+                }
                 return;
             }
 
@@ -647,6 +653,16 @@ namespace Sukiboys.Audio
             Instance?.PlayWorldSfx(Instance.chestOpenLootEjectClip, worldPos, 0.82f, 0.95f, 1.05f);
         }
 
+        public static void PlayChestTrap(Vector2 worldPos)
+        {
+            if (Instance == null || !Application.isPlaying)
+            {
+                return;
+            }
+            Instance.PlayWorldSfx(Instance.leafRustleClip, worldPos, 0.78f, 0.58f, 0.68f);
+            Instance.PlayWorldSfx(Instance.promptBuzzClip, worldPos, 0.55f, 0.72f, 0.82f);
+        }
+
         public static void PlayItemPickup(Vector2 worldPos, bool isWeapon)
         {
             Instance?.PlayWorldSfx(Instance.itemPickupClip, worldPos, 0.75f, isWeapon ? 1.08f : 0.96f, isWeapon ? 1.15f : 1.04f);
@@ -679,6 +695,11 @@ namespace Sukiboys.Audio
         public static void PlayPromptTick()
         {
             Instance?.PlayUiSfx(Instance.promptTickClip, 0.32f, 0.98f, 1.04f);
+        }
+
+        public static void PlayCountdownGo()
+        {
+            Instance?.PlayUiSfx(Instance.promptTickClip, 0.65f, 1.38f, 1.44f);
         }
 
         public static void PlayPromptBuzz()

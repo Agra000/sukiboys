@@ -69,8 +69,9 @@ namespace Sukiboys.Tests.EditMode
 
             mc.StartMatch(player, bots, true);
 
-            Assert.AreEqual(11, mc.TotalCombatants);
-            Assert.AreEqual(11, mc.AliveCount);
+            int expectedTotal = 1 + CharacterSkinCatalog.BotCount; // 1 Player + 26 Bots = 27
+            Assert.AreEqual(expectedTotal, mc.TotalCombatants);
+            Assert.AreEqual(expectedTotal, mc.AliveCount);
 
             // Player should be on the ring at south (~(0, -radius)) facing up toward (0,0)
             float expectedRadius = MatchController.DefaultCornucopiaRingRadius;

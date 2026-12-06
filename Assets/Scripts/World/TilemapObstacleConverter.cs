@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Sukiboys.Progression;
 using Sukiboys.Core;
@@ -17,9 +18,10 @@ namespace Sukiboys.World
     {
         public const float DefaultMapWidth = 192f;
         public const float DefaultMapHeight = 192f;
-        public const int DefaultCornucopiaChestCount = 4;
-        public const int DefaultForestChestCount = 60;
-        public const float DefaultMinChestSpacing = 18f;
+        public const int DefaultCornucopiaChestCount = 10;
+        public const int DefaultForestChestCount = 90;
+        public const float DefaultMinChestSpacing = 14f;
+        public const int MaxArrowsPerNormalChest = 8;
 
         [Header("Tilemap References")]
         [SerializeField] private Tilemap obstacleTilemap;
@@ -35,7 +37,7 @@ namespace Sukiboys.World
         [SerializeField] private float mapWidth = DefaultMapWidth;
         [SerializeField] private float mapHeight = DefaultMapHeight;
         [SerializeField] private float borderThickness = 2.5f;
-        [SerializeField] private float cornucopiaRadius = 6f;
+        [SerializeField] private float cornucopiaRadius = 9.0f;
         [SerializeField] private float closeRevealRadius = 3.5f;
         [SerializeField] private float treeShadowLength = 7.4f;
 
@@ -54,11 +56,18 @@ namespace Sukiboys.World
         [SerializeField] private Sprite chestClosedSprite;
         [SerializeField] private Sprite chestOpenSprite;
 
+        [Header("Trap Chests & Randomization")]
+        [SerializeField, Range(0f, 1f)] private float trapChestChance = 0.35f;
+        [SerializeField] private bool allowCornucopiaTraps = false;
+        [SerializeField] private bool randomizeChestsPerMatch = true;
+        [SerializeField] private bool randomizeTrapsPerMatch = true;
+
         private readonly List<ChibiForestObstacle> _obstacles = new List<ChibiForestObstacle>();
         private readonly List<Vector2> _chestPositions = new List<Vector2>();
         private readonly List<GameObject> _spawnedBots = new List<GameObject>();
         private Transform _viewer;
         private bool _initialized;
+        private bool _customQuotasConfigured;
 
         public Vector2 ArenaSize => new Vector2(mapWidth, mapHeight);
         public float BorderThickness => borderThickness;
@@ -124,6 +133,21 @@ namespace Sukiboys.World
             cornucopiaChestCount = Mathf.Max(0, cornucopiaCount);
             forestChestCount = Mathf.Max(0, forestCount);
             minChestSpacing = Mathf.Max(2f, spacing);
+            _customQuotasConfigured = true;
+        }
+
+        public void ConfigureTrapSettings(float chance, bool allowCornucopia = false, bool ejectLoot = false, bool randomize = true)
+        {
+            trapChestChance = Mathf.Clamp01(chance);
+            allowCornucopiaTraps = allowCornucopia;
+            randomizeTrapsPerMatch = randomize;
+        }
+
+        public void ConfigureChestRandomization(bool randomizePerMatch, int deterministicSeed = 2026)
+        {
+            randomizeChestsPerMatch = randomizePerMatch;
+            randomizeTrapsPerMatch = randomizePerMatch;
+            spawnSeed = deterministicSeed;
         }
 
         public void SetViewer(Transform viewer)
@@ -296,32 +320,29 @@ namespace Sukiboys.World
                 return;
             }
 
-            System.Random rng = new System.Random(spawnSeed + 505);
-            int chestIndex = 0;
-
-            // Populate any pre-placed scene chests first so manually positioned landmark chests always hold items.
-            LootChest[] existingChests = GetComponentsInChildren<LootChest>(false);
-            for (int i = 0; i < existingChests.Length; i++)
+            // Auto-upgrade legacy scenes serialized with older smaller chest quotas (4 / 60 / spacing 18).
+            if (!_customQuotasConfigured)
             {
-                LootChest chest = existingChests[i];
-                chest.ConfigureVisuals(chestAnimatorController, chestClosedSprite, chestOpenSprite);
-                _chestPositions.Add(chest.transform.position);
-                if (chest.ContentCount == 0)
+                if (cornucopiaChestCount > 0 && cornucopiaChestCount < DefaultCornucopiaChestCount)
                 {
-                    bool rich = ((Vector2)chest.transform.position).magnitude <= cornucopiaRadius + 2f;
-                    chest.SetContents(BuildChestContents(rng, foods, rich, chestIndex++));
+                    cornucopiaChestCount = DefaultCornucopiaChestCount;
+                    cornucopiaRadius = Mathf.Max(cornucopiaRadius, 9.0f);
                 }
+                if (forestChestCount > 0 && forestChestCount < DefaultForestChestCount)
+                {
+                    forestChestCount = DefaultForestChestCount;
+                }
+                minChestSpacing = Mathf.Min(minChestSpacing, DefaultMinChestSpacing);
             }
 
-            // If scene already has placed chests covering the quota, skip extra random spawning.
-            int existingCornucopia = CountChestsInRadius(cornucopiaRadius + 2f);
-            int existingForest = Mathf.Max(0, existingChests.Length - existingCornucopia);
-            int remainingCornucopia = Mathf.Max(0, cornucopiaChestCount - existingCornucopia);
-            int remainingForest = Mathf.Max(0, forestChestCount - existingForest);
-            if (remainingCornucopia == 0 && remainingForest == 0)
-            {
-                return;
-            }
+            bool useFreshMatchSeed = (randomizeChestsPerMatch || randomizeTrapsPerMatch) && Application.isPlaying;
+            int lootSeed = useFreshMatchSeed ? Guid.NewGuid().GetHashCode() : (spawnSeed + 505);
+            int trapSeed = useFreshMatchSeed ? (lootSeed ^ 0x5A3C9E17) : (spawnSeed + 909);
+
+            System.Random rng = new System.Random(lootSeed);
+            System.Random trapRng = new System.Random(trapSeed);
+            int weaponCycleOffset = rng.Next(0, 1000);
+            int chestIndex = 0;
 
             Transform chestRoot = transform.Find("LootChests");
             if (chestRoot == null)
@@ -331,61 +352,117 @@ namespace Sukiboys.World
                 chestRoot = rootGo.transform;
             }
 
-            // Cornucopia chests (high value: Cooked Meat + Wild Apple)
-            for (int i = 0; i < remainingCornucopia; i++)
+            // Collect pre-placed chests into a reusable pool so their positions & loot are freshly randomized
+            // every match while guaranteeing the exact target count (cornucopiaChestCount + forestChestCount).
+            LootChest[] existingChests = GetComponentsInChildren<LootChest>(false);
+            Queue<LootChest> reusablePool = new Queue<LootChest>(existingChests);
+            _chestPositions.Clear();
+
+            List<LootChest> trapEligibleChests = new List<LootChest>();
+
+            // 1. Place EXACTLY cornucopiaChestCount chests inside the central Cornucopia clearing.
+            for (int i = 0; i < cornucopiaChestCount; i++)
             {
-                if (TryFindClearChestPosition(rng, true, out Vector2 pos))
+                Vector2 pos = FindGuaranteedChestPosition(rng, true);
+                _chestPositions.Add(pos);
+                LootChest chest = AcquireOrSpawnChest(reusablePool, chestRoot, pos);
+                chest.SetContents(BuildChestContents(rng, foods, true, weaponCycleOffset + chestIndex++));
+                chest.ConfigureTrap(false);
+                if (allowCornucopiaTraps)
                 {
-                    _chestPositions.Add(pos);
-                    LootChest.Spawn(
-                        pos,
-                        BuildChestContents(rng, foods, true, chestIndex++),
-                        chestRoot,
-                        chestAnimatorController,
-                        chestClosedSprite,
-                        chestOpenSprite
-                    );
+                    trapEligibleChests.Add(chest);
                 }
             }
 
-            // Forest chests scattered across biomes
-            for (int i = 0; i < remainingForest; i++)
+            // 2. Place EXACTLY forestChestCount chests randomly scattered across the outer arena.
+            for (int i = 0; i < forestChestCount; i++)
             {
-                if (TryFindClearChestPosition(rng, false, out Vector2 pos))
+                Vector2 pos = FindGuaranteedChestPosition(rng, false);
+                _chestPositions.Add(pos);
+                LootChest chest = AcquireOrSpawnChest(reusablePool, chestRoot, pos);
+                chest.SetContents(BuildChestContents(rng, foods, false, weaponCycleOffset + chestIndex++));
+                chest.ConfigureTrap(false);
+                trapEligibleChests.Add(chest);
+            }
+
+            // Remove any leftover scene chests beyond the exact target quota so total count is always identical.
+            while (reusablePool.Count > 0)
+            {
+                LootChest extra = reusablePool.Dequeue();
+                if (extra != null)
                 {
-                    _chestPositions.Add(pos);
-                    LootChest.Spawn(
-                        pos,
-                        BuildChestContents(rng, foods, false, chestIndex++),
-                        chestRoot,
-                        chestAnimatorController,
-                        chestClosedSprite,
-                        chestOpenSprite
-                    );
+                    if (Application.isPlaying) Destroy(extra.gameObject);
+                    else DestroyImmediate(extra.gameObject);
                 }
             }
+
+            // 3. Assign an exact, consistent number of trap chests at shuffled random locations each match.
+            AssignShuffledTrapChests(trapEligibleChests, trapRng);
         }
 
-        private int CountChestsInRadius(float radius)
+        private LootChest AcquireOrSpawnChest(Queue<LootChest> pool, Transform chestRoot, Vector2 pos)
         {
-            int count = 0;
-            for (int i = 0; i < _chestPositions.Count; i++)
+            while (pool.Count > 0)
             {
-                if (_chestPositions[i].magnitude <= radius)
+                LootChest recycled = pool.Dequeue();
+                if (recycled == null)
                 {
-                    count++;
+                    continue;
                 }
+                recycled.transform.position = new Vector3(pos.x, pos.y, 0f);
+                recycled.ConfigureVisuals(chestAnimatorController, chestClosedSprite, chestOpenSprite);
+                return recycled;
             }
-            return count;
+
+            return LootChest.Spawn(
+                pos,
+                null,
+                chestRoot,
+                chestAnimatorController,
+                chestClosedSprite,
+                chestOpenSprite
+            );
         }
 
-        private static List<ChestLootEntry> BuildChestContents(System.Random rng, IReadOnlyList<FoodData> foods, bool rich, int chestIndex)
+        private void AssignShuffledTrapChests(List<LootChest> eligible, System.Random trapRng)
+        {
+            if (eligible == null || eligible.Count == 0 || trapChestChance <= 0f)
+            {
+                return;
+            }
+
+            // Fisher-Yates shuffle so trap chest locations are unpredictable while their count stays consistent.
+            for (int i = eligible.Count - 1; i > 0; i--)
+            {
+                int j = trapRng.Next(i + 1);
+                LootChest tmp = eligible[i];
+                eligible[i] = eligible[j];
+                eligible[j] = tmp;
+            }
+
+            int trapCount = Mathf.Clamp(Mathf.RoundToInt(eligible.Count * trapChestChance), 0, eligible.Count);
+            for (int i = 0; i < trapCount; i++)
+            {
+                eligible[i].ConfigureTrap(
+                    true,
+                    false,
+                    ChestTrapFog.DefaultMaxRadius,
+                    ChestTrapFog.DefaultDuration,
+                    ChestTrapFog.DefaultDamagePerSecond,
+                    ChestTrapFog.DefaultHungerDrainPerSecond
+                );
+            }
+        }
+
+        public static List<ChestLootEntry> BuildChestContents(System.Random rng, IReadOnlyList<FoodData> foods, bool rich, int chestIndex)
         {
             List<ChestLootEntry> list = new List<ChestLootEntry>();
+            bool addedArrows = false;
 
-            // Weapons: every Cornucopia chest holds one, forest chests sometimes do (legendary ones are rare).
-            // Lady Luck raises the forest weapon, legendary and meat odds.
-            if (rich || rng.NextDouble() < PlayerProgression.ForestWeaponChance)
+            // Weapons: every Cornucopia chest holds one, forest chests often do (45% base + Lady Luck bonus).
+            // At Lady Luck Lv 0 normal chests drop 0% legendaries; Lady Luck Lv 1-5 unlocks a 2%-10% chance of 1 random legendary.
+            double forestWeaponChance = Math.Min(0.85, PlayerProgression.ForestWeaponChance + 0.15);
+            if (rich || rng.NextDouble() < forestWeaponChance)
             {
                 WeaponData weapon = ItemCatalog.PickChestWeapon(rng, chestIndex, PlayerProgression.LegendaryChestChance);
                 if (weapon != null)
@@ -393,15 +470,18 @@ namespace Sukiboys.World
                     list.Add(new ChestLootEntry(weapon, 1));
                     if (weapon.NeedsArrows)
                     {
-                        list.Add(new ChestLootEntry(ItemCatalog.Arrows, 8 + rng.Next(5)));
+                        int arrowQty = Mathf.Min(MaxArrowsPerNormalChest, 4 + rng.Next(5)); // 4-8 arrows (max 8)
+                        list.Add(new ChestLootEntry(ItemCatalog.Arrows, arrowQty));
+                        addedArrows = true;
                     }
                 }
             }
 
-            // Spare arrows for bows found elsewhere.
-            if (rng.NextDouble() < 0.25)
+            // Spare arrows for bows found elsewhere (only when the chest does not already hold arrows; max 8 total).
+            if (!addedArrows && rng.NextDouble() < 0.25)
             {
-                list.Add(new ChestLootEntry(ItemCatalog.Arrows, 5 + rng.Next(4)));
+                int spareQty = Mathf.Min(MaxArrowsPerNormalChest, 4 + rng.Next(5)); // 4-8 arrows (max 8)
+                list.Add(new ChestLootEntry(ItemCatalog.Arrows, spareQty));
             }
 
             if (rich)
@@ -431,10 +511,81 @@ namespace Sukiboys.World
                     list.Add(new ChestLootEntry(food, qty));
                 }
             }
+
+            // 30% chance a chest containing fruit (Berry/Apple) includes at most 1 poisoned fruit (never a full stack).
+            InjectAtMostOnePoisonedFruit(list, rng);
             return list;
         }
 
-        private bool TryFindClearChestPosition(System.Random rng, bool inCornucopia, out Vector2 position)
+        /// <summary>
+        /// With 30% probability, replaces exactly 1 unit of Berry or Apple in the chest contents
+        /// with its identical-looking poisoned variant (splitting the healthy stack if Count > 1).
+        /// </summary>
+        public static void InjectAtMostOnePoisonedFruit(List<ChestLootEntry> list, System.Random rng)
+        {
+            if (list == null || list.Count == 0 || rng == null)
+            {
+                return;
+            }
+            if (rng.NextDouble() >= ItemCatalog.PoisonFruitChance)
+            {
+                return;
+            }
+
+            List<int> fruitIndices = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Item is FoodData f && ItemCatalog.GetPoisonedVariant(f) != null && list[i].Count > 0)
+                {
+                    if (fruitIndices == null) fruitIndices = new List<int>();
+                    fruitIndices.Add(i);
+                }
+            }
+            if (fruitIndices == null || fruitIndices.Count == 0)
+            {
+                return;
+            }
+
+            int chosenIdx = fruitIndices[rng.Next(fruitIndices.Count)];
+            ChestLootEntry entry = list[chosenIdx];
+            FoodData poisoned = ItemCatalog.GetPoisonedVariant((FoodData)entry.Item);
+            if (poisoned == null)
+            {
+                return;
+            }
+
+            if (entry.Count > 1)
+            {
+                entry.Count -= 1;
+                list[chosenIdx] = entry;
+                list.Add(new ChestLootEntry(poisoned, 1));
+            }
+            else
+            {
+                list[chosenIdx] = new ChestLootEntry(poisoned, 1);
+            }
+        }
+
+        private Vector2 FindGuaranteedChestPosition(System.Random rng, bool inCornucopia)
+        {
+            float baseSpacing = inCornucopia ? 2.4f : minChestSpacing;
+            float[] spacingScales = { 1.0f, 0.78f, 0.58f, 0.38f, 0.20f };
+            for (int s = 0; s < spacingScales.Length; s++)
+            {
+                float spacing = Mathf.Max(1.8f, baseSpacing * spacingScales[s]);
+                if (TryFindClearChestPosition(rng, inCornucopia, spacing, out Vector2 pos))
+                {
+                    return pos;
+                }
+            }
+
+            // Final fallback: pick any random point inside the region even if slightly close to another chest.
+            float fallbackAng = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+            float fallbackRad = inCornucopia ? 3.5f : Mathf.Min(mapWidth, mapHeight) * 0.32f;
+            return new Vector2(Mathf.Cos(fallbackAng), Mathf.Sin(fallbackAng)) * fallbackRad;
+        }
+
+        private bool TryFindClearChestPosition(System.Random rng, bool inCornucopia, float requiredSpacing, out Vector2 position)
         {
             float halfW = mapWidth * 0.5f - 5.0f;
             float halfH = mapHeight * 0.5f - 5.0f;
@@ -447,7 +598,7 @@ namespace Sukiboys.World
                 if (inCornucopia)
                 {
                     float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
-                    float radius = Mathf.Lerp(2.2f, cornucopiaRadius - 0.8f, (float)rng.NextDouble());
+                    float radius = Mathf.Lerp(1.6f, Mathf.Max(5.8f, cornucopiaRadius - 2.2f), (float)rng.NextDouble());
                     candidate = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
                 }
                 else
@@ -468,7 +619,6 @@ namespace Sukiboys.World
                 }
 
                 bool tooClose = false;
-                float requiredSpacing = inCornucopia ? 2.6f : minChestSpacing;
                 for (int i = 0; i < _chestPositions.Count; i++)
                 {
                     if (Vector2.Distance(candidate, _chestPositions[i]) < requiredSpacing)

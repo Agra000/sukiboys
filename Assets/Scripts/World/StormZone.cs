@@ -156,7 +156,7 @@ namespace Sukiboys.World
             if (_boundMatch != null) _boundMatch.OnGracePeriodEnded -= Begin;
             _boundMatch = match;
             if (match == null) return;
-            if (match.IsInGracePeriod) match.OnGracePeriodEnded += Begin;
+            if (match.IsInPreMatchCountdown || match.IsInGracePeriod) match.OnGracePeriodEnded += Begin;
             else Begin();
         }
 

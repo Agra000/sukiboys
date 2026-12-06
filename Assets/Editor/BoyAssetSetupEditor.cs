@@ -20,7 +20,7 @@ namespace Sukiboys.Editor
         public const string ControllerResourcesFolder = ProjectPaths.CharacterResourcesRoot + "/Boy";
         public const string ControllerAssetPath = ControllerResourcesFolder + "/BoyAnimatorController.controller";
 
-        private const string AutoSetupSessionKey = "Sukiboys_AutoSetupAllCharacterSkins_v2";
+        private const string AutoSetupSessionKey = "Sukiboys_AutoSetupAllCharacterSkins_v3";
         private static readonly string[] Directions = { "Down", "Up", "Left", "Right" };
         private static readonly Vector2 CharacterPivot = new Vector2(0.5f, 0.12f);
 
@@ -59,7 +59,7 @@ namespace Sukiboys.Editor
             }
 
             SessionState.SetBool(AutoSetupSessionKey, true);
-            Debug.Log("[Sukiboys] Missing character AnimatorControllers detected. Auto-generating Boy + 10 Bot skins...");
+            Debug.Log($"[Sukiboys] Missing character AnimatorControllers detected. Auto-generating Boy + {CharacterSkinCatalog.BotCount} Bot skins...");
             SetupAllCharacterSpritesAndAnimators();
         }
 
@@ -71,7 +71,7 @@ namespace Sukiboys.Editor
             AssetDatabase.Refresh();
         }
 
-        [MenuItem("Sukiboys/Setup All Character Skins & Animators (Boy + 10 Bots)")]
+        [MenuItem("Sukiboys/Setup All Character Skins & Animators (Boy + All Bots)")]
         public static void SetupAllCharacterSpritesAndAnimators()
         {
             int succeeded = 0;

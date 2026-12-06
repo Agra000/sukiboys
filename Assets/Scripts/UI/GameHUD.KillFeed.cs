@@ -167,6 +167,18 @@ namespace Sukiboys.UI
                 richText = $"<color={victimColor}><b>{victimName}</b></color> <color=#C58CFF>was lost in the storm</color>";
                 plainText = $"{victimName} was lost in the storm";
             }
+            else if (info.Cause == ChestTrapFog.DamageCause)
+            {
+                string victimColor = victimIsPlayer ? "#FF5C5C" : "#F2F2F2";
+                richText = $"<color={victimColor}><b>{victimName}</b></color> <color=#C58CFF>was caught in a trap chest</color>";
+                plainText = $"{victimName} was caught in a trap chest";
+            }
+            else if (info.Cause == PoisonEffect.DamageCause)
+            {
+                string victimColor = victimIsPlayer ? "#FF5C5C" : "#F2F2F2";
+                richText = $"<color={victimColor}><b>{victimName}</b></color> <color=#82E63C>died from poison</color>";
+                plainText = $"{victimName} died from poison";
+            }
             else
             {
                 string victimColor = victimIsPlayer ? "#FF5C5C" : "#F2F2F2";
