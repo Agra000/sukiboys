@@ -1,4 +1,5 @@
 using Sukiboys.Audio;
+using Sukiboys.Progression;
 using Sukiboys.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,6 +19,7 @@ namespace Sukiboys.UI
         private Text _gameOverTitle;
         private Text _gameOverCause;
         private Text _gameOverTime;
+        private Text _gameOverPoints;
 
         partial void BuildGameOverPanel()
         {
@@ -39,8 +41,12 @@ namespace Sukiboys.UI
             _gameOverTime.rectTransform.anchoredPosition = new Vector2(0f, 0f);
             _gameOverTime.rectTransform.sizeDelta = new Vector2(800f, 40f);
 
+            _gameOverPoints = CreateText("SkillPoints", panel, "", 26, new Color(1f, 0.84f, 0.22f, 1f), TextAnchor.MiddleCenter);
+            _gameOverPoints.rectTransform.anchoredPosition = new Vector2(0f, -40f);
+            _gameOverPoints.rectTransform.sizeDelta = new Vector2(900f, 36f);
+
             RectTransform buttonRect = CreateRect("PlayAgainButton", panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -100f), new Vector2(320f, 72f));
+                new Vector2(0f, -110f), new Vector2(320f, 72f));
             Image buttonImage = AddImage(buttonRect.gameObject, new Color(0.85f, 0.65f, 0.2f, 1f));
             buttonImage.raycastTarget = true;
             Button button = buttonRect.gameObject.AddComponent<Button>();
@@ -57,8 +63,8 @@ namespace Sukiboys.UI
             buttonLabel.fontStyle = FontStyle.Bold;
             Stretch(buttonLabel.rectTransform);
 
-            Text hint = CreateText("RestartHint", panel, "Press R or Enter to restart", 20, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
-            hint.rectTransform.anchoredPosition = new Vector2(0f, -170f);
+            Text hint = CreateText("RestartHint", panel, "Press R or Enter to restart  ·  U for upgrades", 20, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, -180f);
             hint.rectTransform.sizeDelta = new Vector2(800f, 30f);
 
             SetGameOverVisible(0f);
@@ -88,6 +94,8 @@ namespace Sukiboys.UI
                 }
                 SetText(_gameOverCause, controller.DeathSummary);
                 SetText(_gameOverTime, (controller.IsVictory ? "Match Time " : "Survived ") + GameOverController.FormatTime(controller.SurvivalTime));
+                int earned = PlayerProgression.LastMatchPoints;
+                SetText(_gameOverPoints, $"+{earned} skill point{(earned == 1 ? "" : "s")}  ·  {PlayerProgression.Points} to spend");
                 SetInteractionPrompt(null);
                 if (!controller.IsVictory)
                 {
@@ -112,7 +120,7 @@ namespace Sukiboys.UI
         }
 
         /// <summary>The Play Again button needs an EventSystem driven by the New Input System.</summary>
-        private static void EnsureEventSystem()
+        internal static void EnsureEventSystem()
         {
             if (EventSystem.current != null || FindFirstObjectByType<EventSystem>() != null)
             {

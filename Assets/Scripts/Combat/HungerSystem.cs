@@ -74,6 +74,12 @@ namespace Sukiboys.Combat
             _initialized = true;
         }
 
+        /// <summary>Changes only the drain rate (used by the Saturation upgrade).</summary>
+        public void SetDrainPerSecond(float drain)
+        {
+            drainPerSecond = Mathf.Max(0f, drain);
+        }
+
         public void Configure(float max, float drain, float sprintMultiplier, float starvationDps, bool refill = true)
         {
             maxHunger = Mathf.Max(1f, max);

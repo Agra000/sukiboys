@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sukiboys.Progression;
 using Sukiboys.Core;
 using Sukiboys.Items;
 using UnityEngine;
@@ -383,13 +384,14 @@ namespace Sukiboys.World
             List<ChestLootEntry> list = new List<ChestLootEntry>();
 
             // Weapons: every Cornucopia chest holds one, forest chests sometimes do (legendary ones are rare).
-            if (rich || rng.NextDouble() < 0.3)
+            // Lady Luck raises the forest weapon, legendary and meat odds.
+            if (rich || rng.NextDouble() < PlayerProgression.ForestWeaponChance)
             {
-                WeaponData weapon = ItemCatalog.PickChestWeapon(rng, chestIndex);
+                WeaponData weapon = ItemCatalog.PickChestWeapon(rng, chestIndex, PlayerProgression.LegendaryChestChance);
                 if (weapon != null)
                 {
                     list.Add(new ChestLootEntry(weapon, 1));
-                    if (weapon.IsRanged)
+                    if (weapon.NeedsArrows)
                     {
                         list.Add(new ChestLootEntry(ItemCatalog.Arrows, 8 + rng.Next(5)));
                     }
@@ -423,7 +425,7 @@ namespace Sukiboys.World
                 for (int i = 0; i < itemSlots; i++)
                 {
                     double roll = rng.NextDouble();
-                    int idx = roll < 0.55 ? 0 : (roll < 0.85 ? 1 : 2);
+                    int idx = roll < PlayerProgression.ForestBerryCutoff ? 0 : (roll < PlayerProgression.ForestAppleCutoff ? 1 : 2);
                     FoodData food = foods[Mathf.Min(foods.Count - 1, idx)];
                     int qty = idx == 0 ? 1 + rng.Next(3) : 1;
                     list.Add(new ChestLootEntry(food, qty));

@@ -33,6 +33,12 @@ namespace Sukiboys.Combat
         private float _flashTimer;
         private SpriteRenderer _flashRenderer;
         private Color _flashBaseColor;
+        private SpriteRenderer _flashOverlay;
+        private static Material _flashMaterial;
+
+        public const string HitFlashName = "HitFlash";
+        /// <summary>How long a hit shows the solid white silhouette (snaps back, no fade).</summary>
+        public const float HitFlashSeconds = 0.1f;
 
         public float MaxHealth => maxHealth;
         public float CurrentHealth
@@ -171,22 +177,87 @@ namespace Sukiboys.Combat
                 }
                 _flashRenderer = visual.BodyRenderer;
                 _flashBaseColor = visual.BodyColor;
+                _flashOverlay = CreateFlashOverlay(_flashRenderer);
             }
-            _flashTimer = flashDuration;
+            _flashTimer = _flashOverlay != null ? HitFlashSeconds : flashDuration;
         }
 
-        private void Update()
+        /// <summary>White silhouette child on the body. Null when no flash shader exists (then the body is tinted instead).</summary>
+        private static SpriteRenderer CreateFlashOverlay(SpriteRenderer body)
         {
-            if (_flashTimer <= 0f || _flashRenderer == null)
+            if (_flashMaterial == null)
+            {
+                Shader shader = Shader.Find("Sukiboys/SpriteFlash");
+                if (shader == null)
+                {
+                    shader = Shader.Find("GUI/Text Shader");
+                }
+                if (shader == null)
+                {
+                    return null;
+                }
+                _flashMaterial = new Material(shader) { name = "HitFlash" };
+            }
+
+            GameObject go = new GameObject(HitFlashName);
+            go.transform.SetParent(body.transform, false);
+            SpriteRenderer overlay = go.AddComponent<SpriteRenderer>();
+            overlay.sharedMaterial = _flashMaterial;
+            // Kept inactive between flashes so CoverVisibilityTarget never adopts and re-enables it.
+            go.SetActive(false);
+            overlay.enabled = false;
+            return overlay;
+        }
+
+        /// <summary>Advances the hit flash. Public for deterministic EditMode tests.</summary>
+        public void TickFlash(float deltaTime)
+        {
+            if (_flashRenderer == null)
             {
                 return;
             }
 
-            _flashTimer = Mathf.Max(0f, _flashTimer - Time.deltaTime);
-            float t = flashDuration > 0f ? _flashTimer / flashDuration : 0f;
-            Color c = Color.Lerp(_flashBaseColor, flashColor, t);
-            c.a = _flashRenderer.color.a; // keep alpha owned by CoverVisibilityTarget
-            _flashRenderer.color = c;
+            if (_flashOverlay == null)
+            {
+                if (_flashTimer <= 0f)
+                {
+                    return;
+                }
+                _flashTimer = Mathf.Max(0f, _flashTimer - deltaTime);
+                float t = flashDuration > 0f ? _flashTimer / flashDuration : 0f;
+                Color c = Color.Lerp(_flashBaseColor, flashColor, t);
+                c.a = _flashRenderer.color.a; // keep alpha owned by CoverVisibilityTarget
+                _flashRenderer.color = c;
+                return;
+            }
+
+            _flashTimer = Mathf.Max(0f, _flashTimer - deltaTime);
+            bool showing = _flashTimer > 0f;
+            if (showing)
+            {
+                SpriteRenderer body = _flashRenderer;
+                _flashOverlay.sprite = body.sprite;
+                _flashOverlay.flipX = body.flipX;
+                _flashOverlay.flipY = body.flipY;
+                _flashOverlay.sortingLayerID = body.sortingLayerID;
+                _flashOverlay.sortingOrder = body.sortingOrder + 1;
+                _flashOverlay.color = new Color(1f, 1f, 1f, body.color.a);
+                _flashOverlay.enabled = body.enabled;
+            }
+            if (_flashOverlay.gameObject.activeSelf != showing)
+            {
+                _flashOverlay.gameObject.SetActive(showing);
+            }
+            if (!showing)
+            {
+                _flashOverlay.enabled = false;
+            }
+        }
+
+        // LateUpdate so the overlay copies the sprite after the animator picked this frame's one.
+        private void LateUpdate()
+        {
+            TickFlash(Time.deltaTime);
         }
     }
 }

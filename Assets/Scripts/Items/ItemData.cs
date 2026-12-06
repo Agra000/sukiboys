@@ -55,7 +55,11 @@ namespace Sukiboys.Items
 
         public Color GetIconColor()
         {
-            return HasCustomIcon ? Color.white : tintColor;
+            if (HasCustomIcon)
+            {
+                return this is WeaponData weapon ? weapon.spriteTint : Color.white;
+            }
+            return tintColor;
         }
 
         /// <summary>

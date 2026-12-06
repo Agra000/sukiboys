@@ -20,6 +20,7 @@ namespace Sukiboys.Movement
         private Vector2 _aimPoint;
         private bool _hasAimPoint;
         private float _knockbackTimer;
+        private bool _launched;
 
         public float MoveSpeed => moveSpeed;
         public float SprintMultiplier => sprintMultiplier;
@@ -31,6 +32,8 @@ namespace Sukiboys.Movement
         public Vector2 AimPoint => _aimPoint;
         public bool HasAimPoint => _hasAimPoint;
         public bool IsKnockedBack => _knockbackTimer > 0f;
+        /// <summary>How fast a knockback slows down, in units/s^2.</summary>
+        public float KnockbackDeceleration => acceleration * 0.5f;
 
         private void Awake()
         {
@@ -102,11 +105,18 @@ namespace Sukiboys.Movement
             _knockbackTimer = Mathf.Max(_knockbackTimer, duration);
         }
 
+        /// <summary>Kill launch: a knockback that StopImmediately (dead-body freeze) leaves alone until it runs out.</summary>
+        public void Launch(Vector2 velocity, float duration)
+        {
+            ApplyKnockback(velocity, duration);
+            _launched = _rb != null;
+        }
+
         public void StopImmediately()
         {
             _moveInput = Vector2.zero;
             _isSprinting = false;
-            if (_rb != null)
+            if (_rb != null && !_launched)
             {
                 _rb.linearVelocity = Vector2.zero;
             }
@@ -122,11 +132,17 @@ namespace Sukiboys.Movement
             if (_knockbackTimer > 0f)
             {
                 _knockbackTimer -= Time.fixedDeltaTime;
-                _rb.linearVelocity = Vector2.MoveTowards(_rb.linearVelocity, Vector2.zero, acceleration * 0.5f * Time.fixedDeltaTime);
+                _rb.linearVelocity = Vector2.MoveTowards(_rb.linearVelocity, Vector2.zero, KnockbackDeceleration * Time.fixedDeltaTime);
                 return;
             }
+            if (_launched)
+            {
+                _launched = false;
+                _rb.linearVelocity = Vector2.zero;
+            }
 
-            Vector2 targetVelocity = ComputeTargetVelocity(_moveInput, _isSprinting);
+            // Stunned (Dragon Fang / Shatter): stand still until it wears off.
+            Vector2 targetVelocity = Combat.CharacterStatus.IsStunnedNow(gameObject) ? Vector2.zero : ComputeTargetVelocity(_moveInput, _isSprinting);
             _rb.linearVelocity = Vector2.MoveTowards(
                 _rb.linearVelocity,
                 targetVelocity,
