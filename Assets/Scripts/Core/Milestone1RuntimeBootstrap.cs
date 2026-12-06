@@ -44,6 +44,7 @@ namespace Sukiboys.Core
 
         private static void EnsureSceneObjects()
         {
+            PauseController.ForceUnpauseSilent();
             GameplayState.SetActive(true);
 
             TilemapObstacleConverter chibiArena = Object.FindFirstObjectByType<TilemapObstacleConverter>();
@@ -184,6 +185,12 @@ namespace Sukiboys.Core
                 gameOver = new GameObject("GameOverController").AddComponent<GameOverController>();
             }
             gameOver.Bind(playerGo);
+
+            PauseController pauseController = Object.FindFirstObjectByType<PauseController>();
+            if (pauseController == null)
+            {
+                new GameObject("PauseController").AddComponent<PauseController>();
+            }
 
             GameAudioManager audioManager = GameAudioManager.EnsureInstance();
             audioManager.BindPlayer(playerGo, chibiArena != null ? chibiArena.WaterTilemap : null);

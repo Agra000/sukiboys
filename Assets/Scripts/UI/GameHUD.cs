@@ -32,6 +32,7 @@ namespace Sukiboys.UI
         private Font _font;
         private RectTransform _root;
 
+        private RectTransform _vitalsPanelRect;
         private RectTransform _healthFill;
         private Image _healthFillImage;
         private Text _healthValue;
@@ -53,6 +54,7 @@ namespace Sukiboys.UI
         private bool _inventoryDirty = true;
 
         public RectTransform Root => _root;
+        public RectTransform VitalsPanelRect => _vitalsPanelRect;
         public Font UIFont => _font;
         public Color CurrentHealthBarColor => _healthFillImage != null ? _healthFillImage.color : HealthColor;
         public Color CurrentHungerBarColor => _hungerFillImage != null ? _hungerFillImage.color : HungerColor;
@@ -84,6 +86,7 @@ namespace Sukiboys.UI
             CleanupMinimap();
             CleanupStatusEffects();
             CleanupKillFeed();
+            CleanupPauseMenu();
             Unbind();
             if (Instance == this)
             {
@@ -173,6 +176,7 @@ namespace Sukiboys.UI
             BuildKillFeed();
             BuildHotbar();
             BuildHintBar();
+            BuildPauseMenu();
             BuildGameOverPanel();
         }
 
@@ -198,12 +202,16 @@ namespace Sukiboys.UI
         partial void BuildMatchHeader();
         partial void UpdateMatchHeader();
 
+        partial void BuildPauseMenu();
+        partial void UpdatePauseMenu();
+        partial void CleanupPauseMenu();
+
         partial void BuildGameOverPanel();
         partial void UpdateGameOverPanel();
 
         private void BuildVitalsPanel()
         {
-            RectTransform panel = CreateRect("VitalsPanel", _root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+            RectTransform panel = _vitalsPanelRect = CreateRect("VitalsPanel", _root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(24f, -24f), new Vector2(460f, 152f));
             AddImage(panel.gameObject, PanelColor);
 
@@ -316,7 +324,7 @@ namespace Sukiboys.UI
         private void BuildHintBar()
         {
             Text hint = CreateText("ControlHints", _root,
-                "WASD Move   Shift Sprint   Mouse Aim   LMB Attack / Eat Held Food   1-5 / Scroll Select Slot   E Open Chest / Swap   G Drop",
+                "WASD Move   Shift Sprint   Mouse Aim   LMB Attack / Eat Held Food   1-5 / Scroll Select Slot   E Open Chest / Swap   G Drop   Esc Pause",
                 16, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleCenter);
             RectTransform rect = hint.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0f);
@@ -342,6 +350,7 @@ namespace Sukiboys.UI
             UpdateKillFeed();
             UpdateStarvingAlert();
             UpdateDamageNumbersLayer();
+            UpdatePauseMenu();
             UpdateGameOverPanel();
         }
 

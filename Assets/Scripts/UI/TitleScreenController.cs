@@ -33,6 +33,8 @@ namespace Sukiboys.UI
         private static Font _titleFont;
 
         public static bool HasShownThisLaunch { get; private set; }
+        public static TitleScreenController Active { get; private set; }
+        public static bool IsShowing => Active != null && Active.Phase != TitlePhase.Done;
 
         public TitlePhase Phase { get; private set; } = TitlePhase.Showing;
 
@@ -72,9 +74,17 @@ namespace Sukiboys.UI
         private static void ResetOnPlay()
         {
             HasShownThisLaunch = false;
+            Active = null;
         }
 
         public static void ResetLaunchFlagForTests()
+        {
+            HasShownThisLaunch = false;
+            Active = null;
+        }
+
+        /// <summary>Clears the first-launch flag so the next scene load displays the Title / Main Menu screen.</summary>
+        public static void PrepareForMainMenu()
         {
             HasShownThisLaunch = false;
         }
@@ -90,6 +100,7 @@ namespace Sukiboys.UI
             GameplayState.SetActive(false);
 
             TitleScreenController controller = new GameObject("TitleScreen").AddComponent<TitleScreenController>();
+            Active = controller;
             // The ring spawn aims the player inward (often away from the camera); face the camera on the title.
             controller._mover = player != null ? player.GetComponent<TopDownMover>() : null;
             if (controller._mover != null)
@@ -178,6 +189,10 @@ namespace Sukiboys.UI
         private void Finish()
         {
             Phase = TitlePhase.Done;
+            if (Active == this)
+            {
+                Active = null;
+            }
             GameplayState.SetActive(true);
             if (Application.isPlaying)
             {
@@ -186,6 +201,14 @@ namespace Sukiboys.UI
             else
             {
                 DestroyImmediate(gameObject);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Active == this)
+            {
+                Active = null;
             }
         }
 

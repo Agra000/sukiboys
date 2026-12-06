@@ -5,6 +5,7 @@ using Sukiboys.Items;
 using Sukiboys.Movement;
 using Sukiboys.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Sukiboys.Player
@@ -52,7 +53,7 @@ namespace Sukiboys.Player
 
         private void Update()
         {
-            if (!GameplayState.IsActive || (_health != null && _health.IsDead))
+            if (!GameplayState.IsActive || PauseController.IsPaused || (_health != null && _health.IsDead))
             {
                 ClearChestHighlight();
                 ClearAirDropHighlight();
@@ -101,7 +102,9 @@ namespace Sukiboys.Player
 
             // LMB: if holding food in the selected slot, click to eat one item;
             // otherwise (holding a weapon), hold to attack (Sword swing / Arrow shot).
-            if (mouse != null)
+            // Skip when pointer is over a HUD button (e.g. Pause) or right after unpausing.
+            bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            if (mouse != null && !pointerOverUi && !PauseController.ToggledRecently)
             {
                 if (_inventory != null && _inventory.SelectedItem is FoodData)
                 {
