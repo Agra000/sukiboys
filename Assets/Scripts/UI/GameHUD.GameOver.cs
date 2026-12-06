@@ -1,3 +1,4 @@
+using Sukiboys.Audio;
 using Sukiboys.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -88,6 +89,10 @@ namespace Sukiboys.UI
                 SetText(_gameOverCause, controller.DeathSummary);
                 SetText(_gameOverTime, (controller.IsVictory ? "Match Time " : "Survived ") + GameOverController.FormatTime(controller.SurvivalTime));
                 SetInteractionPrompt(null);
+                if (!controller.IsVictory)
+                {
+                    GameAudioManager.PlayGameOverSting();
+                }
             }
 
             float alpha = Mathf.MoveTowards(_gameOverGroup.alpha, 1f, Time.unscaledDeltaTime / GameOverFadeSeconds);

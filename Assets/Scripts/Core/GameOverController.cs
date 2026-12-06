@@ -1,4 +1,5 @@
 using System;
+using Sukiboys.Audio;
 using Sukiboys.Combat;
 using Sukiboys.Movement;
 using UnityEngine;
@@ -174,6 +175,7 @@ namespace Sukiboys.Core
         /// <summary>Reloads the current scene (or the first scene in Build Settings if it isn't listed).</summary>
         public void Restart()
         {
+            GameAudioManager.PlayButtonClick(true);
             GameplayState.SetActive(true);
             int index = SceneManager.GetActiveScene().buildIndex;
             SceneManager.LoadScene(index >= 0 ? index : 0);

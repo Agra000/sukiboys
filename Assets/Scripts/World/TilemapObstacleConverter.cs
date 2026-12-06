@@ -52,6 +52,7 @@ namespace Sukiboys.World
         public float CloseRevealRadius => closeRevealRadius;
         public IReadOnlyList<ChibiForestObstacle> Obstacles => _obstacles;
         public IReadOnlyList<GameObject> SpawnedBots => _spawnedBots;
+        public Tilemap WaterTilemap => waterTilemap;
 
         private void Awake()
         {
