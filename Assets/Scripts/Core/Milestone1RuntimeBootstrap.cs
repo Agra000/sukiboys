@@ -179,6 +179,9 @@ namespace Sukiboys.Core
 
             GameAudioManager audioManager = GameAudioManager.EnsureInstance();
             audioManager.BindPlayer(playerGo, chibiArena != null ? chibiArena.WaterTilemap : null);
+
+            // First match of each launch opens on the launch-shaft title; it freezes the match until Start.
+            TitleScreenController.ShowIfFirstLaunch(playerGo);
         }
     }
 }
