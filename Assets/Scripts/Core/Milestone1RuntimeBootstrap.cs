@@ -158,6 +158,7 @@ namespace Sukiboys.Core
                 playerGo.GetComponent<HealthSystem>(),
                 playerGo.GetComponent<HungerSystem>(),
                 playerGo.GetComponent<InventorySystem>());
+            hud.ConfigureMinimap(playerGo.transform, arenaSize, closeRevealRadius, chibiArena, basicArena);
 
             HealVisualEffect.EnsureListener();
 

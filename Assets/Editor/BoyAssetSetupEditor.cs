@@ -423,6 +423,7 @@ namespace Sukiboys.Editor
                 AnimatorStateTransition anyToAttack = sm.AddAnyStateTransition(attackState);
                 anyToAttack.hasExitTime = false;
                 anyToAttack.duration = 0f;
+                anyToAttack.canTransitionToSelf = false;
                 anyToAttack.AddCondition(AnimatorConditionMode.If, 0f, "Attack");
                 anyToAttack.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsDead");
 
@@ -436,6 +437,7 @@ namespace Sukiboys.Editor
             {
                 AnimatorState deadState = sm.AddState("Dead");
                 deadState.motion = deadClip;
+                deadState.writeDefaultValues = false;
 
                 AnimatorStateTransition anyToDead = sm.AddAnyStateTransition(deadState);
                 anyToDead.hasExitTime = false;
@@ -477,6 +479,7 @@ namespace Sukiboys.Editor
 
             AnimatorState state = sm.AddState(stateName);
             state.motion = tree;
+            state.writeDefaultValues = false;
             if (useAnimSpeed)
             {
                 state.speedParameterActive = true;

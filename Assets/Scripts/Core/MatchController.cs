@@ -29,6 +29,7 @@ namespace Sukiboys.Core
         private bool _matchRunning;
         private bool _graceEndedFired;
         private float _fightBannerRemaining;
+        private int _playerKills;
 
         public static MatchController Instance { get; private set; }
 
@@ -45,6 +46,7 @@ namespace Sukiboys.Core
         public bool IsCombatAllowed => GameplayState.IsActive && !IsInGracePeriod;
         public bool EliminateBotsOnDeath => eliminateBotsOnDeath;
         public float FightBannerRemaining => _fightBannerRemaining;
+        public int PlayerKills => _playerKills;
         public GameObject Player => _player;
         public IReadOnlyList<HealthSystem> Combatants => _combatants;
 
@@ -107,6 +109,7 @@ namespace Sukiboys.Core
             _matchRunning = true;
             _graceEndedFired = gracePeriodSeconds <= 0f;
             _fightBannerRemaining = 0f;
+            _playerKills = 0;
 
             RegisterCombatant(player);
             if (bots != null)
@@ -268,11 +271,20 @@ namespace Sukiboys.Core
             }
         }
 
-        private void HandleCombatantDied(DamageInfo _)
+        private void HandleCombatantDied(DamageInfo info)
         {
             if (!_matchRunning || !eliminateBotsOnDeath)
             {
                 return;
+            }
+
+            if (_player != null && info.Attacker == _player)
+            {
+                HealthSystem pHealth = _player.GetComponent<HealthSystem>();
+                if (pHealth == null || !pHealth.IsDead)
+                {
+                    _playerKills++;
+                }
             }
 
             // Check if the Player is the sole remaining survivor!

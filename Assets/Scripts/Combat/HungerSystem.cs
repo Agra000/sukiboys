@@ -13,11 +13,15 @@ namespace Sukiboys.Combat
     public class HungerSystem : MonoBehaviour
     {
         public const string StarvationCause = "Starvation";
+        public const float DefaultMaxHunger = 100f;
+        public const float DefaultDrainPerSecond = 0.45f;
+        public const float DefaultSprintDrainMultiplier = 1.6f;
+        public const float DefaultStarvationDamagePerSecond = 4.5f;
 
-        [SerializeField] private float maxHunger = 100f;
-        [SerializeField] private float drainPerSecond = 1.6f;
-        [SerializeField] private float sprintDrainMultiplier = 2.0f;
-        [SerializeField] private float starvationDamagePerSecond = 4.5f;
+        [SerializeField] private float maxHunger = DefaultMaxHunger;
+        [SerializeField] private float drainPerSecond = DefaultDrainPerSecond;
+        [SerializeField] private float sprintDrainMultiplier = DefaultSprintDrainMultiplier;
+        [SerializeField] private float starvationDamagePerSecond = DefaultStarvationDamagePerSecond;
 
         private float _currentHunger;
         private bool _initialized;

@@ -8,7 +8,7 @@ namespace Sukiboys.Core
     /// </summary>
     public class YDepthSorter : MonoBehaviour
     {
-        public const int DefaultBaseOrder = 800;
+        public const int DefaultBaseOrder = 3000;
         public const float DefaultPrecision = 20f;
 
         [SerializeField] private SpriteRenderer targetRenderer;
@@ -22,6 +22,10 @@ namespace Sukiboys.Core
 
         private void Awake()
         {
+            if (baseOrder == 800)
+            {
+                baseOrder = DefaultBaseOrder;
+            }
             if (targetRenderer == null)
             {
                 targetRenderer = GetComponent<SpriteRenderer>();
@@ -39,6 +43,10 @@ namespace Sukiboys.Core
 
         public void Configure(SpriteRenderer rendererToSort, float footYOffset = 0f, bool staticObject = false)
         {
+            if (baseOrder == 800)
+            {
+                baseOrder = DefaultBaseOrder;
+            }
             targetRenderer = rendererToSort;
             yOffset = footYOffset;
             isStatic = staticObject;

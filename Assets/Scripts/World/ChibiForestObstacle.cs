@@ -286,6 +286,11 @@ namespace Sukiboys.World
             }
 
             Vector2 delta = (Vector2)_viewer.position - (Vector2)transform.position;
+            if (delta.sqrMagnitude > 64f && _currentAlpha >= 0.999f)
+            {
+                return;
+            }
+
             bool viewerBehindCrown = delta.y > canopyFadeMinY
                 && delta.y < canopyFadeMaxY
                 && Mathf.Abs(delta.x) < canopyFadeHalfWidth;

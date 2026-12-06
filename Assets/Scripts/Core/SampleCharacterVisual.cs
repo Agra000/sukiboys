@@ -48,6 +48,19 @@ namespace Sukiboys.Core
             EnsureVisuals();
         }
 
+        /// <summary>
+        /// Replaces the BodyRenderer sprite in place without re-running EnsureVisuals
+        /// (prevents animated characters from ever reverting to the white circle placeholder).
+        /// </summary>
+        public void SetBodySpriteInPlace(Sprite sprite)
+        {
+            customBodySprite = sprite;
+            if (_bodyRenderer != null)
+            {
+                _bodyRenderer.sprite = sprite;
+            }
+        }
+
         public void SetUseWhiteTint(bool whiteTint)
         {
             useWhiteTint = whiteTint;
