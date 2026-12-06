@@ -1,4 +1,5 @@
 using Sukiboys.Core;
+using Sukiboys.UI;
 using UnityEngine;
 
 namespace Sukiboys.Items
@@ -6,6 +7,7 @@ namespace Sukiboys.Items
     /// <summary>
     /// Fortnite-style glowing loot presentation: vertical gradient light beam,
     /// pulsing ground aura, and rising light sparkles colored by item rarity.
+    /// The beam and sparkles use Ninja Adventure art (Raylight, Spark) when it is present.
     /// </summary>
     public class FortniteLootGlow : MonoBehaviour
     {
@@ -24,6 +26,8 @@ namespace Sukiboys.Items
         private Mesh _beamMesh;
         private MeshFilter _beamFilter;
         private MeshRenderer _beamRenderer;
+        private SpriteRenderer _beamSprite;
+        private Sprite[] _sparkFrames;
         private SpriteRenderer _auraRenderer;
         private Transform[] _sparkles;
         private SpriteRenderer[] _sparkleRenderers;
@@ -95,9 +99,22 @@ namespace Sukiboys.Items
                     SortingOrders.LootRing - 1
                 );
 
-                // Vertical gradient beam quad (clockwise winding facing -Z camera)
                 Transform beamT = FindOrCreateChild("LightBeam");
                 beamT.localPosition = new Vector3(0f, -0.04f, 0f);
+                _sparkFrames = NinjaSkin.SparkFrames;
+                Sprite beamArt = NinjaSkin.LightBeam;
+                if (beamArt != null)
+                {
+                    // Raylight's beam leans right; its foot sits left of the sprite's centre, so shift it back over the item.
+                    float scale = beamHeight / beamArt.bounds.size.y;
+                    beamT.localScale = new Vector3(scale, scale, 1f);
+                    beamT.localPosition = new Vector3(1.4f * scale, -0.04f, 0f);
+                    _beamSprite = SampleSpriteFactory.ConfigureRenderer(beamT.gameObject, SampleShapeType.Square, glowColor, SortingOrders.LootItem + 2);
+                    _beamSprite.sprite = beamArt;
+                }
+                else
+                {
+                // Vertical gradient beam quad (clockwise winding facing -Z camera)
                 _beamFilter = beamT.GetComponent<MeshFilter>();
                 if (_beamFilter == null) _beamFilter = beamT.gameObject.AddComponent<MeshFilter>();
                 _beamRenderer = beamT.GetComponent<MeshRenderer>();
@@ -114,6 +131,7 @@ namespace Sukiboys.Items
                 _beamRenderer.sortingOrder = SortingOrders.LootItem + 2;
                 _beamRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _beamRenderer.receiveShadows = false;
+                }
 
                 // Rising sparkles
                 Transform sparkleRoot = FindOrCreateChild("Sparkles");
@@ -125,7 +143,7 @@ namespace Sukiboys.Items
                 for (int i = 0; i < sparkleCount; i++)
                 {
                     Transform sp = FindOrCreateChild($"Sparkle_{i}", sparkleRoot);
-                    sp.localScale = new Vector3(0.11f, 0.11f, 1f);
+                    sp.localScale = _sparkFrames.Length > 0 ? new Vector3(0.3f, 0.3f, 1f) : new Vector3(0.11f, 0.11f, 1f);
                     _sparkles[i] = sp;
                     _sparkleRenderers[i] = SampleSpriteFactory.ConfigureRenderer(
                         sp.gameObject,
@@ -177,6 +195,10 @@ namespace Sukiboys.Items
                     Color sc = Color.Lerp(glowColor, Color.white, 0.6f);
                     sc.a = alpha;
                     _sparkleRenderers[i].color = sc;
+                    if (_sparkFrames.Length > 0)
+                    {
+                        _sparkleRenderers[i].sprite = _sparkFrames[Mathf.Min((int)(cycle * _sparkFrames.Length), _sparkFrames.Length - 1)];
+                    }
                 }
             }
         }
@@ -193,6 +215,12 @@ namespace Sukiboys.Items
             if (_beamMesh != null)
             {
                 _beamMesh.colors = BuildBeamColors(Mathf.Lerp(0.85f, 1.15f, pulse));
+            }
+            if (_beamSprite != null)
+            {
+                Color b = Color.Lerp(glowColor, Color.white, 0.25f);
+                b.a = Mathf.Lerp(0.45f, 0.75f, pulse);
+                _beamSprite.color = b;
             }
         }
 

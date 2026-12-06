@@ -8,7 +8,7 @@ namespace Sukiboys.UI
 {
     /// <summary>
     /// Code-built uGUI HUD: Health & Hunger bars, status badges, 5-slot hotbar and control hints.
-    /// Uses the built-in LegacyRuntime font so no TextMeshPro resources are required.
+    /// Uses the Ninja Adventure pixel font and wood frames (see NinjaSkin), so no TextMeshPro resources are required.
     /// </summary>
     public partial class GameHUD : MonoBehaviour
     {
@@ -62,6 +62,7 @@ namespace Sukiboys.UI
         private class HotbarSlotView
         {
             public Image Frame;
+            public Image Overlay;
             public Image Icon;
             public Text Name;
             public Text Count;
@@ -153,7 +154,7 @@ namespace Sukiboys.UI
                 return;
             }
 
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = NinjaSkin.Font;
 
             Canvas canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -223,6 +224,7 @@ namespace Sukiboys.UI
 
             _coverBadge = CreateBadge(panel, "CoverBadge", "IN COVER", new Vector2(176f, -104f), new Color(0.12f, 0.45f, 0.2f, 0.95f), out _);
             _coverBadge.SetActive(false);
+            NinjaSkin.AddFrame(panel);
         }
 
         private void BuildBarRow(RectTransform panel, string label, float y, Color fillColor, out RectTransform fill, out Image fillImage, out Text value)
@@ -277,6 +279,7 @@ namespace Sukiboys.UI
                 inner.offsetMin = new Vector2(4f, 4f);
                 inner.offsetMax = new Vector2(-4f, -4f);
                 AddImage(inner.gameObject, SlotInnerColor);
+                view.Overlay = NinjaSkin.AddFrame(frame, NinjaSkin.Cell);
 
                 Text key = CreateText("Key", frame, ((i + 1) % 10).ToString(), 16, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft);
                 SetTopLeft(key.rectTransform, new Vector2(9f, -5f), new Vector2(30f, 24f));
@@ -441,6 +444,10 @@ namespace Sukiboys.UI
                 InventorySlot slot = _inventory != null ? _inventory.GetSlot(i) : null;
                 bool selected = _inventory != null && _inventory.SelectedIndex == i;
                 view.Frame.color = selected ? SlotSelectedColor : SlotFrameColor;
+                if (view.Overlay != null)
+                {
+                    view.Overlay.sprite = selected ? NinjaSkin.Panel : NinjaSkin.Cell;
+                }
 
                 if (slot == null || slot.IsEmpty)
                 {

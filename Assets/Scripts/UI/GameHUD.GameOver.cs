@@ -51,6 +51,7 @@ namespace Sukiboys.UI
             buttonImage.raycastTarget = true;
             Button button = buttonRect.gameObject.AddComponent<Button>();
             button.targetGraphic = buttonImage;
+            NinjaSkin.SkinButton(button, buttonImage);
             button.onClick.AddListener(() =>
             {
                 if (GameOverController.Instance != null)
@@ -63,7 +64,7 @@ namespace Sukiboys.UI
             buttonLabel.fontStyle = FontStyle.Bold;
             Stretch(buttonLabel.rectTransform);
 
-            Text hint = CreateText("RestartHint", panel, "Press R or Enter to restart  ·  U for upgrades", 20, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+            Text hint = CreateText("RestartHint", panel, "Press R or Enter to restart  -  U for upgrades", 20, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
             hint.rectTransform.anchoredPosition = new Vector2(0f, -180f);
             hint.rectTransform.sizeDelta = new Vector2(800f, 30f);
 
@@ -95,7 +96,7 @@ namespace Sukiboys.UI
                 SetText(_gameOverCause, controller.DeathSummary);
                 SetText(_gameOverTime, (controller.IsVictory ? "Match Time " : "Survived ") + GameOverController.FormatTime(controller.SurvivalTime));
                 int earned = PlayerProgression.LastMatchPoints;
-                SetText(_gameOverPoints, $"+{earned} skill point{(earned == 1 ? "" : "s")}  ·  {PlayerProgression.Points} to spend");
+                SetText(_gameOverPoints, $"+{earned} skill point{(earned == 1 ? "" : "s")}  -  {PlayerProgression.Points} to spend");
                 SetInteractionPrompt(null);
                 if (!controller.IsVictory)
                 {

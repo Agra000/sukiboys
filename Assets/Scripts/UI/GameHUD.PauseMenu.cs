@@ -93,6 +93,11 @@ namespace Sukiboys.UI
             Button hudPauseBtn = _pauseButtonGo.AddComponent<Button>();
             hudPauseBtn.targetGraphic = borderImg;
             hudPauseBtn.colors = BuildButtonColors(PauseBtnBorderColor);
+            NinjaSkin.SkinButton(hudPauseBtn, borderImg);
+            if (borderImg.sprite != null)
+            {
+                bgImg.enabled = false; // the wood button replaces the code-drawn fill
+            }
             hudPauseBtn.onClick.AddListener(() =>
             {
                 if (PauseController.Instance != null)
@@ -140,6 +145,7 @@ namespace Sukiboys.UI
             card.offsetMin = new Vector2(3f, 3f);
             card.offsetMax = new Vector2(-3f, -3f);
             AddImage(card.gameObject, PauseCardBgColor);
+            NinjaSkin.AddFrame(cardBorder);
 
             Text title = CreateText("Title", card, "PAUSED", 46, PauseTitleColor, TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
@@ -266,6 +272,7 @@ namespace Sukiboys.UI
             Button button = btnRect.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
             button.colors = BuildButtonColors(bgColor);
+            NinjaSkin.SkinButton(button, img);
             if (onClick != null)
             {
                 button.onClick.AddListener(onClick);

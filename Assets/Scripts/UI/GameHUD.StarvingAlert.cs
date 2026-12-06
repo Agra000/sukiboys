@@ -26,6 +26,7 @@ namespace Sukiboys.UI
         private Image _starvingBannerBg;
         private Image _starvingIconLeft;
         private Image _starvingIconRight;
+        private bool _starvingIconIsEmote;
         private Text _starvingTitleText;
         private Text _starvingSubText;
 
@@ -83,6 +84,17 @@ namespace Sukiboys.UI
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 pos, new Vector2(40f, 36f));
             Image tri = iconRect.gameObject.AddComponent<Image>();
+            Sprite emote = NinjaSkin.StarvingEmote;
+            if (emote != null)
+            {
+                // Ninja Adventure "!" speech bubble, shown at 3 canvas units per pixel.
+                _starvingIconIsEmote = true;
+                tri.sprite = emote;
+                tri.color = Color.white;
+                tri.raycastTarget = false;
+                iconRect.sizeDelta = emote.rect.size * NinjaSkin.UIPixelScale;
+                return tri;
+            }
             tri.sprite = SampleSpriteFactory.GetSprite(SampleShapeType.Triangle);
             tri.color = new Color(1f, 0.82f, 0.16f, 1f);
             tri.raycastTarget = false;
@@ -201,7 +213,9 @@ namespace Sukiboys.UI
 
             if (_starvingIconLeft != null && _starvingIconRight != null)
             {
-                Color iconColor = starving ? new Color(1f, 0.85f, 0.18f, 1f) : new Color(1f, 0.72f, 0.22f, 0.9f);
+                Color iconColor = _starvingIconIsEmote
+                    ? new Color(1f, 1f, 1f, starving ? 1f : 0.85f)
+                    : starving ? new Color(1f, 0.85f, 0.18f, 1f) : new Color(1f, 0.72f, 0.22f, 0.9f);
                 _starvingIconLeft.color = iconColor;
                 _starvingIconRight.color = iconColor;
             }
