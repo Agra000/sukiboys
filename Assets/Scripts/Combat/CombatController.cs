@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sukiboys.Audio;
+using Sukiboys.CameraSystem;
 using Sukiboys.Core;
 using Sukiboys.Items;
 using Sukiboys.Movement;
@@ -295,6 +296,10 @@ namespace Sukiboys.Combat
             }
 
             ShowSlamRing(center, weapon.slamRadius);
+            if (hits > 0)
+            {
+                CameraFollow2D.ShakeIfFollowing(gameObject, CameraFollow2D.KillShake, CameraFollow2D.KillShakeSeconds);
+            }
             return hits;
         }
 
@@ -306,12 +311,8 @@ namespace Sukiboys.Combat
             {
                 GameAudioManager.PlayMeleeHit(targetPos);
             }
-            TopDownMover targetMover = target.GetComponent<TopDownMover>();
-            if (targetMover != null && weapon.knockbackForce > 0f)
-            {
-                Vector2 push = targetPos - origin;
-                targetMover.ApplyKnockback((push.sqrMagnitude > 0.0001f ? push.normalized : aimDir) * weapon.knockbackForce, meleeKnockbackDuration);
-            }
+            Vector2 push = targetPos - origin;
+            CombatFeedback.ApplyHitKnockback(target, push.sqrMagnitude > 0.0001f ? push : aimDir, weapon.knockbackForce, meleeKnockbackDuration);
         }
 
         private void Update()

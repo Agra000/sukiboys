@@ -90,7 +90,7 @@ namespace Sukiboys.Items
             w.range = 1.92f; // matches visual sword blade tip reach from HandPosition (holdDistance + gripOffset * heldScale + tip)
             w.attackCooldown = 0.6f; // nerfed from 0.45 so the axe is the fast swinger
             w.hungerCost = 1f;
-            w.knockbackForce = 9f;
+            w.knockbackForce = 12f;
             w.arcAngle = 110f;
             w.heldScale = 1.3f;
             w.gripOffset = 0.5f; // hilt is in the sprite's corner: blade sticks out from the hand
@@ -128,7 +128,7 @@ namespace Sukiboys.Items
             w.range = 1.6f;
             w.attackCooldown = 0.35f;
             w.hungerCost = 0.6f;
-            w.knockbackForce = 6f;
+            w.knockbackForce = 8f;
             w.arcAngle = 100f;
             w.heldScale = 1.15f;
             w.gripOffset = 0.4f;
@@ -146,7 +146,7 @@ namespace Sukiboys.Items
             w.range = 2.5f;
             w.attackCooldown = 0.65f;
             w.hungerCost = 1.2f;
-            w.knockbackForce = 11f;
+            w.knockbackForce = 15f;
             w.arcAngle = 40f;
             w.meleeStyle = MeleeStyle.Thrust;
             w.heldScale = 1.6f;
@@ -165,7 +165,7 @@ namespace Sukiboys.Items
             w.range = 2.2f;
             w.attackCooldown = 0.8f;
             w.hungerCost = 1.8f;
-            w.knockbackForce = 12f;
+            w.knockbackForce = 16f;
             w.arcAngle = 110f; // same swing as the sword, just heavier
             w.heldScale = 1.5f;
             w.gripOffset = 0.55f;
@@ -183,7 +183,7 @@ namespace Sukiboys.Items
             w.range = 2.6f; // how close bots get before slamming: lunge + offset + most of the radius
             w.attackCooldown = 0.65f;
             w.hungerCost = 2.5f;
-            w.knockbackForce = 14f;
+            w.knockbackForce = 19f;
             w.arcAngle = 110f;
             w.heldScale = 1.3f;
             w.gripOffset = 0.45f;

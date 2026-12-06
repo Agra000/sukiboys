@@ -23,6 +23,7 @@ namespace Sukiboys.Combat
         private GameObject _shooter;
         private float _damage;
         private float _knockback;
+        private const float ArrowKnockbackSeconds = 0.16f;
         private float _maxDistance;
         private string _cause;
         private Vector2 _start;
@@ -184,11 +185,7 @@ namespace Sukiboys.Combat
             {
                 GameAudioManager.PlayArrowHitCombatant(health.transform.position);
             }
-            TopDownMover mover = health.GetComponent<TopDownMover>();
-            if (mover != null && _knockback > 0f)
-            {
-                mover.ApplyKnockback(_direction * _knockback);
-            }
+            CombatFeedback.ApplyHitKnockback(health, _direction, _knockback, ArrowKnockbackSeconds);
             Consume();
             return true;
         }
