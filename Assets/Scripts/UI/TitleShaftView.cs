@@ -6,9 +6,9 @@ using UnityEngine.UI;
 namespace Sukiboys.UI
 {
     /// <summary>
-    /// The title screen's picture: a grass platform with the player on it, rising endlessly up a steel
+    /// The title screen's picture: a dirt platform on a steel pillar with the player on it, rising endlessly up a steel
     /// shaft. The platform stays still; the shaft walls scroll down in two parallax layers.
-    /// Art: 0x72's CC0 industrial tileset (Resources/Title/Industrial) and the Cute Fantasy grass tile.
+    /// Art: 0x72's CC0 industrial tileset (Resources/Title/Industrial) and the Cute Fantasy farmland dirt patch.
     /// </summary>
     public class TitleShaftView : MonoBehaviour
     {
@@ -17,7 +17,7 @@ namespace Sukiboys.UI
         public const float PixelScale = 4f;  // reference pixels per texel: a 16 px tile is 64 units
 
         private const string TilesetPath = "Title/Industrial";
-        private const string GrassPath = "Title/Grass";
+        private const string DirtPath = "Title/Dirt";
         private const float Tile = 16f * PixelScale;
 
         // Sub-rects of the 512x512 tileset (Unity rects start bottom-left).
@@ -92,21 +92,24 @@ namespace Sukiboys.UI
                 _pillars.Add(pillar);
             }
 
-            // Platform: 3x3 grass with a steel ledge underneath, character standing in the middle.
+            // Platform: a 3x3-tile dirt patch on a steel ledge, held up by a steel pillar, character in the middle.
             _platform = NewChild<RectTransform>(root, "Platform");
             _platform.sizeDelta = new Vector2(Tile * 3f, Tile * 3f);
             _platform.anchoredPosition = new Vector2(0f, -150f);
-            Sprite grass = Resources.Load<Sprite>(GrassPath);
-            for (int gx = 0; gx < 3; gx++)
-            {
-                for (int gy = 0; gy < 3; gy++)
-                {
-                    Image g = NewChild<Image>(_platform, "Grass");
-                    g.sprite = grass;
-                    g.rectTransform.sizeDelta = new Vector2(Tile, Tile);
-                    g.rectTransform.anchoredPosition = new Vector2((gx - 1) * Tile, (gy - 1) * Tile);
-                }
-            }
+
+            // Support pillar: drawn first so it sits behind the ledge; runs off the bottom of the screen.
+            RawImage support = NewChild<RawImage>(_platform, "SupportPillar");
+            support.texture = TileTexture(PillarRect);
+            const float supportWidth = Tile * 2f;   // pillar art at 2x so it reads as the main column
+            const float supportHeight = 1400f;
+            support.uvRect = new Rect(0f, 0f, 1f, supportHeight / supportWidth);
+            support.rectTransform.pivot = new Vector2(0.5f, 1f);
+            support.rectTransform.sizeDelta = new Vector2(supportWidth, supportHeight);
+            support.rectTransform.anchoredPosition = new Vector2(0f, -Tile * 2f);
+
+            Image dirt = NewChild<Image>(_platform, "Dirt");
+            dirt.sprite = Resources.Load<Sprite>(DirtPath);
+            dirt.rectTransform.sizeDelta = new Vector2(Tile * 3f, Tile * 3f);
             RawImage rim = NewChild<RawImage>(_platform, "Rim");
             rim.texture = TileTexture(RimRect);
             rim.uvRect = new Rect(0f, 0f, 3f, 1f);

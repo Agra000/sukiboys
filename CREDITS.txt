@@ -19,6 +19,6 @@ Title screen launch shaft (Assets/Resources/Title/Industrial.png, unmodified)
   https://0x72.itch.io/16x16-industrial-tileset
   License: CC0 1.0
 
-Title screen grass platform (Assets/Resources/Title/Grass.png)
-  Unmodified copy of Grass_Middle.png from the Cute Fantasy asset pack already used for the map
+Title screen dirt platform (Assets/Resources/Title/Dirt.png)
+  Unmodified copy of FarmLand_Tile.png from the Cute Fantasy asset pack already used for the map
   (Assets/Art/Map/CuteFantasy), under that pack's license.
