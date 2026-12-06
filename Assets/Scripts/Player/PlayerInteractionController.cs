@@ -11,7 +11,7 @@ namespace Sukiboys.Player
     /// <summary>
     /// Player hotbar, chest, and item input (New Input System only):
     /// 1-5 or Scroll select slot, E open nearby chest / pick up or swap item,
-    /// F consume food in the currently selected slot ONLY (does NOT auto-jump to other slots when empty), G drop.
+    /// LMB attack with held weapon OR eat held food (strictly from the currently selected slot), G drop.
     /// </summary>
     [RequireComponent(typeof(InventorySystem))]
     public class PlayerInteractionController : MonoBehaviour
@@ -82,23 +82,27 @@ namespace Sukiboys.Player
                 }
             }
 
-            // F: consume ONLY the food in the currently selected inventory slot.
-            // If the selected slot is empty or not food, do nothing until the player switches slots.
-            if (keyboard != null && keyboard.fKey.wasPressedThisFrame)
+            // LMB: if holding food in the selected slot, click to eat one item;
+            // otherwise (holding a weapon), hold to attack (Sword swing / Arrow shot).
+            if (mouse != null)
             {
-                TryConsumeSelectedSlotOnly();
-            }
-
-            // LMB (hold): attack with the selected weapon (Sword swing / Arrow shot)
-            if (mouse != null && mouse.leftButton.isPressed)
-            {
-                if (_combat == null)
+                if (_inventory != null && _inventory.SelectedItem is FoodData)
                 {
-                    _combat = GetComponent<CombatController>();
+                    if (mouse.leftButton.wasPressedThisFrame)
+                    {
+                        TryConsumeSelectedSlotOnly();
+                    }
                 }
-                if (_combat != null)
+                else if (mouse.leftButton.isPressed)
                 {
-                    _combat.TryAttack();
+                    if (_combat == null)
+                    {
+                        _combat = GetComponent<CombatController>();
+                    }
+                    if (_combat != null)
+                    {
+                        _combat.TryAttack();
+                    }
                 }
             }
 
@@ -111,11 +115,42 @@ namespace Sukiboys.Player
         }
 
         /// <summary>
+        /// Executes the LMB primary action for the currently held inventory item:
+        /// eats if holding food, or attacks if holding a weapon.
+        /// </summary>
+        public bool TryPrimaryAction()
+        {
+            if (!GameplayState.IsActive || (_health != null && _health.IsDead))
+            {
+                return false;
+            }
+
+            if (_inventory == null)
+            {
+                _inventory = GetComponent<InventorySystem>();
+            }
+            if (_inventory != null && _inventory.SelectedItem is FoodData)
+            {
+                return TryConsumeSelectedSlotOnly();
+            }
+
+            if (_combat == null)
+            {
+                _combat = GetComponent<CombatController>();
+            }
+            return _combat != null && _combat.TryAttack();
+        }
+
+        /// <summary>
         /// Consumes food strictly from the currently selected slot.
         /// Returns false without touching other slots when the selected slot is empty or non-food.
         /// </summary>
         public bool TryConsumeSelectedSlotOnly()
         {
+            if (_inventory == null)
+            {
+                _inventory = GetComponent<InventorySystem>();
+            }
             if (_inventory == null || _inventory.SelectedSlot == null || _inventory.SelectedSlot.IsEmpty)
             {
                 return false;

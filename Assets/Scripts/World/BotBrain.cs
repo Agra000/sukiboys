@@ -39,6 +39,7 @@ namespace Sukiboys.World
         [SerializeField] private float closeRevealRadius = 3.5f;
         [SerializeField] private float aimJitterDegrees = 4.5f;
         [SerializeField] private float eatCooldownSeconds = 2.0f;
+        [SerializeField] private float eatHoldSeconds = 0.45f;
         [SerializeField] private float obstacleLookAhead = 0.95f;
         [SerializeField] private float arenaHalfExtent = 23f;
 
@@ -65,6 +66,8 @@ namespace Sukiboys.World
         private float _thinkTimer;
         private float _chestWaitTimer;
         private float _eatCooldownTimer;
+        private float _eatHoldTimer;
+        private bool _isEatingFood;
         private float _strafeSign = 1f;
         private float _strafeSwitchTimer;
         private float _stuckTimer;
@@ -77,6 +80,7 @@ namespace Sukiboys.World
         public BotState CurrentState => _state;
         public HealthSystem TargetEnemy => _targetEnemy;
         public bool IsEliminated => _eliminated;
+        public bool IsEatingFood => _isEatingFood;
         public Vector2 ScatterDirection => _scatterDirection;
 
         public void Configure(Vector2 scatterDir, float arenaHalfSize = 23f, float revealRadius = 3.5f, int seedOffset = 0)
@@ -132,6 +136,8 @@ namespace Sukiboys.World
         private void HandleDied(DamageInfo info)
         {
             _eliminated = true;
+            _isEatingFood = false;
+            _eatHoldTimer = 0f;
             _deathHideTimer = deathAnimHoldSeconds;
             _targetEnemy = null;
             _targetChest = null;
@@ -192,7 +198,7 @@ namespace Sukiboys.World
                 }
             }
 
-            TryEatOpportunistically();
+            HandleBotEating(deltaTime);
 
             _thinkTimer -= deltaTime;
             if (_thinkTimer <= 0f)
@@ -227,9 +233,45 @@ namespace Sukiboys.World
             }
         }
 
-        private void TryEatOpportunistically()
+        /// <summary>
+        /// Enforces the same eating rule as the player: the bot must switch to its food slot,
+        /// hold the food item in hand (unable to attack while holding food), and consume strictly
+        /// from the currently selected slot before switching back to a weapon.
+        /// </summary>
+        private void HandleBotEating(float deltaTime)
         {
-            if (_inventory == null || !_inventory.HasFood || _eatCooldownTimer > 0f)
+            if (_inventory == null)
+            {
+                _isEatingFood = false;
+                return;
+            }
+
+            if (_isEatingFood)
+            {
+                if (!(_inventory.SelectedItem is FoodData))
+                {
+                    _isEatingFood = false;
+                    _eatHoldTimer = 0f;
+                    return;
+                }
+
+                _eatHoldTimer -= deltaTime;
+                if (_eatHoldTimer <= 0f)
+                {
+                    if (_inventory.ConsumeSelectedFood())
+                    {
+                        _eatCooldownTimer = eatCooldownSeconds;
+                    }
+                    _isEatingFood = false;
+                    _eatHoldTimer = 0f;
+                    EquipBestWeaponForDistance(_targetEnemy != null
+                        ? Vector2.Distance(transform.position, _targetEnemy.transform.position)
+                        : 2.5f);
+                }
+                return;
+            }
+
+            if (!_inventory.HasFood || _eatCooldownTimer > 0f)
             {
                 return;
             }
@@ -241,12 +283,12 @@ namespace Sukiboys.World
                 return;
             }
 
-            if (_inventory.ConsumeAnyFood())
+            int foodSlot = _inventory.FindBestFoodSlot();
+            if (foodSlot >= 0)
             {
-                _eatCooldownTimer = eatCooldownSeconds;
-                EquipBestWeaponForDistance(_targetEnemy != null
-                    ? Vector2.Distance(transform.position, _targetEnemy.transform.position)
-                    : 2.5f);
+                _inventory.SelectSlot(foodSlot);
+                _isEatingFood = true;
+                _eatHoldTimer = eatHoldSeconds;
             }
         }
 
@@ -304,9 +346,14 @@ namespace Sukiboys.World
                 return;
             }
 
-            // 4. Combat priority when armed and an enemy is visible
+            // 4. Combat priority when armed and an enemy is visible (never swap off food while eating)
             if (hasWeapon && _targetEnemy != null)
             {
+                if (_isEatingFood)
+                {
+                    _state = BotState.FleeAndHeal;
+                    return;
+                }
                 float enemyDist = Vector2.Distance(myPos, _targetEnemy.transform.position);
                 EquipBestWeaponForDistance(enemyDist);
                 _state = BotState.EngageCombat;
@@ -436,6 +483,12 @@ namespace Sukiboys.World
             {
                 _targetEnemy = null;
                 _state = BotState.Roam;
+                return;
+            }
+
+            if (_isEatingFood)
+            {
+                ExecuteFlee(myPos);
                 return;
             }
 

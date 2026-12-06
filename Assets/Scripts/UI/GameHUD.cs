@@ -279,7 +279,7 @@ namespace Sukiboys.UI
         private void BuildHintBar()
         {
             Text hint = CreateText("ControlHints", _root,
-                "WASD Move   Shift Sprint   Mouse Aim   LMB Attack   1-5 / Scroll Select Slot   E Open Chest / Swap   F Eat Selected   G Drop",
+                "WASD Move   Shift Sprint   Mouse Aim   LMB Attack / Eat Held Food   1-5 / Scroll Select Slot   E Open Chest / Swap   G Drop",
                 16, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleCenter);
             RectTransform rect = hint.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0f);
