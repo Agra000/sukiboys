@@ -6,7 +6,8 @@ namespace Sukiboys.Items
     public enum ItemType
     {
         Food,
-        Weapon
+        Weapon,
+        Ammo
     }
 
     /// <summary>

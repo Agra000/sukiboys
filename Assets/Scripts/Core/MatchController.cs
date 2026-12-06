@@ -16,7 +16,7 @@ namespace Sukiboys.Core
     public class MatchController : MonoBehaviour
     {
         public const float DefaultGracePeriodSeconds = 5f;
-        public const float DefaultCornucopiaRingRadius = 5.3f;
+        public const float DefaultCornucopiaRingRadius = 10.6f; // 2x the original 5.3 so tributes start further apart
 
         [Header("Hunger Games Match Settings")]
         [SerializeField] private float gracePeriodSeconds = DefaultGracePeriodSeconds;

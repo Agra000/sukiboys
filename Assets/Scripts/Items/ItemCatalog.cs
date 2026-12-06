@@ -13,6 +13,11 @@ namespace Sukiboys.Items
         private static FoodData _cookedMeat;
         private static WeaponData _sword;
         private static WeaponData _arrow;
+        private static WeaponData _axe;
+        private static WeaponData _spear;
+        private static WeaponData _longsword;
+        private static WeaponData _mace;
+        private static AmmoData _arrows;
         private static List<FoodData> _foodOverrides;
         private static List<WeaponData> _weaponOverrides;
 
@@ -23,6 +28,17 @@ namespace Sukiboys.Items
         public static WeaponData Sword => _sword != null ? _sword : (_sword = WeaponData.CreateSword());
         /// <summary>Wooden bow + arrows, named "Arrow" in game.</summary>
         public static WeaponData Arrow => _arrow != null ? _arrow : (_arrow = WeaponData.CreateArrow());
+        public static WeaponData Axe => _axe != null ? _axe : (_axe = WeaponData.CreateAxe());
+        public static WeaponData Spear => _spear != null ? _spear : (_spear = WeaponData.CreateSpear());
+        public static WeaponData Longsword => _longsword != null ? _longsword : (_longsword = WeaponData.CreateLongsword());
+        /// <summary>Legendary weapon (gold glow, rare in chests).</summary>
+        public static WeaponData Mace => _mace != null ? _mace : (_mace = WeaponData.CreateMace());
+
+        /// <summary>Arrow ammo; every bow shot uses one.</summary>
+        public static AmmoData Arrows => _arrows != null ? _arrows : (_arrows = AmmoData.CreateArrows());
+
+        /// <summary>Chance a chest weapon roll gives a legendary weapon instead of a common one.</summary>
+        public const double LegendaryChestChance = 0.08;
 
         /// <summary>Lootable weapons.</summary>
         public static IReadOnlyList<WeaponData> Weapons
@@ -33,8 +49,28 @@ namespace Sukiboys.Items
                 {
                     return _weaponOverrides;
                 }
-                return new[] { Sword, Arrow };
+                return new[] { Sword, Arrow, Axe, Spear, Longsword, Mace };
             }
+        }
+
+        /// <summary>
+        /// Weapon for a chest: a legendary one LegendaryChestChance of the time, otherwise a common one.
+        /// <paramref name="index"/> cycles the common weapons so every type shows up across chests.
+        /// </summary>
+        public static WeaponData PickChestWeapon(System.Random rng, int index)
+        {
+            IReadOnlyList<WeaponData> all = Weapons;
+            List<WeaponData> common = new List<WeaponData>();
+            List<WeaponData> legendary = new List<WeaponData>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                (all[i].legendary ? legendary : common).Add(all[i]);
+            }
+            if (legendary.Count > 0 && (common.Count == 0 || rng.NextDouble() < LegendaryChestChance))
+            {
+                return legendary[rng.Next(legendary.Count)];
+            }
+            return common.Count > 0 ? common[((index % common.Count) + common.Count) % common.Count] : null;
         }
 
         public static void SetWeaponOverrides(IEnumerable<WeaponData> weapons)

@@ -279,7 +279,7 @@ namespace Sukiboys.Items
             float bestScore = float.MinValue;
             for (int i = 0; i < SlotCount; i++)
             {
-                if (Slots[i].IsEmpty || !(Slots[i].Item is WeaponData weapon))
+                if (Slots[i].IsEmpty || !(Slots[i].Item is WeaponData weapon) || !HasAmmoFor(weapon))
                 {
                     continue;
                 }
@@ -290,6 +290,25 @@ namespace Sukiboys.Items
                 }
             }
             return best;
+        }
+
+        /// <summary>Melee weapons always work; ranged weapons need at least one arrow.</summary>
+        public bool HasAmmoFor(WeaponData weapon)
+        {
+            return weapon != null && (!weapon.IsRanged || CountOf(ItemCatalog.Arrows) > 0);
+        }
+
+        /// <summary>Removes one arrow from the inventory. Returns false when there was none.</summary>
+        public bool TryConsumeArrow()
+        {
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (!Slots[i].IsEmpty && Slots[i].Item == ItemCatalog.Arrows)
+                {
+                    return RemoveFromSlot(i, 1) > 0;
+                }
+            }
+            return false;
         }
 
         public int FindFirstSlot(ItemType type)

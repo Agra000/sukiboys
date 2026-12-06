@@ -91,8 +91,6 @@ namespace Sukiboys.Editor
             TileBase farmRule = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Rule_FarmLand");
             TileBase sandTile = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Beach_Sand");
 
-            TileBase bridgeH = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Bridge_H");
-            TileBase bridgeV = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Bridge_V");
             TileBase fenceH = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Fence_H");
             TileBase fenceV = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Fence_V");
             TileBase fencePost = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Fence_Post");
@@ -109,8 +107,6 @@ namespace Sukiboys.Editor
             TileBase crystalStone = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Crystal_Stone");
             TileBase goldOre = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Gold_Ore_A");
             TileBase crystalGold = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Crystal_Gold");
-            TileBase signCarrot = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Sign_Carrot");
-            TileBase barrelCarrot = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Barrel_Carrot");
 
             TileBase[] grassTufts = NonNull(
                 CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_GrassTuft_A"),
@@ -130,8 +126,6 @@ namespace Sukiboys.Editor
             );
             TileBase mushroomRed = CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Mushroom_Red");
             TileBase[] crops = NonNull(
-                CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Crop_Carrot_A"),
-                CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Crop_Carrot_B"),
                 CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Crop_Wheat_A"),
                 CuteFantasyAssetSetupEditor.LoadGeneratedTile("CF_Crop_Wheat_B")
             );
@@ -212,18 +206,8 @@ namespace Sukiboys.Editor
                 SetupWaterColliders(waterMap.gameObject);
             }
 
-            // Place Walkable Wooden Bridges over the 5 river crossings
-            if (bridgeH != null)
-            {
-                bridgeMap.SetTile(new Vector3Int(-45, 1, 0), bridgeH);
-                bridgeMap.SetTile(new Vector3Int(-44, 24, 0), bridgeH);
-                bridgeMap.SetTile(new Vector3Int(-43, -22, 0), bridgeH);
-            }
-            if (bridgeV != null)
-            {
-                bridgeMap.SetTile(new Vector3Int(3, -45, 0), bridgeV);
-                bridgeMap.SetTile(new Vector3Int(28, -46, 0), bridgeV);
-            }
+            // No bridge sprites: the pack's bridge art has an opaque blue background. The 5 crossings are
+            // left as dry land instead (see PlaceWaterCell).
 
             // Sandy beach patches along NW Crystal Lake & SE Crescent Lake shores
             if (sandTile != null)
@@ -235,8 +219,8 @@ namespace Sukiboys.Editor
             // 4. ROADS, CORNUCOPIA VILLAGE PLAZA, OUTER RING TRAIL & FARMLANDS
             if (pathRule != null)
             {
-                // Central Cornucopia Village Plaza (compact r ~6.2)
-                PaintDisk(pathMap, pathRule, pathCells, Vector2.zero, 6.2f, waterCells);
+                // Central Cornucopia Village Plaza (r ~12.4, 2x the original so the wider spawn ring sits on it)
+                PaintDisk(pathMap, pathRule, pathCells, Vector2.zero, 12.4f, waterCells);
 
                 // 4 Main Cardinal Highways extending out to +/-82
                 PaintWindingPath(pathMap, pathRule, pathCells, new Vector2(0f, 5f), new Vector2(0f, 80f), 1.6f, 2.0f, 0.08f, waterCells);
@@ -293,14 +277,14 @@ namespace Sukiboys.Editor
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(4, -5), lampPost);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-5, -5), lampPost);
 
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(9, 7), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-9, 8), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(9, -8), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-9, -8), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(6, 10), rockBoulderA);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-7, -10), rockBoulderB);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-6, 10), mediumOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(7, -11), mediumOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(13, 10), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-13, 11), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(13, -11), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-13, -11), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(8, 15), rockBoulderA);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-10, -14), rockBoulderB);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-8, 15), mediumOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(10, -15), mediumOak);
 
             // 5b. SW Woodland Homestead Village (2 Blue-Roof Houses + Fences + Props)
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-32, -23), houseBlue);
@@ -308,8 +292,6 @@ namespace Sukiboys.Editor
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-20, -24), houseBlue);
             MarkRect(reservedCells, -24, -26, -16, -16);
             BuildFarmFence(obstacleMap, placedObstacles, fenceH, fenceV, fencePost, -37, -34, -28, -27);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-28, -26), signCarrot);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-27, -26), barrelCarrot);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-22, -29), lampPost);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-31, -30), stumpLarge);
 
@@ -319,15 +301,12 @@ namespace Sukiboys.Editor
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-64, -67), lampPost);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-74, -68), fallenLog);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-65, -72), stumpLarge);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-68, -70), barrelCarrot);
 
             // 5d. North Outpost Camp (4th Blue-Roof House)
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(0, 75), houseBlue);
             MarkRect(reservedCells, -4, 73, 4, 83);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-4, 69), lampPost);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(4, 69), lampPost);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(5, 72), signCarrot);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-6, 72), barrelCarrot);
 
             // 5e. East Lumber Yard Outpost (5th Blue-Roof House)
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(76, 6), houseBlue);
@@ -344,7 +323,6 @@ namespace Sukiboys.Editor
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-80, -4), giantOak);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(1, -74), lampPost);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(9, -74), lampPost);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(10, -70), barrelCarrot);
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-1, -70), fallenLog);
 
             // 5g. NE Inner Plateau & Outer Summit Citadel Props
@@ -398,7 +376,7 @@ namespace Sukiboys.Editor
                 int y = rng.Next(-halfH + 5, halfH - 5);
                 Vector2Int c = new Vector2Int(x, y);
 
-                if (c.magnitude < 9.5f
+                if (c.magnitude < 14f // keep the doubled spawn ring (r 10.6) clear of trees and rocks
                     || pathCells.Contains(c)
                     || reservedCells.Contains(c)
                     || IsNearAny(c, waterCells, 2)
@@ -1072,11 +1050,9 @@ namespace Sukiboys.Editor
         {
             Vector2Int c = new Vector2Int(x, y);
             Vector3Int pos = new Vector3Int(x, y, 0);
-            if (bridgeCells.Contains(c))
-            {
-                visualUnderBridgeMap.SetTile(pos, waterCenter != null ? waterCenter : waterRule);
-            }
-            else
+            // Old bridge crossings stay dry land: without the bridge sprite, the plain water tile there showed as a
+            // flat blue square. The water rule tile draws proper shorelines around the gap.
+            if (!bridgeCells.Contains(c))
             {
                 solidWaterMap.SetTile(pos, waterRule);
                 waterCells.Add(c);
