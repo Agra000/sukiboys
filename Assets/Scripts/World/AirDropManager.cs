@@ -8,13 +8,13 @@ using UnityEngine;
 namespace Sukiboys.World
 {
     /// <summary>
-    /// Spawns a high-value Air Drop every 5 minutes (300s) inside the safe zone containing the
+    /// Spawns a high-value Air Drop every 2 minutes (120s) inside the safe zone containing the
     /// exclusive OP Mace, a Bow + Arrows, and Cooked Meat. Selects the nearest ~45% of living
     /// eligible bots to contest the drop, then releases them back to normal AI once opened.
     /// </summary>
     public class AirDropManager : MonoBehaviour
     {
-        public const float DefaultDropIntervalSeconds = 120f; // 5 minutes
+        public const float DefaultDropIntervalSeconds = 120f; // 2 minutes
         public const float DefaultClaimBannerSeconds = 3.5f;
         public const float DefaultContestBotFraction = 0.45f;
         public const int DefaultAirDropArrowCount = 12;

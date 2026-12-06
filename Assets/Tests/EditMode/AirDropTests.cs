@@ -64,21 +64,21 @@ namespace Sukiboys.Tests.EditMode
         }
 
         [Test]
-        public void AirDropManager_SpawnsEvery5Minutes_LandsAndEjectsMaceBowArrowsAndMeat()
+        public void AirDropManager_SpawnsEvery2Minutes_LandsAndEjectsMaceBowArrowsAndMeat()
         {
             GameObject mgrGo = Track(new GameObject("AirDropManager"));
             AirDropManager mgr = mgrGo.AddComponent<AirDropManager>();
             mgr.Configure(new Vector2(192f, 192f), 2.5f, AirDropManager.DefaultDropIntervalSeconds, 7);
 
-            Assert.AreEqual(300f, mgr.DropIntervalSeconds, 0.01f, "Air drops must occur every 5 minutes (300s).");
+            Assert.AreEqual(120f, mgr.DropIntervalSeconds, 0.01f, "Air drops must occur every 2 minutes (120s).");
             Assert.IsNull(mgr.ActiveDrop);
 
-            // Just before 5 minutes -> no drop yet.
-            mgr.Tick(299f);
+            // Just before 2 minutes -> no drop yet.
+            mgr.Tick(119f);
             Assert.AreEqual(0, mgr.SpawnedDropCount);
             Assert.IsNull(mgr.ActiveDrop);
 
-            // Crosses 5 minutes -> first Air Drop spawns and starts descending.
+            // Crosses 2 minutes -> first Air Drop spawns and starts descending.
             mgr.Tick(1.5f);
             Assert.AreEqual(1, mgr.SpawnedDropCount);
             Assert.IsNotNull(mgr.ActiveDrop);
@@ -111,8 +111,8 @@ namespace Sukiboys.Tests.EditMode
             Assert.IsTrue(hasArrows, "Air Drop must contain Arrows.");
             Assert.IsTrue(hasMeat, "Air Drop must contain Cooked Meat.");
 
-            // Another 5 minutes -> spawns a second Air Drop.
-            mgr.Tick(300f);
+            // Another 2 minutes -> spawns a second Air Drop.
+            mgr.Tick(120f);
             Assert.AreEqual(2, mgr.SpawnedDropCount);
             Assert.IsNotNull(mgr.ActiveDrop);
         }
