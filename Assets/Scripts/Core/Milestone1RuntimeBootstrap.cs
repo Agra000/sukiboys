@@ -113,6 +113,13 @@ namespace Sukiboys.Core
             storm.Configure(arenaSize);
             storm.Bind(matchController);
 
+            AirDropManager airDropManager = Object.FindFirstObjectByType<AirDropManager>();
+            if (airDropManager == null)
+            {
+                airDropManager = new GameObject("AirDropManager").AddComponent<AirDropManager>();
+            }
+            airDropManager.Configure(arenaSize, borderThickness);
+
             // Configure each bot's outward scatter direction and arena extent from its Cornucopia ring slot.
             if (spawnedBots != null)
             {

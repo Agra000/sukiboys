@@ -36,6 +36,9 @@ namespace Sukiboys.UI
         private static readonly Color PlayerDotColor = new Color(0.22f, 0.78f, 1f, 1f);
         private static readonly Color EnemyDotColor = new Color(0.96f, 0.20f, 0.20f, 1f);
         private static readonly Color ChestDotColor = new Color(1f, 0.84f, 0.26f, 0.92f);
+        private static readonly Color MinimapAirDropBorderColor = new Color(1f, 0.86f, 0.24f, 1f);
+        private static readonly Color MinimapAirDropCoreColor = new Color(0.92f, 0.18f, 0.16f, 1f);
+        private static readonly Color MinimapAirDropPulseColor = new Color(1f, 0.84f, 0.22f, 0.85f);
         private static readonly Color VisionFillColor = new Color(0.55f, 0.92f, 1f, 0.09f);
         private static readonly Color VisionRingColor = new Color(0.70f, 0.95f, 1f, 0.42f);
 
@@ -46,6 +49,9 @@ namespace Sukiboys.UI
 
         private RectTransform _minimapVisionFill;
         private RectTransform _minimapVisionRing;
+        private RectTransform _minimapAirDropPulseRing;
+        private Image _minimapAirDropPulseImage;
+        private RectTransform _minimapAirDropMarker;
         private RectTransform _minimapPlayerMarker;
         private RectTransform _minimapPlayerArrow;
 
@@ -69,6 +75,7 @@ namespace Sukiboys.UI
         public Texture2D MinimapTexture => _minimapTexture;
         public int VisibleEnemyMarkerCount => _visibleEnemyMarkerCount;
         public int VisibleChestMarkerCount => _visibleChestMarkerCount;
+        public bool IsAirDropMarkerVisible => _minimapAirDropMarker != null && _minimapAirDropMarker.gameObject.activeSelf;
         public float MinimapVisionRadius => _minimapVisionRadius;
 
         partial void BuildMinimap()
@@ -110,6 +117,18 @@ namespace Sukiboys.UI
             // Subtle MOBA vision circle + outline centered on player
             _minimapVisionFill = CreateCircleMarker("VisionFill", _minimapContent, VisionFillColor, 40f, SampleShapeType.Circle);
             _minimapVisionRing = CreateCircleMarker("VisionRing", _minimapContent, VisionRingColor, 40f, SampleShapeType.Ring);
+
+            // Global Air Drop marker (pulsing gold ring + gold-framed red crate icon, visible regardless of fog-of-war)
+            _minimapAirDropPulseRing = CreateCircleMarker("AirDropPulseRing", _minimapContent, MinimapAirDropPulseColor, 18f, SampleShapeType.Ring);
+            _minimapAirDropPulseImage = _minimapAirDropPulseRing.GetComponent<Image>();
+            _minimapAirDropPulseRing.gameObject.SetActive(false);
+
+            _minimapAirDropMarker = CreateCircleMarker("AirDropMarker", _minimapContent, MinimapAirDropBorderColor, 11f, SampleShapeType.Square);
+            RectTransform airDropCore = CreateCircleMarker("Core", _minimapAirDropMarker, MinimapAirDropCoreColor, 7f, SampleShapeType.Square);
+            airDropCore.anchorMin = new Vector2(0.5f, 0.5f);
+            airDropCore.anchorMax = new Vector2(0.5f, 0.5f);
+            airDropCore.anchoredPosition = Vector2.zero;
+            _minimapAirDropMarker.gameObject.SetActive(false);
 
             // Player marker (white border + bright cyan center + facing arrow)
             _minimapPlayerMarker = CreateCircleMarker("PlayerMarker", _minimapContent, Color.white, 11f, SampleShapeType.Circle);
@@ -186,6 +205,8 @@ namespace Sukiboys.UI
                 if (_minimapPlayerMarker != null) _minimapPlayerMarker.gameObject.SetActive(false);
                 if (_minimapVisionFill != null) _minimapVisionFill.gameObject.SetActive(false);
                 if (_minimapVisionRing != null) _minimapVisionRing.gameObject.SetActive(false);
+                if (_minimapAirDropMarker != null) _minimapAirDropMarker.gameObject.SetActive(false);
+                if (_minimapAirDropPulseRing != null) _minimapAirDropPulseRing.gameObject.SetActive(false);
                 HideMarkersFrom(_enemyMarkerPool, 0);
                 HideMarkersFrom(_chestMarkerPool, 0);
                 _visibleEnemyMarkerCount = 0;
@@ -215,6 +236,7 @@ namespace Sukiboys.UI
             }
 
             RefreshMinimapStorm();
+            RefreshMinimapAirDrop();
 
             // 2. Nearby unopened chest markers (shown only within vision radius)
             int chestIdx = 0;
@@ -286,6 +308,59 @@ namespace Sukiboys.UI
                     float angleDeg = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90f;
                     _minimapPlayerArrow.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
                 }
+            }
+        }
+
+        /// <summary>Global pulsing Air Drop marker on the minimap while a drop is descending or unopened.</summary>
+        private void RefreshMinimapAirDrop()
+        {
+            if (_minimapAirDropMarker == null || _minimapAirDropPulseRing == null)
+            {
+                return;
+            }
+
+            AirDropCrate activeDrop = AirDropManager.Instance != null ? AirDropManager.Instance.ActiveDrop : null;
+            if (activeDrop == null)
+            {
+                var allDrops = AirDropCrate.All;
+                for (int i = 0; i < allDrops.Count; i++)
+                {
+                    if (allDrops[i] != null && !allDrops[i].IsOpen)
+                    {
+                        activeDrop = allDrops[i];
+                        break;
+                    }
+                }
+            }
+
+            bool show = activeDrop != null && !activeDrop.IsOpen;
+            if (_minimapAirDropMarker.gameObject.activeSelf != show)
+            {
+                _minimapAirDropMarker.gameObject.SetActive(show);
+            }
+            if (_minimapAirDropPulseRing.gameObject.activeSelf != show)
+            {
+                _minimapAirDropPulseRing.gameObject.SetActive(show);
+            }
+
+            if (!show)
+            {
+                return;
+            }
+
+            Vector2 local = WorldToMinimapLocal(activeDrop.transform.position);
+            _minimapAirDropMarker.anchoredPosition = local;
+            _minimapAirDropMarker.SetAsLastSibling();
+
+            _minimapAirDropPulseRing.anchoredPosition = local;
+            float cycle = Application.isPlaying ? Mathf.Repeat(Time.unscaledTime * 0.9f, 1f) : 0.45f;
+            float ringSize = Mathf.Lerp(12f, 30f, cycle);
+            _minimapAirDropPulseRing.sizeDelta = new Vector2(ringSize, ringSize);
+            if (_minimapAirDropPulseImage != null)
+            {
+                Color c = MinimapAirDropPulseColor;
+                c.a = (1f - cycle) * 0.9f;
+                _minimapAirDropPulseImage.color = c;
             }
         }
 
