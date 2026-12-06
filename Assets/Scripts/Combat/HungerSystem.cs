@@ -42,14 +42,19 @@ namespace Sukiboys.Combat
         public bool IsStarving => CurrentHunger <= 0f;
         public float DrainPerSecond => drainPerSecond;
         public float StarvationDamagePerSecond => starvationDamagePerSecond;
+        public bool LastEatWasPoisoned { get; private set; }
+        public int LastEatFrame { get; private set; } = -1;
 
         /// <summary>Global notification fired whenever any entity consumes food (used by world heal/+ effects).</summary>
         public static event Action<HungerSystem, FoodData> OnAnyAteFood;
+        /// <summary>Global notification fired whenever any entity eats a poisoned fruit.</summary>
+        public static event Action<HungerSystem, FoodData> OnAnyAtePoisonedFood;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             OnAnyAteFood = null;
+            OnAnyAtePoisonedFood = null;
         }
 
         /// <summary>(current, max)</summary>
@@ -86,7 +91,7 @@ namespace Sukiboys.Combat
 
         private void Update()
         {
-            if (GameplayState.IsActive)
+            if (MatchController.IsMovementAllowedStatic)
             {
                 Tick(Time.deltaTime);
             }
@@ -128,18 +133,44 @@ namespace Sukiboys.Combat
             }
         }
 
-        public bool Eat(FoodData food)
+        public bool Eat(FoodData food, float? poisonRollOverride = null)
         {
             if (food == null || (Health != null && Health.IsDead))
             {
                 return false;
             }
 
+            PoisonEffect poison = GetComponent<PoisonEffect>();
+            bool poisoned = false;
+            if (poison != null)
+            {
+                if (food.isPoisoned)
+                {
+                    poisoned = true;
+                }
+                else if (food.poisonChance > 0f)
+                {
+                    float roll = poisonRollOverride.HasValue ? poisonRollOverride.Value : UnityEngine.Random.value;
+                    poisoned = roll < food.poisonChance;
+                }
+            }
+
+            // Record poison state before Heal() so HealVisualEffect does not emit healthy "+" VFX on poisoned fruit.
+            LastEatWasPoisoned = poisoned;
+            LastEatFrame = Time.frameCount;
+
             RestoreHunger(food.hungerRestore);
             if (Health != null)
             {
                 Health.Heal(food.healthRestore);
             }
+
+            if (poisoned)
+            {
+                poison.ApplyPoison(food.poisonDuration, food.poisonDamagePerSecond, food.poisonHungerDrainPerSecond);
+                OnAnyAtePoisonedFood?.Invoke(this, food);
+            }
+
             OnAnyAteFood?.Invoke(this, food);
             return true;
         }

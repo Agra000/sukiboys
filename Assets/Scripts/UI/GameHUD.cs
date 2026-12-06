@@ -18,7 +18,11 @@ namespace Sukiboys.UI
         private static readonly Color PanelColor = new Color(0.04f, 0.06f, 0.05f, 0.62f);
         private static readonly Color BarBackColor = new Color(0.12f, 0.12f, 0.12f, 0.9f);
         private static readonly Color HealthColor = new Color(0.86f, 0.22f, 0.24f, 1f);
+        private static readonly Color PoisonHealthColorA = new Color(0.34f, 0.78f, 0.16f, 1f);
+        private static readonly Color PoisonHealthColorB = new Color(0.56f, 0.94f, 0.24f, 1f);
         private static readonly Color HungerColor = new Color(0.95f, 0.62f, 0.18f, 1f);
+        private static readonly Color PoisonHungerColorA = new Color(0.52f, 0.74f, 0.16f, 1f);
+        private static readonly Color PoisonHungerColorB = new Color(0.68f, 0.86f, 0.22f, 1f);
         private static readonly Color SlotFrameColor = new Color(0.25f, 0.27f, 0.25f, 0.9f);
         private static readonly Color SlotSelectedColor = new Color(1f, 0.86f, 0.32f, 1f);
         private static readonly Color SlotInnerColor = new Color(0.07f, 0.09f, 0.08f, 0.85f);
@@ -29,6 +33,7 @@ namespace Sukiboys.UI
         private RectTransform _root;
 
         private RectTransform _healthFill;
+        private Image _healthFillImage;
         private Text _healthValue;
         private RectTransform _hungerFill;
         private Image _hungerFillImage;
@@ -41,12 +46,15 @@ namespace Sukiboys.UI
         private HotbarSlotView[] _slotViews;
 
         private HealthSystem _health;
+        private PoisonEffect _poison;
         private HungerSystem _hunger;
         private InventorySystem _inventory;
         private bool _inventoryDirty = true;
 
         public RectTransform Root => _root;
         public Font UIFont => _font;
+        public Color CurrentHealthBarColor => _healthFillImage != null ? _healthFillImage.color : HealthColor;
+        public Color CurrentHungerBarColor => _hungerFillImage != null ? _hungerFillImage.color : HungerColor;
 
         private class HotbarSlotView
         {
@@ -73,6 +81,7 @@ namespace Sukiboys.UI
         {
             CleanupDamageNumbersLayer();
             CleanupMinimap();
+            CleanupStatusEffects();
             CleanupKillFeed();
             Unbind();
             if (Instance == this)
@@ -85,6 +94,7 @@ namespace Sukiboys.UI
         {
             Unbind();
             _health = health;
+            _poison = health != null ? health.GetComponent<PoisonEffect>() : null;
             _hunger = hunger;
             _inventory = inventory;
             if (_inventory != null)
@@ -103,6 +113,7 @@ namespace Sukiboys.UI
                 _inventory.OnSelectedSlotChanged -= HandleSelectedChanged;
             }
             _inventory = null;
+            _poison = null;
         }
 
         private void MarkInventoryDirty()
@@ -157,6 +168,7 @@ namespace Sukiboys.UI
             BuildMatchHeader();
             BuildVitalsPanel();
             BuildMinimap();
+            BuildStatusEffects();
             BuildKillFeed();
             BuildHotbar();
             BuildHintBar();
@@ -170,6 +182,10 @@ namespace Sukiboys.UI
         partial void BuildMinimap();
         partial void UpdateMinimap();
         partial void CleanupMinimap();
+
+        partial void BuildStatusEffects();
+        partial void UpdateStatusEffects();
+        partial void CleanupStatusEffects();
 
         partial void BuildKillFeed();
         partial void UpdateKillFeed();
@@ -190,7 +206,7 @@ namespace Sukiboys.UI
                 new Vector2(24f, -24f), new Vector2(460f, 152f));
             AddImage(panel.gameObject, PanelColor);
 
-            BuildBarRow(panel, "HP", -18f, HealthColor, out _healthFill, out _, out _healthValue);
+            BuildBarRow(panel, "HP", -18f, HealthColor, out _healthFill, out _healthFillImage, out _healthValue);
             BuildBarRow(panel, "HUNGER", -60f, HungerColor, out _hungerFill, out _hungerFillImage, out _hungerValue);
 
             _starvingBadge = CreateBadge(panel, "StarvingBadge", "STARVING!", new Vector2(16f, -104f), new Color(0.75f, 0.08f, 0.08f, 0.95f), out _starvingBadgeImage);
@@ -313,6 +329,7 @@ namespace Sukiboys.UI
             }
             UpdateMatchHeader();
             UpdateMinimap();
+            UpdateStatusEffects();
             UpdateKillFeed();
             UpdateStarvingAlert();
             UpdateDamageNumbersLayer();
@@ -321,10 +338,47 @@ namespace Sukiboys.UI
 
         private void UpdateVitals()
         {
+            RefreshVitals(Time.unscaledTime);
+        }
+
+        /// <summary>Updates HP/Hunger bars, poison HP tint, and status badges. Public for deterministic EditMode tests.</summary>
+        public void RefreshVitals(float unscaledTime = 0f)
+        {
             if (_health != null)
             {
+                if (_poison == null)
+                {
+                    _poison = _health.GetComponent<PoisonEffect>();
+                }
                 SetFill(_healthFill, _health.Normalized);
                 SetText(_healthValue, Mathf.CeilToInt(_health.CurrentHealth).ToString());
+            }
+
+            bool isPoisoned = _poison != null && _poison.IsPoisoned && (_health == null || !_health.IsDead);
+            if (_healthFillImage != null)
+            {
+                if (isPoisoned)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(unscaledTime * 6f);
+                    _healthFillImage.color = Color.Lerp(PoisonHealthColorA, PoisonHealthColorB, pulse);
+                }
+                else
+                {
+                    _healthFillImage.color = HealthColor;
+                }
+            }
+
+            if (_hungerFillImage != null && (_hunger == null || (!_hunger.IsStarving && _hunger.Normalized > LowHungerWarningThreshold)))
+            {
+                if (isPoisoned)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(unscaledTime * 6f);
+                    _hungerFillImage.color = Color.Lerp(PoisonHungerColorA, PoisonHungerColorB, pulse);
+                }
+                else
+                {
+                    _hungerFillImage.color = HungerColor;
+                }
             }
 
             bool starving = false;

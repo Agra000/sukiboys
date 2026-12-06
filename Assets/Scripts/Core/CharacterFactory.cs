@@ -50,6 +50,7 @@ namespace Sukiboys.Core
             visual.EnsureVisuals();
 
             GetOrAdd<HealthSystem>(go);
+            GetOrAdd<PoisonEffect>(go);
             GetOrAdd<HungerSystem>(go);
             GetOrAdd<InventorySystem>(go);
             GetOrAdd<PlayerInteractionController>(go);
@@ -149,6 +150,7 @@ namespace Sukiboys.Core
 
             HealthSystem health = GetOrAdd<HealthSystem>(go);
             health.Configure(100f);
+            GetOrAdd<PoisonEffect>(go);
 
             BoyCharacterAnimator animator = GetOrAdd<BoyCharacterAnimator>(go);
             animator.SetFaceAimWhenIdle(false);

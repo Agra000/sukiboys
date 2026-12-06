@@ -10,6 +10,8 @@ namespace Sukiboys.Items
     {
         private static FoodData _forestBerry;
         private static FoodData _wildApple;
+        private static FoodData _poisonedForestBerry;
+        private static FoodData _poisonedWildApple;
         private static FoodData _cookedMeat;
         private static WeaponData _sword;
         private static WeaponData _arrow;
@@ -23,6 +25,8 @@ namespace Sukiboys.Items
 
         public static FoodData ForestBerry => _forestBerry != null ? _forestBerry : (_forestBerry = FoodData.CreateForestBerry());
         public static FoodData WildApple => _wildApple != null ? _wildApple : (_wildApple = FoodData.CreateWildApple());
+        public static FoodData PoisonedForestBerry => _poisonedForestBerry != null ? _poisonedForestBerry : (_poisonedForestBerry = FoodData.CreatePoisonedForestBerry());
+        public static FoodData PoisonedWildApple => _poisonedWildApple != null ? _poisonedWildApple : (_poisonedWildApple = FoodData.CreatePoisonedWildApple());
         public static FoodData CookedMeat => _cookedMeat != null ? _cookedMeat : (_cookedMeat = FoodData.CreateCookedMeat());
 
         public static WeaponData Sword => _sword != null ? _sword : (_sword = WeaponData.CreateSword());
@@ -37,8 +41,11 @@ namespace Sukiboys.Items
         /// <summary>Arrow ammo; every bow shot uses one.</summary>
         public static AmmoData Arrows => _arrows != null ? _arrows : (_arrows = AmmoData.CreateArrows());
 
-        /// <summary>Chance a chest weapon roll gives a legendary weapon instead of a common one.</summary>
-        public const double LegendaryChestChance = 0.08;
+        /// <summary>55% chance a chest or fruit spawn contains 1 poisoned fruit (Berry or Apple).</summary>
+        public const double PoisonFruitChance = 0.55;
+
+        /// <summary>Legendary weapons (Mace) are exclusive to Air Drops and no longer drop in normal chests.</summary>
+        public const double LegendaryChestChance = 0.0;
 
         /// <summary>Lootable weapons.</summary>
         public static IReadOnlyList<WeaponData> Weapons
@@ -54,23 +61,40 @@ namespace Sukiboys.Items
         }
 
         /// <summary>
-        /// Weapon for a chest: a legendary one LegendaryChestChance of the time, otherwise a common one.
+        /// Weapon for a normal chest: picks strictly from common (non-legendary) weapons.
+        /// Legendary weapons like the Mace are exclusive to Air Drops.
         /// <paramref name="index"/> cycles the common weapons so every type shows up across chests.
         /// </summary>
         public static WeaponData PickChestWeapon(System.Random rng, int index)
         {
             IReadOnlyList<WeaponData> all = Weapons;
             List<WeaponData> common = new List<WeaponData>();
-            List<WeaponData> legendary = new List<WeaponData>();
             for (int i = 0; i < all.Count; i++)
             {
-                (all[i].legendary ? legendary : common).Add(all[i]);
-            }
-            if (legendary.Count > 0 && (common.Count == 0 || rng.NextDouble() < LegendaryChestChance))
-            {
-                return legendary[rng.Next(legendary.Count)];
+                if (!all[i].legendary)
+                {
+                    common.Add(all[i]);
+                }
             }
             return common.Count > 0 ? common[((index % common.Count) + common.Count) % common.Count] : null;
+        }
+
+        /// <summary>Returns the poisoned variant for Berry or Apple, or null for non-fruit food like Meat.</summary>
+        public static FoodData GetPoisonedVariant(FoodData healthyFood)
+        {
+            if (healthyFood == null || healthyFood.isPoisoned)
+            {
+                return null;
+            }
+            if (healthyFood == ForestBerry || healthyFood.itemId == "food_berry")
+            {
+                return PoisonedForestBerry;
+            }
+            if (healthyFood == WildApple || healthyFood.itemId == "food_apple")
+            {
+                return PoisonedWildApple;
+            }
+            return null;
         }
 
         public static void SetWeaponOverrides(IEnumerable<WeaponData> weapons)
