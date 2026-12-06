@@ -22,3 +22,26 @@ Title screen launch shaft (Assets/Resources/Title/Industrial.png, unmodified)
 Title screen dirt platform (Assets/Resources/Title/Dirt.png)
   Unmodified copy of FarmLand_Tile.png from the Cute Fantasy asset pack already used for the map
   (Assets/Art/Map/CuteFantasy), under that pack's license.
+
+Air drop supply crate (Assets/Resources/AirDrop/SupplyCrate.png)
+  "16x16 boxes, crates, chests" by kutejnikov
+  https://opengameart.org/content/16x16-boxes-crates-chests
+  License: CC0 1.0. The striped, strapped crate was cut out of the sheet.
+
+Poison status icon and bubble (Assets/Resources/Status/Poison.png, PoisonBubble.png)
+  "RPG UI Icons" by OwlishMedia
+  https://opengameart.org/content/rpg-ui-icons
+  License: CC0 1.0. Poison.png is poison_.png unmodified; PoisonBubble.png is the small
+  bubble cut out of poison.png. The skill icons in Assets/Resources/Progression/ are from the
+  same pack, unmodified and renamed: mouth (Saturation), Heal (MaxHealth), charm (LadyLuck),
+  pouch (UtilityBelt), boots (SwiftFeet), knuckle-duster (Brawler).
+
+Trap chest gas hiss (Assets/Resources/Audio/25_trap_gas_leak.ogg, unmodified)
+  "Compressed Gas Leak SFX" by 0new4y
+  https://opengameart.org/content/compressed-gas-leak-sfx
+  License: CC0 1.0
+
+Poison cue (Assets/Resources/Audio/26_poison_bubble.wav, unmodified)
+  "Bubble Sound Effects" (bubbles-single1.wav) by BMacZero
+  https://opengameart.org/node/118339
+  License: CC0 1.0
