@@ -34,14 +34,14 @@ namespace Sukiboys.World
         [Header("Perception & Combat")]
         [SerializeField] private float visionRange = 12f;
         [SerializeField] private float rangedVisionRange = 14.5f;
-        [SerializeField] private float lootSearchRange = 17f;
+        [SerializeField] private float lootSearchRange = 24f;
         [SerializeField] private float chestInteractRange = 1.65f;
         [SerializeField] private float closeRevealRadius = 3.5f;
         [SerializeField] private float aimJitterDegrees = 4.5f;
         [SerializeField] private float eatCooldownSeconds = 2.0f;
         [SerializeField] private float eatHoldSeconds = 0.45f;
         [SerializeField] private float obstacleLookAhead = 0.95f;
-        [SerializeField] private float arenaHalfExtent = 23f;
+        [SerializeField] private float arenaHalfExtent = 91f;
 
         [Header("Elimination / Death Visual")]
         [SerializeField] private float deathAnimHoldSeconds = 0.65f;
@@ -574,7 +574,7 @@ namespace Sukiboys.World
             }
             else
             {
-                awayDir = myPos.magnitude > 16f ? -myPos.normalized : _scatterDirection;
+                awayDir = myPos.magnitude > arenaHalfExtent * 0.7f ? -myPos.normalized : _scatterDirection;
             }
 
             SteerDirection(myPos, awayDir, true, true);
@@ -875,12 +875,25 @@ namespace Sukiboys.World
 
         private void PickNewRoamWaypoint(Vector2 myPos)
         {
-            for (int attempt = 0; attempt < 12; attempt++)
+            float maxStep = Mathf.Min(arenaHalfExtent, 36f);
+            float minStep = Mathf.Min(12f, maxStep * 0.4f);
+            for (int attempt = 0; attempt < 14; attempt++)
             {
-                Vector2 candidate = new Vector2(
-                    Random.Range(-arenaHalfExtent, arenaHalfExtent),
-                    Random.Range(-arenaHalfExtent, arenaHalfExtent)
-                );
+                Vector2 candidate;
+                if (arenaHalfExtent > 38f && attempt < 10)
+                {
+                    float angle = Random.Range(0f, Mathf.PI * 2f);
+                    float dist = Random.Range(minStep, maxStep);
+                    candidate = ClampToArena(myPos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * dist);
+                }
+                else
+                {
+                    candidate = new Vector2(
+                        Random.Range(-arenaHalfExtent, arenaHalfExtent),
+                        Random.Range(-arenaHalfExtent, arenaHalfExtent)
+                    );
+                }
+
                 if (Vector2.Distance(candidate, myPos) > 5f &&
                     Physics2D.OverlapCircle(candidate, 0.7f, GameLayers.ObstacleMask) == null)
                 {

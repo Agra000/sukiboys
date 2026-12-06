@@ -14,13 +14,25 @@ namespace Sukiboys.World
     /// </summary>
     public class TilemapObstacleConverter : MonoBehaviour
     {
+        public const float DefaultMapWidth = 192f;
+        public const float DefaultMapHeight = 192f;
+        public const int DefaultCornucopiaChestCount = 4;
+        public const int DefaultForestChestCount = 60;
+        public const float DefaultMinChestSpacing = 18f;
+
         [Header("Tilemap References")]
         [SerializeField] private Tilemap obstacleTilemap;
         [SerializeField] private Tilemap waterTilemap;
+        [SerializeField] private Tilemap groundTilemap;
+        [SerializeField] private Tilemap cliffTilemap;
+        [SerializeField] private Tilemap pathTilemap;
+        [SerializeField] private Tilemap farmTilemap;
+        [SerializeField] private Tilemap waterVisualTilemap;
+        [SerializeField] private Tilemap bridgeTilemap;
 
         [Header("Arena Bounds & Cover")]
-        [SerializeField] private float mapWidth = 60f;
-        [SerializeField] private float mapHeight = 60f;
+        [SerializeField] private float mapWidth = DefaultMapWidth;
+        [SerializeField] private float mapHeight = DefaultMapHeight;
         [SerializeField] private float borderThickness = 2.5f;
         [SerializeField] private float cornucopiaRadius = 6f;
         [SerializeField] private float closeRevealRadius = 3.5f;
@@ -28,9 +40,9 @@ namespace Sukiboys.World
 
         [Header("Loot Chests & Cover Dummies")]
         [SerializeField] private bool spawnLootInChests = true;
-        [SerializeField] private int cornucopiaChestCount = 4;
-        [SerializeField] private int forestChestCount = 12;
-        [SerializeField] private float minChestSpacing = 4.2f;
+        [SerializeField] private int cornucopiaChestCount = DefaultCornucopiaChestCount;
+        [SerializeField] private int forestChestCount = DefaultForestChestCount;
+        [SerializeField] private float minChestSpacing = DefaultMinChestSpacing;
         [SerializeField] private bool spawnCoverTestDummies = true;
         [SerializeField] private bool spawnAllBotSkins = true;
         [SerializeField] private int coverTestDummyCount = 10;
@@ -50,9 +62,24 @@ namespace Sukiboys.World
         public Vector2 ArenaSize => new Vector2(mapWidth, mapHeight);
         public float BorderThickness => borderThickness;
         public float CloseRevealRadius => closeRevealRadius;
+        public float CornucopiaRadius => cornucopiaRadius;
+        public float MinChestSpacing => minChestSpacing;
         public IReadOnlyList<ChibiForestObstacle> Obstacles => _obstacles;
+        public IReadOnlyList<Vector2> ChestPositions => _chestPositions;
         public IReadOnlyList<GameObject> SpawnedBots => _spawnedBots;
-        public Tilemap WaterTilemap => waterTilemap;
+        public Tilemap WaterTilemap => waterTilemap != null ? waterTilemap : (waterTilemap = FindChildTilemap("Tilemap_Water"));
+        public Tilemap GroundTilemap => groundTilemap != null ? groundTilemap : (groundTilemap = FindChildTilemap("Tilemap_Ground"));
+        public Tilemap CliffTilemap => cliffTilemap != null ? cliffTilemap : (cliffTilemap = FindChildTilemap("Tilemap_Cliff"));
+        public Tilemap PathTilemap => pathTilemap != null ? pathTilemap : (pathTilemap = FindChildTilemap("Tilemap_Path"));
+        public Tilemap FarmTilemap => farmTilemap != null ? farmTilemap : (farmTilemap = FindChildTilemap("Tilemap_FarmLand"));
+        public Tilemap WaterVisualTilemap => waterVisualTilemap != null ? waterVisualTilemap : (waterVisualTilemap = FindChildTilemap("Tilemap_WaterVisual"));
+        public Tilemap BridgeTilemap => bridgeTilemap != null ? bridgeTilemap : (bridgeTilemap = FindChildTilemap("Tilemap_Bridge"));
+
+        private Tilemap FindChildTilemap(string childName)
+        {
+            Transform child = transform.Find(childName);
+            return child != null ? child.GetComponent<Tilemap>() : null;
+        }
 
         private void Awake()
         {
@@ -62,21 +89,40 @@ namespace Sukiboys.World
         public void ConfigureReferences(
             Tilemap obstacles,
             Tilemap water,
-            float width = 60f,
-            float height = 60f,
+            float width = DefaultMapWidth,
+            float height = DefaultMapHeight,
             float border = 2.5f,
             RuntimeAnimatorController chestController = null,
             Sprite closedChest = null,
-            Sprite openChest = null)
+            Sprite openChest = null,
+            Tilemap ground = null,
+            Tilemap cliff = null,
+            Tilemap path = null,
+            Tilemap farm = null,
+            Tilemap waterVisual = null,
+            Tilemap bridge = null)
         {
             obstacleTilemap = obstacles;
             waterTilemap = water;
+            if (ground != null) groundTilemap = ground;
+            if (cliff != null) cliffTilemap = cliff;
+            if (path != null) pathTilemap = path;
+            if (farm != null) farmTilemap = farm;
+            if (waterVisual != null) waterVisualTilemap = waterVisual;
+            if (bridge != null) bridgeTilemap = bridge;
             mapWidth = width;
             mapHeight = height;
             borderThickness = border;
             if (chestController != null) chestAnimatorController = chestController;
             if (closedChest != null) chestClosedSprite = closedChest;
             if (openChest != null) chestOpenSprite = openChest;
+        }
+
+        public void ConfigureChestQuotas(int cornucopiaCount, int forestCount, float spacing)
+        {
+            cornucopiaChestCount = Mathf.Max(0, cornucopiaCount);
+            forestChestCount = Mathf.Max(0, forestCount);
+            minChestSpacing = Mathf.Max(2f, spacing);
         }
 
         public void SetViewer(Transform viewer)
@@ -267,8 +313,10 @@ namespace Sukiboys.World
             }
 
             // If scene already has placed chests covering the quota, skip extra random spawning.
-            int remainingCornucopia = Mathf.Max(0, cornucopiaChestCount - CountChestsInRadius(cornucopiaRadius + 2f));
-            int remainingForest = Mathf.Max(0, forestChestCount - Mathf.Max(0, existingChests.Length - cornucopiaChestCount));
+            int existingCornucopia = CountChestsInRadius(cornucopiaRadius + 2f);
+            int existingForest = Mathf.Max(0, existingChests.Length - existingCornucopia);
+            int remainingCornucopia = Mathf.Max(0, cornucopiaChestCount - existingCornucopia);
+            int remainingForest = Mathf.Max(0, forestChestCount - existingForest);
             if (remainingCornucopia == 0 && remainingForest == 0)
             {
                 return;
@@ -373,11 +421,12 @@ namespace Sukiboys.World
 
         private bool TryFindClearChestPosition(System.Random rng, bool inCornucopia, out Vector2 position)
         {
-            float halfW = mapWidth * 0.5f - 4.0f;
-            float halfH = mapHeight * 0.5f - 4.0f;
+            float halfW = mapWidth * 0.5f - 5.0f;
+            float halfH = mapHeight * 0.5f - 5.0f;
             int blockingMask = GameLayers.ObstacleMask | GameLayers.TreeOccluderMask;
+            float minOuterFromCenter = Mathf.Max(cornucopiaRadius + 6f, minChestSpacing * 0.9f);
 
-            for (int attempt = 0; attempt < 60; attempt++)
+            for (int attempt = 0; attempt < 90; attempt++)
             {
                 Vector2 candidate;
                 if (inCornucopia)
@@ -392,7 +441,7 @@ namespace Sukiboys.World
                         (float)(rng.NextDouble() * 2.0 - 1.0) * halfW,
                         (float)(rng.NextDouble() * 2.0 - 1.0) * halfH
                     );
-                    if (candidate.magnitude < cornucopiaRadius + 2.5f)
+                    if (candidate.magnitude < minOuterFromCenter)
                     {
                         continue;
                     }
@@ -404,9 +453,10 @@ namespace Sukiboys.World
                 }
 
                 bool tooClose = false;
+                float requiredSpacing = inCornucopia ? 2.6f : minChestSpacing;
                 for (int i = 0; i < _chestPositions.Count; i++)
                 {
-                    if (Vector2.Distance(candidate, _chestPositions[i]) < (inCornucopia ? 2.6f : minChestSpacing))
+                    if (Vector2.Distance(candidate, _chestPositions[i]) < requiredSpacing)
                     {
                         tooClose = true;
                         break;

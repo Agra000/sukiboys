@@ -346,9 +346,11 @@ namespace Sukiboys.Audio
             }
 
             BoundsInt bounds = waterTilemap.cellBounds;
-            for (int x = bounds.xMin; x < bounds.xMax; x += 2)
+            int maxSpan = Mathf.Max(bounds.size.x, bounds.size.y);
+            int step = maxSpan > 120 ? 4 : (maxSpan > 70 ? 3 : 2);
+            for (int x = bounds.xMin; x < bounds.xMax; x += step)
             {
-                for (int y = bounds.yMin; y < bounds.yMax; y += 2)
+                for (int y = bounds.yMin; y < bounds.yMax; y += step)
                 {
                     Vector3Int cell = new Vector3Int(x, y, 0);
                     if (waterTilemap.HasTile(cell))

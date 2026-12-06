@@ -149,7 +149,21 @@ namespace Sukiboys.World
                 return;
             }
 
-            UpdateShadowGeometry(_viewer.position, ResolveViewerLookDirection(), Time.deltaTime);
+            Vector2 viewerPos = _viewer.position;
+            Vector2 delta = (Vector2)transform.position - viewerPos;
+            float maxDistSq = maxActiveDistance * maxActiveDistance;
+            if (delta.sqrMagnitude > maxDistSq)
+            {
+                if (_meshRenderer != null && _meshRenderer.enabled)
+                {
+                    _lookVisibility = 0f;
+                    _hasUpdatedLook = true;
+                    _meshRenderer.enabled = false;
+                }
+                return;
+            }
+
+            UpdateShadowGeometry(viewerPos, ResolveViewerLookDirection(), Time.deltaTime);
         }
 
         /// <summary>
