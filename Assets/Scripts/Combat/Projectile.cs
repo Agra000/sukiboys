@@ -30,6 +30,17 @@ namespace Sukiboys.Combat
         private Vector2 _prevPosition;
         private Vector2 _direction;
         private bool _consumed;
+        private WeaponData _weapon;
+        private float _speed;
+        private Transform _art;
+        private float _artAngleOffset;
+        private const float HomingSearchRadius = 8f;
+        private const float HomingConeDegrees = 75f;
+        private const float DeflectHalfAngle = 60f;
+        private static readonly System.Collections.Generic.List<Collider2D> HomingHits = new System.Collections.Generic.List<Collider2D>();
+
+        /// <summary>Fired once when the projectile is used up (hit, blocked or out of range). Draupnir returns on it.</summary>
+        public event System.Action Consumed;
 
         public GameObject Shooter => _shooter;
         public float Damage => _damage;
@@ -51,6 +62,8 @@ namespace Sukiboys.Combat
         public void Launch(GameObject shooter, Vector2 origin, Vector2 direction, WeaponData weapon)
         {
             _shooter = shooter;
+            _weapon = weapon;
+            _speed = weapon.projectileSpeed;
             _damage = weapon.damage;
             _knockback = weapon.knockbackForce;
             _maxDistance = weapon.range;
@@ -86,7 +99,7 @@ namespace Sukiboys.Combat
         {
             float angle = Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg;
 
-            Transform art = new GameObject("Art").transform;
+            Transform art = _art = new GameObject("Art").transform;
             art.SetParent(transform, false);
             art.localScale = new Vector3(visualScale, visualScale, 1f);
 
@@ -97,7 +110,8 @@ namespace Sukiboys.Combat
                 sr = art.gameObject.AddComponent<SpriteRenderer>();
                 sr.sprite = arrowSprite;
                 sr.sharedMaterial = SampleSpriteFactory.GetDefaultSpriteMaterial();
-                art.localRotation = Quaternion.Euler(0f, 0f, angle - weapon.spriteForwardAngle);
+                _artAngleOffset = -weapon.spriteForwardAngle;
+                art.localRotation = Quaternion.Euler(0f, 0f, angle + _artAngleOffset);
             }
             else
             {
@@ -116,6 +130,10 @@ namespace Sukiboys.Combat
             if (_consumed)
             {
                 return;
+            }
+            if (_weapon != null && _weapon.homingTurnRate > 0f)
+            {
+                SteerTowardTarget(_weapon.homingTurnRate * Time.fixedDeltaTime);
             }
 
             Vector2 currentPos = _rb.position;
@@ -180,7 +198,15 @@ namespace Sukiboys.Combat
                 return false;
             }
 
+            if (DeflectedBy(health))
+            {
+                GameAudioManager.PlayArrowHitObstacle(transform.position);
+                Consume();
+                return true;
+            }
+
             health.TakeDamage(_damage, _shooter, _cause);
+            CharacterStatus.ApplyWeaponSpecials(_weapon, health, _shooter);
             if (health.GetComponent<TrainingDummy>() == null)
             {
                 GameAudioManager.PlayArrowHitCombatant(health.transform.position);
@@ -232,9 +258,68 @@ namespace Sukiboys.Combat
             return col.GetComponentInParent<HealthSystem>();
         }
 
+        /// <summary>Guarding Sword: knocks away projectiles from in front of its holder while they aren't swinging.</summary>
+        private bool DeflectedBy(HealthSystem target)
+        {
+            CombatController guard = target.GetComponent<CombatController>();
+            WeaponData shield = guard != null ? guard.ActiveWeapon : null;
+            return shield != null && shield.deflectsArrows && !guard.IsMidSwing
+                && Vector2.Angle(guard.AimDirection, -_direction) <= DeflectHalfAngle;
+        }
+
+        /// <summary>Katniss Bow: turns up to maxDegrees toward the nearest living enemy ahead. Public for tests.</summary>
+        public void SteerTowardTarget(float maxDegrees)
+        {
+            Vector2 pos = _rb != null ? _rb.position : (Vector2)transform.position;
+            ContactFilter2D filter = new ContactFilter2D();
+            filter.SetLayerMask(GameLayers.CombatantMask);
+            filter.useTriggers = true;
+            HomingHits.Clear();
+            int count = Physics2D.OverlapCircle(pos, HomingSearchRadius, filter, HomingHits);
+            Vector2 best = Vector2.zero;
+            float bestSqr = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                HealthSystem h = FindHealth(HomingHits[i]);
+                if (h == null || h.IsDead || (_shooter != null && h.gameObject == _shooter))
+                {
+                    continue;
+                }
+                Vector2 to = (Vector2)h.transform.position - pos;
+                if (to.sqrMagnitude < bestSqr && Vector2.Angle(_direction, to) <= HomingConeDegrees)
+                {
+                    bestSqr = to.sqrMagnitude;
+                    best = to;
+                }
+            }
+            if (bestSqr == float.MaxValue)
+            {
+                return;
+            }
+
+            _direction = Vector3.RotateTowards(_direction, best.normalized, maxDegrees * Mathf.Deg2Rad, 0f);
+            _direction.Normalize();
+            if (_rb != null)
+            {
+                _rb.linearVelocity = _direction * _speed;
+            }
+            if (_art != null)
+            {
+                float angle = Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg;
+                _art.localRotation = Quaternion.Euler(0f, 0f, angle + _artAngleOffset);
+            }
+        }
+
         private void Consume()
         {
+            if (_consumed)
+            {
+                return;
+            }
             _consumed = true;
+            System.Action consumed = Consumed;
+            Consumed = null;
+            consumed?.Invoke();
             if (Application.isPlaying)
             {
                 Destroy(gameObject);

@@ -314,7 +314,7 @@ namespace Sukiboys.Items
         /// <summary>Melee weapons always work; ranged weapons need at least one arrow.</summary>
         public bool HasAmmoFor(WeaponData weapon)
         {
-            return weapon != null && (!weapon.IsRanged || CountOf(ItemCatalog.Arrows) > 0);
+            return weapon != null && (!weapon.NeedsArrows || CountOf(ItemCatalog.Arrows) > 0);
         }
 
         /// <summary>Removes one arrow from the inventory. Returns false when there was none.</summary>

@@ -391,7 +391,7 @@ namespace Sukiboys.World
                 if (weapon != null)
                 {
                     list.Add(new ChestLootEntry(weapon, 1));
-                    if (weapon.IsRanged)
+                    if (weapon.NeedsArrows)
                     {
                         list.Add(new ChestLootEntry(ItemCatalog.Arrows, 8 + rng.Next(5)));
                     }

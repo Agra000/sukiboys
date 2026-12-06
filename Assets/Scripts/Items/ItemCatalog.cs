@@ -20,6 +20,7 @@ namespace Sukiboys.Items
         private static AmmoData _arrows;
         private static List<FoodData> _foodOverrides;
         private static List<WeaponData> _weaponOverrides;
+        private static List<WeaponData> _variants;
 
         public static FoodData ForestBerry => _forestBerry != null ? _forestBerry : (_forestBerry = FoodData.CreateForestBerry());
         public static FoodData WildApple => _wildApple != null ? _wildApple : (_wildApple = FoodData.CreateWildApple());
@@ -60,17 +61,61 @@ namespace Sukiboys.Items
         public static WeaponData PickChestWeapon(System.Random rng, int index, double legendaryChance = LegendaryChestChance)
         {
             IReadOnlyList<WeaponData> all = Weapons;
+            // Variants join the pool unless a scene/test supplied its own weapon list.
+            IReadOnlyList<WeaponData> variants = _weaponOverrides != null && _weaponOverrides.Count > 0 ? new WeaponData[0] : Variants;
             List<WeaponData> common = new List<WeaponData>();
             List<WeaponData> legendary = new List<WeaponData>();
             for (int i = 0; i < all.Count; i++)
             {
                 (all[i].legendary ? legendary : common).Add(all[i]);
             }
+            for (int i = 0; i < variants.Count; i++)
+            {
+                if (variants[i].legendary) legendary.Add(variants[i]);
+            }
             if (legendary.Count > 0 && (common.Count == 0 || rng.NextDouble() < legendaryChance))
             {
                 return legendary[rng.Next(legendary.Count)];
             }
-            return common.Count > 0 ? common[((index % common.Count) + common.Count) % common.Count] : null;
+            if (common.Count == 0)
+            {
+                return null;
+            }
+
+            WeaponData picked = common[((index % common.Count) + common.Count) % common.Count];
+            List<WeaponData> ofPicked = new List<WeaponData>();
+            for (int i = 0; i < variants.Count; i++)
+            {
+                if (!variants[i].legendary && variants[i].variantOf == picked.itemId) ofPicked.Add(variants[i]);
+            }
+            if (ofPicked.Count > 0 && rng.NextDouble() < VariantChestChance)
+            {
+                picked = ofPicked[rng.Next(ofPicked.Count)];
+            }
+            return picked;
+        }
+
+        /// <summary>Chance a normal weapon roll gives one of that weapon's (non-legendary) variants instead.</summary>
+        public const double VariantChestChance = 0.35;
+
+        /// <summary>Special weapon variants (see WeaponData.Variants.cs); legendary ones share the legendary roll.</summary>
+        public static IReadOnlyList<WeaponData> Variants
+        {
+            get
+            {
+                if (_variants == null || _variants.Exists(v => v == null))
+                {
+                    _variants = new List<WeaponData>
+                    {
+                        WeaponData.CreatePoisonSword(), WeaponData.CreateDoubleStriker(), WeaponData.CreateGuardingSword(),
+                        WeaponData.CreateLongSpear(), WeaponData.CreateDraupnir(), WeaponData.CreateDragonFang(),
+                        WeaponData.CreateDarkBlade(), WeaponData.CreateHungerBlade(), WeaponData.CreateBeastBlade(),
+                        WeaponData.CreateKatnissBow(), WeaponData.CreateBurstBow(), WeaponData.CreateLongBow(),
+                        WeaponData.CreateShatter()
+                    };
+                }
+                return _variants;
+            }
         }
 
         public static void SetWeaponOverrides(IEnumerable<WeaponData> weapons)

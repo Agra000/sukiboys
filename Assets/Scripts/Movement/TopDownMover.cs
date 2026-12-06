@@ -141,7 +141,8 @@ namespace Sukiboys.Movement
                 _rb.linearVelocity = Vector2.zero;
             }
 
-            Vector2 targetVelocity = ComputeTargetVelocity(_moveInput, _isSprinting);
+            // Stunned (Dragon Fang / Shatter): stand still until it wears off.
+            Vector2 targetVelocity = Combat.CharacterStatus.IsStunnedNow(gameObject) ? Vector2.zero : ComputeTargetVelocity(_moveInput, _isSprinting);
             _rb.linearVelocity = Vector2.MoveTowards(
                 _rb.linearVelocity,
                 targetVelocity,

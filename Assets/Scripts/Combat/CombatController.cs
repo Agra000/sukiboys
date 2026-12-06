@@ -68,6 +68,16 @@ namespace Sukiboys.Combat
         private float _swingArc;
         private float _thrustTimer;
 
+        // Double Striker: follow-up hits of the current attack.
+        private int _strikesLeft;
+        private float _nextStrikeAt;
+        private WeaponData _strikeWeapon;
+        // Blade of the Beast: kills made with it (swing-rate stacks).
+        private int _beastKills;
+        // Draupnir: thrown spear in flight, then back in hand at _returnAt.
+        private bool _thrownOut;
+        private float _returnAt = float.NegativeInfinity;
+
         private bool _slamPending;
         private float _slamAt;
         private WeaponData _slamWeapon;
@@ -125,9 +135,30 @@ namespace Sukiboys.Combat
 
         public bool IsReady(float time)
         {
-            WeaponData weapon = _lastAttackWeapon != null ? _lastAttackWeapon : ActiveWeapon;
-            return weapon == null || time >= _lastAttackTime + weapon.attackCooldown;
+            WeaponData active = ActiveWeapon;
+            if (active != null && active.returnsToThrower && IsSpearAway(time))
+            {
+                return false;
+            }
+            WeaponData weapon = _lastAttackWeapon != null ? _lastAttackWeapon : active;
+            return weapon == null || time >= _lastAttackTime + weapon.attackCooldown / SwingRateMultiplier(weapon);
         }
+
+        /// <summary>Blade of the Beast: +swingRatePerKill per kill made with it, up to maxKillStacks.</summary>
+        public float SwingRateMultiplier(WeaponData weapon)
+        {
+            return weapon != null && weapon.swingRatePerKill > 0f
+                ? 1f + weapon.swingRatePerKill * Mathf.Min(_beastKills, weapon.maxKillStacks)
+                : 1f;
+        }
+
+        public int BeastKills => _beastKills;
+
+        /// <summary>True while the thrown spear is in flight or hasn't reappeared in the hand yet.</summary>
+        public bool IsSpearAway(float time) => _thrownOut || time < _returnAt;
+
+        /// <summary>Mid-attack: Guarding Sword only deflects arrows while not swinging.</summary>
+        public bool IsMidSwing => _swingTimer > 0f || _thrustTimer > 0f || _slamPending || _strikesLeft > 0;
 
         public bool TryAttack()
         {
@@ -138,7 +169,8 @@ namespace Sukiboys.Combat
         public bool TryAttack(float time)
         {
             WeaponData weapon = ActiveWeapon;
-            if (weapon == null || !GameplayState.IsActive || !MatchController.IsCombatAllowedStatic || (Health != null && Health.IsDead) || !IsReady(time))
+            if (weapon == null || !GameplayState.IsActive || !MatchController.IsCombatAllowedStatic || (Health != null && Health.IsDead)
+                || CharacterStatus.IsStunnedNow(gameObject) || !IsReady(time))
             {
                 return false;
             }
@@ -154,9 +186,27 @@ namespace Sukiboys.Combat
 
             if (weapon.IsRanged)
             {
-                if (FireProjectile(weapon, hand, aim) != null)
+                int fired = 0;
+                int count = Mathf.Max(1, weapon.projectileCount);
+                for (int i = 0; i < count; i++)
                 {
-                    Inventory.TryConsumeArrow();
+                    // Burst Bow fans its arrows across +-spreadDegrees.
+                    float offset = count > 1 ? Mathf.Lerp(-weapon.spreadDegrees, weapon.spreadDegrees, i / (count - 1f)) : 0f;
+                    Projectile shot = FireProjectile(weapon, hand, Quaternion.Euler(0f, 0f, offset) * aim);
+                    if (shot == null)
+                    {
+                        continue;
+                    }
+                    fired++;
+                    if (weapon.returnsToThrower)
+                    {
+                        _thrownOut = true;
+                        shot.Consumed += () => OnThrownLanded(weapon);
+                    }
+                }
+                if (fired > 0 && weapon.NeedsArrows)
+                {
+                    Inventory.TryConsumeArrow(); // one arrow per shot, however many it fans out
                 }
                 _recoilTimer = recoilDuration;
             }
@@ -181,6 +231,7 @@ namespace Sukiboys.Combat
                 GameAudioManager.PlaySwordSwing(hand);
                 PerformMelee(weapon, hand, aim);
                 _thrustTimer = thrustDuration;
+                QueueExtraStrikes(weapon, time);
             }
             else
             {
@@ -188,6 +239,7 @@ namespace Sukiboys.Combat
                 PerformMelee(weapon, hand, aim);
                 _swingTimer = swingDuration;
                 _swingArc = Mathf.Min(weapon.arcAngle, 140f); // the sword sprite itself sweeps through the cone
+                QueueExtraStrikes(weapon, time);
             }
 
             if (!weapon.IsRanged && weapon.hungerCost > 0f)
@@ -310,6 +362,17 @@ namespace Sukiboys.Combat
         {
             Vector2 targetPos = target.transform.position;
             target.TakeDamage(weapon.damage * MeleeDamageMultiplier, gameObject, weapon.displayName);
+            if (target.IsDead)
+            {
+                if (weapon.swingRatePerKill > 0f)
+                {
+                    _beastKills++;
+                }
+            }
+            else
+            {
+                CharacterStatus.ApplyWeaponSpecials(weapon, target, gameObject);
+            }
             if (target.GetComponent<TrainingDummy>() == null)
             {
                 GameAudioManager.PlayMeleeHit(targetPos);
@@ -321,6 +384,42 @@ namespace Sukiboys.Combat
         private void Update()
         {
             TickSlam(Time.time, Time.deltaTime);
+            TickStrikes(Time.time);
+        }
+
+        private void QueueExtraStrikes(WeaponData weapon, float time)
+        {
+            _strikesLeft = Mathf.Max(0, weapon.strikes - 1);
+            _nextStrikeAt = time + weapon.strikeInterval;
+            _strikeWeapon = weapon;
+        }
+
+        /// <summary>Lands Double Striker follow-up hits. Public for tests.</summary>
+        public void TickStrikes(float time)
+        {
+            if (_strikesLeft <= 0 || time < _nextStrikeAt)
+            {
+                return;
+            }
+            _strikesLeft--;
+            _nextStrikeAt = time + (_strikeWeapon != null ? _strikeWeapon.strikeInterval : 0f);
+            bool canHit = GameplayState.IsActive && MatchController.IsCombatAllowedStatic && (Health == null || !Health.IsDead)
+                && !CharacterStatus.IsStunnedNow(gameObject);
+            if (!canHit || _strikeWeapon == null || ActiveWeapon != _strikeWeapon)
+            {
+                _strikesLeft = 0;
+                return;
+            }
+            GameAudioManager.PlaySwordSwing(HandPosition);
+            PerformMelee(_strikeWeapon, HandPosition, AimDirection);
+            _swingTimer = swingDuration;
+            _swingArc = -Mathf.Min(_strikeWeapon.arcAngle, 140f); // backhand: sweep the other way
+        }
+
+        private void OnThrownLanded(WeaponData weapon)
+        {
+            _thrownOut = false;
+            _returnAt = Time.time + weapon.returnDelay;
         }
 
         /// <summary>Lands a pending slam once its delay has passed and fades the ring. Public for tests.</summary>
@@ -449,7 +548,8 @@ namespace Sukiboys.Combat
         public void RefreshHeldWeapon(float deltaTime = 0f)
         {
             ItemData heldItem = HeldItem;
-            bool show = heldItem != null && (Health == null || !Health.IsDead);
+            bool spearAway = heldItem is WeaponData held && held.returnsToThrower && IsSpearAway(Time.time);
+            bool show = heldItem != null && (Health == null || !Health.IsDead) && !spearAway;
 
             if (!EnsurePivot())
             {
@@ -567,7 +667,7 @@ namespace Sukiboys.Combat
                 if (icon != null)
                 {
                     _weaponRenderer.sprite = icon;
-                    _weaponRenderer.color = Color.white;
+                    _weaponRenderer.color = weapon.spriteTint;
                     // Rotate the art so the sprite's blade/tip direction lines up with the pivot's +X (aim).
                     _weaponArt.localRotation = Quaternion.Euler(0f, 0f, -weapon.spriteForwardAngle);
                     _weaponArt.localScale = new Vector3(weapon.heldScale, weapon.heldScale, 1f);

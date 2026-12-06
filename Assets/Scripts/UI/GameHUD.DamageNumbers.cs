@@ -86,10 +86,18 @@ namespace Sukiboys.UI
 
             int rounded = Mathf.Max(1, Mathf.RoundToInt(amount));
             bool heavyHit = rounded >= 25;
-            Color color = heavyHit ? HeavyDamageColor : NormalDamageColor;
-            int fontSize = heavyHit ? 30 : 25;
+            SpawnPopup(worldPos, "-" + rounded, heavyHit ? HeavyDamageColor : NormalDamageColor, heavyHit ? 30 : 25);
+        }
 
-            Text label = CreateText("DmgPopup", _damageNumbersRoot, "-" + rounded, fontSize, color, TextAnchor.MiddleCenter);
+        /// <summary>Floating text over the world (damage numbers, "Stunned!").</summary>
+        public void SpawnPopup(Vector3 worldPos, string text, Color color, int fontSize)
+        {
+            if (_damageNumbersRoot == null)
+            {
+                return;
+            }
+
+            Text label = CreateText("DmgPopup", _damageNumbersRoot, text, fontSize, color, TextAnchor.MiddleCenter);
             label.fontStyle = FontStyle.Bold;
             label.rectTransform.sizeDelta = new Vector2(140f, 44f);
 

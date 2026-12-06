@@ -23,7 +23,7 @@ namespace Sukiboys.Items
     /// placeholder is drawn if a sprite is missing.
     /// </summary>
     [CreateAssetMenu(menuName = "Sukiboys/Weapon Item", fileName = "WeaponData")]
-    public class WeaponData : ItemData
+    public partial class WeaponData : ItemData
     {
         public const string SwordSpritePath = "Weapons/Sword";
         public const string BowSpritePath = "Weapons/Bow";
@@ -59,6 +59,34 @@ namespace Sukiboys.Items
         [Tooltip("Slam: radius of the circle hit.")]
         [Min(0.1f)] public float slamRadius = 1.6f;
 
+        [Header("Specials (variants)")]
+        [Tooltip("Base weapon itemId this is a variant of (empty for base weapons).")]
+        public string variantOf = "";
+        [Tooltip("Melee hits per attack (Double Striker = 2).")]
+        [Min(1)] public int strikes = 1;
+        [Min(0f)] public float strikeInterval = 0.15f;
+        [Tooltip("Knocks away arrows coming from in front while not swinging (Guarding Sword).")]
+        public bool deflectsArrows;
+        [Range(0f, 1f)] public float stunChance;
+        [Min(0f)] public float stunSeconds = 1f;
+        [Tooltip("Seconds the target takes storm damage after a hit (Dark Blade).")]
+        [Min(0f)] public float stormBurnSeconds;
+        [Tooltip("Hunger drained from the target per hit (Hunger Blade).")]
+        [Min(0f)] public float hungerDrainOnHit;
+        [Tooltip("Extra swing rate per kill made while holding it (Blade of the Beast: 0.5 = +50%).")]
+        [Min(0f)] public float swingRatePerKill;
+        [Min(0)] public int maxKillStacks = 3;
+        [Tooltip("Arrows per shot, fanned out (Burst Bow). One arrow of ammo per shot.")]
+        [Min(1)] public int projectileCount = 1;
+        [Min(0f)] public float spreadDegrees = 12f;
+        [Tooltip("Degrees per second an arrow turns toward the nearest enemy ahead (Katniss Bow). 0 = straight.")]
+        [Min(0f)] public float homingTurnRate;
+        [Tooltip("Thrown instead of shot; reappears in the hand returnDelay seconds after it lands (Draupnir). Needs no arrows.")]
+        public bool returnsToThrower;
+        [Min(0f)] public float returnDelay = 0.6f;
+        [Tooltip("Tint of the real sprite (Poison Sword is green).")]
+        public Color spriteTint = Color.white;
+
         [Header("Held Sprite")]
         [Tooltip("Direction the blade/tip points in the source sprite, in degrees (the 16x16 pack draws weapons pointing up-right = 45).")]
         public float spriteForwardAngle = 45f;
@@ -79,6 +107,8 @@ namespace Sukiboys.Items
         public override Color PickupRingColor => new Color(1f, 0.82f, 0.3f, 0.9f);
 
         public bool IsRanged => kind == WeaponKind.Ranged;
+        /// <summary>Ranged weapons shoot arrows from the inventory, except thrown ones (Draupnir).</summary>
+        public bool NeedsArrows => IsRanged && !returnsToThrower;
         public float DamagePerSecond => attackCooldown > 0f ? damage / attackCooldown : damage;
 
         public static WeaponData CreateSword()
@@ -192,7 +222,7 @@ namespace Sukiboys.Items
             w.lungeSpeed = 9f;
             w.slamDelay = 0.16f;
             w.slamForwardOffset = 0.6f;
-            w.slamRadius = 1.6f;
+            w.slamRadius = 2f; // buffed from 1.6 along with the mace variants
             w.iconResourcePath = MaceSpritePath;
             return w;
         }
