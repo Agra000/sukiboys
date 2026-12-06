@@ -72,6 +72,8 @@ namespace Sukiboys.UI
         private void OnDestroy()
         {
             CleanupDamageNumbersLayer();
+            CleanupMinimap();
+            CleanupKillFeed();
             Unbind();
             if (Instance == this)
             {
@@ -154,6 +156,8 @@ namespace Sukiboys.UI
             BuildStarvingAlert();
             BuildMatchHeader();
             BuildVitalsPanel();
+            BuildMinimap();
+            BuildKillFeed();
             BuildHotbar();
             BuildHintBar();
             BuildGameOverPanel();
@@ -162,6 +166,14 @@ namespace Sukiboys.UI
         partial void BuildDamageNumbersLayer();
         partial void UpdateDamageNumbersLayer();
         partial void CleanupDamageNumbersLayer();
+
+        partial void BuildMinimap();
+        partial void UpdateMinimap();
+        partial void CleanupMinimap();
+
+        partial void BuildKillFeed();
+        partial void UpdateKillFeed();
+        partial void CleanupKillFeed();
 
         partial void BuildStarvingAlert();
         partial void UpdateStarvingAlert();
@@ -300,6 +312,8 @@ namespace Sukiboys.UI
                 _inventoryDirty = false;
             }
             UpdateMatchHeader();
+            UpdateMinimap();
+            UpdateKillFeed();
             UpdateStarvingAlert();
             UpdateDamageNumbersLayer();
             UpdateGameOverPanel();
