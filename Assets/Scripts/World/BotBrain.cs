@@ -15,7 +15,8 @@ namespace Sukiboys.World
         Loot,
         EngageCombat,
         FleeAndHeal,
-        Roam
+        Roam,
+        EscapeZone
     }
 
     /// <summary>
@@ -329,6 +330,17 @@ namespace Sukiboys.World
             float detectRange = hasRanged ? rangedVisionRange : visionRange;
             _targetEnemy = FindNearestVisibleEnemy(myPos, detectRange);
 
+            // 2b. Storm: always get out of the storm; head for the next circle unless a fight is on.
+            StormZone storm = StormZone.Instance;
+            if (storm != null && storm.IsRunning &&
+                (!storm.IsInside(myPos, 1f) || (_targetEnemy == null && !storm.IsInsideNext(myPos, 1f))))
+            {
+                _targetPickup = null;
+                _targetChest = null;
+                _state = BotState.EscapeZone;
+                return;
+            }
+
             // 3. Survival check: low HP or unarmed with a nearby armed threat -> Flee & Heal
             bool lowHp = _health != null && _health.Normalized < 0.35f;
             if (_targetEnemy != null)
@@ -363,6 +375,10 @@ namespace Sukiboys.World
             // 5. Loot priority: find weapons first, or food when inventory can hold it
             bool wantFood = _inventory != null && (!_inventory.HasFood || (_hunger != null && _hunger.Normalized < 0.65f));
             _targetPickup = FindBestPickup(myPos, lootSearchRange, !hasWeapon);
+            if (_targetPickup != null && !IsZoneSafe(_targetPickup.transform.position))
+            {
+                _targetPickup = null;
+            }
             if (_targetPickup != null)
             {
                 _targetChest = null;
@@ -373,6 +389,10 @@ namespace Sukiboys.World
             if (!hasWeapon || wantFood)
             {
                 _targetChest = FindNearestClosedChest(myPos, lootSearchRange);
+                if (_targetChest != null && !IsZoneSafe(_targetChest.transform.position))
+                {
+                    _targetChest = null;
+                }
                 if (_targetChest != null)
                 {
                     _state = BotState.Loot;
@@ -425,6 +445,10 @@ namespace Sukiboys.World
 
                 case BotState.Roam:
                     ExecuteRoam(myPos);
+                    break;
+
+                case BotState.EscapeZone:
+                    ExecuteEscapeZone(myPos);
                     break;
             }
         }
@@ -578,6 +602,31 @@ namespace Sukiboys.World
             }
 
             SteerDirection(myPos, awayDir, true, true);
+        }
+
+        private void ExecuteEscapeZone(Vector2 myPos)
+        {
+            StormZone storm = StormZone.Instance;
+            if (storm == null || !storm.IsRunning)
+            {
+                ExecuteRoam(myPos);
+                return;
+            }
+
+            // Aim a little inside the next circle on our side of it (also inside the current one).
+            Vector2 fromCenter = myPos - storm.NextCenter;
+            Vector2 goal = fromCenter.sqrMagnitude > 0.01f
+                ? storm.NextCenter + fromCenter.normalized * storm.NextRadius * 0.6f
+                : storm.NextCenter;
+            SteerToward(myPos, goal, true);
+            _hasRoamWaypoint = false;
+        }
+
+        /// <summary>False for loot/waypoints the storm will cover, so bots don't walk back out.</summary>
+        private static bool IsZoneSafe(Vector2 point)
+        {
+            StormZone storm = StormZone.Instance;
+            return storm == null || storm.IsInsideNext(point, 1.5f);
         }
 
         private void ExecuteRoam(Vector2 myPos)
@@ -894,7 +943,7 @@ namespace Sukiboys.World
                     );
                 }
 
-                if (Vector2.Distance(candidate, myPos) > 5f &&
+                if (Vector2.Distance(candidate, myPos) > 5f && IsZoneSafe(candidate) &&
                     Physics2D.OverlapCircle(candidate, 0.7f, GameLayers.ObstacleMask) == null)
                 {
                     _roamWaypoint = candidate;

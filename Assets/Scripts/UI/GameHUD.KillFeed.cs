@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Sukiboys.Combat;
 using Sukiboys.Core;
 using Sukiboys.Player;
+using Sukiboys.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -159,6 +160,12 @@ namespace Sukiboys.UI
                 string victimColor = victimIsPlayer ? "#FF5C5C" : "#F2F2F2";
                 richText = $"<color={victimColor}><b>{victimName}</b></color> <color=#FF9E44>starved</color>";
                 plainText = $"{victimName} starved";
+            }
+            else if (info.Cause == StormZone.DamageCause)
+            {
+                string victimColor = victimIsPlayer ? "#FF5C5C" : "#F2F2F2";
+                richText = $"<color={victimColor}><b>{victimName}</b></color> <color=#C58CFF>was lost in the storm</color>";
+                plainText = $"{victimName} was lost in the storm";
             }
             else
             {

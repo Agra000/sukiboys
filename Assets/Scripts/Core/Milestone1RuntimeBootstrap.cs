@@ -105,6 +105,14 @@ namespace Sukiboys.Core
             }
             matchController.StartMatch(playerGo, spawnedBots, true);
 
+            StormZone storm = Object.FindFirstObjectByType<StormZone>();
+            if (storm == null)
+            {
+                storm = new GameObject("StormZone").AddComponent<StormZone>();
+            }
+            storm.Configure(arenaSize);
+            storm.Bind(matchController);
+
             // Configure each bot's outward scatter direction and arena extent from its Cornucopia ring slot.
             if (spawnedBots != null)
             {

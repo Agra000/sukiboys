@@ -137,6 +137,10 @@ namespace Sukiboys.Core
             {
                 return "You starved to death";
             }
+            if (cause == World.StormZone.DamageCause)
+            {
+                return "You were lost in the storm";
+            }
             if (info.Attacker != null)
             {
                 return $"Killed by {info.Attacker.name} ({cause})";
