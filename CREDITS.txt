@@ -1,0 +1,15 @@
+Third-party art
+===============
+
+Food icons (Assets/Resources/Food/Berry.png, Apple.png, Meat.png)
+  "64 16x16 food sprites" by Henry Software
+  https://opengameart.org/content/64-16x16-food-sprites
+  (original: https://henrysoftware.itch.io/pixel-food)
+  License: CC0 1.0 (public domain)
+
+Storm fog (Assets/Resources/Zone/Fog.png, used unmodified)
+  "16x16-Cartoon Fog Tileset - CC0" by OuBa
+  https://ouba.itch.io/cartoon-fog-tileset
+  License: CC0 1.0. The author also asks: don't resell or redistribute the asset itself,
+  don't put it in game-making tools/templates, don't use it to train AI image generators,
+  and don't use it in crypto/NFT projects.

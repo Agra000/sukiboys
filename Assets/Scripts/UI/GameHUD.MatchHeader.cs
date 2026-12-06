@@ -1,4 +1,5 @@
 using Sukiboys.Core;
+using Sukiboys.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,6 +15,7 @@ namespace Sukiboys.UI
         private static readonly Color TimerBorderColor = new Color(0.95f, 0.78f, 0.30f, 0.9f);
         private static readonly Color GraceBannerBg = new Color(0.24f, 0.16f, 0.03f, 0.88f);
         private static readonly Color FightBannerBg = new Color(0.68f, 0.10f, 0.10f, 0.94f);
+        private static readonly Color StormBannerBg = new Color(0.30f, 0.14f, 0.48f, 0.85f);
 
         private Text _matchTimerText;
         private Text _aliveCountText;
@@ -120,10 +122,52 @@ namespace Sukiboys.UI
                 _graceBannerText.color = Color.white;
                 _graceBannerBg.color = FightBannerBg;
             }
+            else if (alive && TryGetStormBanner(out string stormLabel, out Color stormBg))
+            {
+                if (!_graceBannerGo.activeSelf) _graceBannerGo.SetActive(true);
+                SetText(_graceBannerText, stormLabel);
+                _graceBannerText.color = Color.white;
+                _graceBannerBg.color = stormBg;
+            }
             else if (_graceBannerGo.activeSelf)
             {
                 _graceBannerGo.SetActive(false);
             }
+        }
+
+        /// <summary>Storm status for the banner under the match clock, reusing the grace banner slot.</summary>
+        private bool TryGetStormBanner(out string label, out Color bg)
+        {
+            StormZone storm = StormZone.Instance;
+            label = null;
+            bg = StormBannerBg;
+            if (storm == null || !storm.IsRunning)
+            {
+                return false;
+            }
+
+            bool outside = _health != null && !storm.IsInside(_health.transform.position);
+            string time = GameOverController.FormatTime(Mathf.Ceil(storm.StepTimeRemaining));
+            if (outside)
+            {
+                label = "OUTSIDE THE ZONE! GET IN!";
+                float pulse = 0.70f + 0.30f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 6f));
+                bg = FightBannerBg;
+                bg.a *= pulse;
+            }
+            else if (storm.IsFinished)
+            {
+                label = "FINAL ZONE CLOSED";
+            }
+            else if (storm.IsShrinking)
+            {
+                label = $"ZONE CLOSING!  {time}";
+            }
+            else
+            {
+                label = $"ZONE SHRINKS IN  {time}";
+            }
+            return true;
         }
     }
 }

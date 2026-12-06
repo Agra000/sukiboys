@@ -11,15 +11,18 @@ namespace Sukiboys.Editor
     public class WeaponSpriteImporter : AssetPostprocessor
     {
         private const string WeaponFolder = ProjectPaths.WeaponResourcesRoot + "/";
+        private const string FoodFolder = ProjectPaths.FoodResourcesRoot + "/";
+        private const string ZoneFolder = ProjectPaths.ZoneResourcesRoot + "/";
 
         public override uint GetVersion()
         {
-            return 4;
+            return 6;
         }
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(WeaponFolder))
+            // Food icons and the storm fog sheet share the same 16x16 pixel-art import rules.
+            if (!assetPath.StartsWith(WeaponFolder) && !assetPath.StartsWith(FoodFolder) && !assetPath.StartsWith(ZoneFolder))
             {
                 return;
             }

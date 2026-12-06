@@ -51,6 +51,11 @@ namespace Sukiboys.UI
 
         private readonly List<RectTransform> _enemyMarkerPool = new List<RectTransform>();
         private readonly List<RectTransform> _chestMarkerPool = new List<RectTransform>();
+        private readonly List<RectTransform> _stormEdgeDots = new List<RectTransform>();
+        private readonly List<RectTransform> _stormNextDots = new List<RectTransform>();
+        private const int MinimapStormDots = 64;
+        private static readonly Color StormEdgeDotColor = new Color(0.78f, 0.52f, 1f, 0.95f);
+        private static readonly Color StormNextDotColor = new Color(1f, 1f, 1f, 0.85f);
 
         private Transform _minimapViewer;
         private TopDownMover _minimapViewerMover;
@@ -209,6 +214,8 @@ namespace Sukiboys.UI
                 _minimapVisionRing.sizeDelta = visionSize;
             }
 
+            RefreshMinimapStorm();
+
             // 2. Nearby unopened chest markers (shown only within vision radius)
             int chestIdx = 0;
             IReadOnlyList<LootChest> chests = LootChest.All;
@@ -280,6 +287,32 @@ namespace Sukiboys.UI
                     _minimapPlayerArrow.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
                 }
             }
+        }
+
+        /// <summary>Dotted rings for the storm: purple = current edge, white = next circle.</summary>
+        private void RefreshMinimapStorm()
+        {
+            StormZone storm = StormZone.Instance;
+            bool running = storm != null && storm.IsRunning;
+            int used = running && storm.Radius > 0.01f
+                ? PlaceDottedCircle(_stormEdgeDots, "StormEdgeDot", StormEdgeDotColor, storm.Center, storm.Radius)
+                : 0;
+            HideMarkersFrom(_stormEdgeDots, used);
+            used = running && !storm.IsFinished && storm.NextRadius > 0.01f
+                ? PlaceDottedCircle(_stormNextDots, "StormNextDot", StormNextDotColor, storm.NextCenter, storm.NextRadius)
+                : 0;
+            HideMarkersFrom(_stormNextDots, used);
+        }
+
+        private int PlaceDottedCircle(List<RectTransform> pool, string prefix, Color color, Vector2 center, float radius)
+        {
+            for (int i = 0; i < MinimapStormDots; i++)
+            {
+                float a = i * Mathf.PI * 2f / MinimapStormDots;
+                Vector2 p = center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                GetOrCreatePooledMarker(pool, i, prefix, color, 3f, SampleShapeType.Square).anchoredPosition = WorldToMinimapLocal(p);
+            }
+            return MinimapStormDots;
         }
 
         private Vector2 WorldToMinimapLocal(Vector2 worldPos)

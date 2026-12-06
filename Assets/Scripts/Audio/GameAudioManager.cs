@@ -505,8 +505,8 @@ namespace Sukiboys.Audio
                 return;
             }
 
-            // Starvation drains health every frame; skip hurt grunt spam for starvation ticks.
-            if (info.Cause == HungerSystem.StarvationCause)
+            // Starvation and the storm drain health every frame; skip hurt grunt spam for those ticks.
+            if (info.Cause == HungerSystem.StarvationCause || info.Cause == World.StormZone.DamageCause)
             {
                 return;
             }

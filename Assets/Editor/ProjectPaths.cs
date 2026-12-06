@@ -23,6 +23,8 @@ namespace Sukiboys.Editor
         public const string CharacterResourcesRoot = ResourcesRoot + "/Characters";
         public const string PropResourcesRoot = ResourcesRoot + "/Props";
         public const string WeaponResourcesRoot = ResourcesRoot + "/Weapons";
+        public const string FoodResourcesRoot = ResourcesRoot + "/Food";
+        public const string ZoneResourcesRoot = ResourcesRoot + "/Zone";
 
         public const string CuteFantasyMapRoot = MapArtRoot + "/CuteFantasy";
         public const string ChibiForestMapRoot = MapArtRoot + "/ChibiForest";
