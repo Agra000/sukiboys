@@ -22,6 +22,9 @@ namespace Sukiboys.Combat
     [RequireComponent(typeof(InventorySystem))]
     public class CombatController : MonoBehaviour
     {
+        /// <summary>Scales melee hits (Brawler upgrade). Bots stay at 1.</summary>
+        public float MeleeDamageMultiplier { get; set; } = 1f;
+
         [Header("Hand")]
         [Tooltip("Hand position relative to the character root (root = feet/collider center).")]
         [SerializeField] private Vector2 handAnchor = new Vector2(0f, 0.06f);
@@ -306,7 +309,7 @@ namespace Sukiboys.Combat
         private void ApplyMeleeHit(WeaponData weapon, HealthSystem target, Vector2 origin, Vector2 aimDir)
         {
             Vector2 targetPos = target.transform.position;
-            target.TakeDamage(weapon.damage, gameObject, weapon.displayName);
+            target.TakeDamage(weapon.damage * MeleeDamageMultiplier, gameObject, weapon.displayName);
             if (target.GetComponent<TrainingDummy>() == null)
             {
                 GameAudioManager.PlayMeleeHit(targetPos);

@@ -35,6 +35,7 @@ namespace Sukiboys.UI
         private Image _character;
         private Text _title;
         private Text _prompt;
+        private Text _upgradeHint;
         private Image _black;
         private readonly List<RectTransform> _dust = new List<RectTransform>();
 
@@ -138,6 +139,9 @@ namespace Sukiboys.UI
             _prompt = NewText(root, "Prompt", TitleScreenController.PromptText, font, 40);
             _prompt.rectTransform.anchorMin = _prompt.rectTransform.anchorMax = new Vector2(0.5f, 1f);
             _prompt.rectTransform.anchoredPosition = new Vector2(0f, -340f);
+            _upgradeHint = NewText(root, "UpgradeHint", "Press U for upgrades", font, 26);
+            _upgradeHint.rectTransform.anchorMin = _upgradeHint.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            _upgradeHint.rectTransform.anchoredPosition = new Vector2(0f, -400f);
 
             _black = Stretch(NewChild<Image>(root, "Fade"));
             _black.color = new Color(0f, 0f, 0f, 0f);
@@ -253,6 +257,7 @@ namespace Sukiboys.UI
 
             float blink = Mathf.Lerp(0.25f, 1f, 0.5f + 0.5f * Mathf.Cos(_time * Mathf.PI * 2f));
             _prompt.color = new Color(1f, 1f, 1f, _titleAlpha * blink);
+            _upgradeHint.color = new Color(1f, 0.84f, 0.22f, _titleAlpha * 0.85f);
         }
 
         private static SpriteRenderer FindBody(GameObject player)
@@ -277,6 +282,9 @@ namespace Sukiboys.UI
         }
 
         /// <summary>A repeat-wrapped copy of one tileset cell, so RawImage.uvRect can tile and scroll it.</summary>
+        /// <summary>The riveted machinery wall tile, repeat-wrapped (also the upgrade window's backdrop).</summary>
+        public static Texture2D WallPanelTexture() => TileTexture(WallPanelRect);
+
         private static Texture2D TileTexture(RectInt rect)
         {
             if (TileCache.TryGetValue(rect, out Texture2D cached) && cached != null)

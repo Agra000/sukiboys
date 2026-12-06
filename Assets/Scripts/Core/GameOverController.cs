@@ -2,6 +2,8 @@ using System;
 using Sukiboys.Audio;
 using Sukiboys.Combat;
 using Sukiboys.Movement;
+using Sukiboys.Progression;
+using Sukiboys.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -96,6 +98,12 @@ namespace Sukiboys.Core
                 : Mathf.Max(0f, Time.time - _startTime);
             DeathSummary = DescribeDeath(info);
             _gameOverTime = Time.unscaledTime;
+            MatchController match = MatchController.Instance;
+            if (match != null)
+            {
+                // The player is already dead, so everyone still alive placed above them.
+                PlayerProgression.AwardMatch(match.PlayerKills, match.AliveCount + 1, match.TotalCombatants);
+            }
 
             GameplayState.SetActive(false);
             if (_playerMover != null)
@@ -118,6 +126,8 @@ namespace Sukiboys.Core
             IsVictory = true;
             SurvivalTime = Mathf.Max(0f, elapsedTime);
             DeathSummary = "You won the Hunger Games!";
+            MatchController match = MatchController.Instance;
+            PlayerProgression.AwardMatch(match != null ? match.PlayerKills : 0, 1, match != null ? match.TotalCombatants : 1);
             _gameOverTime = Time.unscaledTime - overlayDelay; // show victory screen immediately
 
             GameplayState.SetActive(false);
@@ -162,9 +172,14 @@ namespace Sukiboys.Core
                 return;
             }
 
-            if (IsOverlayVisible && (keyboard.rKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame))
+            if (IsOverlayVisible)
             {
-                Restart();
+                UpgradeWindow.PollToggleKey();
+                if (!UpgradeWindow.IsOpen && !UpgradeWindow.ToggledRecently
+                    && (keyboard.rKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame))
+                {
+                    Restart();
+                }
             }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

@@ -187,11 +187,16 @@ namespace Sukiboys.Player
         {
             if (keyboard != null)
             {
-                if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) _inventory.SelectSlot(0);
-                if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) _inventory.SelectSlot(1);
-                if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) _inventory.SelectSlot(2);
-                if (keyboard.digit4Key.wasPressedThisFrame || keyboard.numpad4Key.wasPressedThisFrame) _inventory.SelectSlot(3);
-                if (keyboard.digit5Key.wasPressedThisFrame || keyboard.numpad5Key.wasPressedThisFrame) _inventory.SelectSlot(4);
+                // Keys 1-9 then 0 pick slots 1-10 (Utility Belt adds slots past 5).
+                for (int i = 0; i < _inventory.SlotCount && i < 10; i++)
+                {
+                    Key digit = i == 9 ? Key.Digit0 : Key.Digit1 + i;
+                    Key pad = i == 9 ? Key.Numpad0 : Key.Numpad1 + i;
+                    if (keyboard[digit].wasPressedThisFrame || keyboard[pad].wasPressedThisFrame)
+                    {
+                        _inventory.SelectSlot(i);
+                    }
+                }
             }
 
             if (mouse != null)

@@ -57,7 +57,7 @@ namespace Sukiboys.Items
         /// Weapon for a chest: a legendary one LegendaryChestChance of the time, otherwise a common one.
         /// <paramref name="index"/> cycles the common weapons so every type shows up across chests.
         /// </summary>
-        public static WeaponData PickChestWeapon(System.Random rng, int index)
+        public static WeaponData PickChestWeapon(System.Random rng, int index, double legendaryChance = LegendaryChestChance)
         {
             IReadOnlyList<WeaponData> all = Weapons;
             List<WeaponData> common = new List<WeaponData>();
@@ -66,7 +66,7 @@ namespace Sukiboys.Items
             {
                 (all[i].legendary ? legendary : common).Add(all[i]);
             }
-            if (legendary.Count > 0 && (common.Count == 0 || rng.NextDouble() < LegendaryChestChance))
+            if (legendary.Count > 0 && (common.Count == 0 || rng.NextDouble() < legendaryChance))
             {
                 return legendary[rng.Next(legendary.Count)];
             }

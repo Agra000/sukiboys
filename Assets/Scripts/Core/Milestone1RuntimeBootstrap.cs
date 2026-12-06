@@ -4,6 +4,7 @@ using Sukiboys.CameraSystem;
 using Sukiboys.Combat;
 using Sukiboys.Items;
 using Sukiboys.Player;
+using Sukiboys.Progression;
 using Sukiboys.UI;
 using Sukiboys.World;
 using UnityEngine;
@@ -179,6 +180,9 @@ namespace Sukiboys.Core
 
             GameAudioManager audioManager = GameAudioManager.EnsureInstance();
             audioManager.BindPlayer(playerGo, chibiArena != null ? chibiArena.WaterTilemap : null);
+
+            // Saved skill upgrades (player only); re-applied if more are bought on the title screen.
+            PlayerUpgrades.Attach(playerGo);
 
             // First match of each launch opens on the launch-shaft title; it freezes the match until Start.
             TitleScreenController.ShowIfFirstLaunch(playerGo);

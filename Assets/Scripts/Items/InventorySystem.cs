@@ -25,6 +25,25 @@ namespace Sukiboys.Items
         public event Action<int> OnSelectedSlotChanged;
 
         public int SlotCount => Slots.Length;
+
+        /// <summary>Resizes the inventory (Utility Belt upgrade), keeping items in the slots that remain.</summary>
+        public void SetSlotCount(int count)
+        {
+            count = Mathf.Max(1, count);
+            if (count == SlotCount)
+            {
+                return;
+            }
+            InventorySlot[] old = Slots;
+            slotCount = count;
+            _slots = new InventorySlot[count];
+            for (int i = 0; i < count; i++)
+            {
+                _slots[i] = i < old.Length ? old[i] : new InventorySlot();
+            }
+            _selectedIndex = Mathf.Min(_selectedIndex, count - 1);
+            OnInventoryChanged?.Invoke();
+        }
         public int SelectedIndex => _selectedIndex;
         public InventorySlot SelectedSlot => Slots[_selectedIndex];
         public ItemData SelectedItem => SelectedSlot.IsEmpty ? null : SelectedSlot.Item;

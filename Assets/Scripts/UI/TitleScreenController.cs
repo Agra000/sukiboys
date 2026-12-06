@@ -191,9 +191,14 @@ namespace Sukiboys.UI
 
         private void Update()
         {
-            if (Phase == TitlePhase.Showing && StartPressedThisFrame())
+            if (Phase == TitlePhase.Showing)
             {
-                RequestStart();
+                UpgradeWindow.PollToggleKey();
+                // Clicks and keys meant for the upgrade window must not start the match.
+                if (!UpgradeWindow.IsOpen && !UpgradeWindow.ToggledRecently && StartPressedThisFrame())
+                {
+                    RequestStart();
+                }
             }
             Tick(Mathf.Min(Time.unscaledDeltaTime, MaxFrameStep));
         }

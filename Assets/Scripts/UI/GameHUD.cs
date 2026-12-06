@@ -39,6 +39,7 @@ namespace Sukiboys.UI
         private Text _promptText;
 
         private HotbarSlotView[] _slotViews;
+        private RectTransform _hotbarBar;
 
         private HealthSystem _health;
         private HungerSystem _hunger;
@@ -231,9 +232,14 @@ namespace Sukiboys.UI
 
         private void BuildHotbar()
         {
-            int count = InventorySystem.DefaultSlotCount;
+            BuildHotbarSlots(InventorySystem.DefaultSlotCount);
+            BuildInteractionPrompt();
+        }
+
+        private void BuildHotbarSlots(int count)
+        {
             float width = count * SlotSize + (count - 1) * SlotSpacing;
-            RectTransform bar = CreateRect("Hotbar", _root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+            RectTransform bar = _hotbarBar = CreateRect("Hotbar", _root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 62f), new Vector2(width, SlotSize));
 
             _slotViews = new HotbarSlotView[count];
@@ -248,7 +254,7 @@ namespace Sukiboys.UI
                 inner.offsetMax = new Vector2(-4f, -4f);
                 AddImage(inner.gameObject, SlotInnerColor);
 
-                Text key = CreateText("Key", frame, (i + 1).ToString(), 16, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft);
+                Text key = CreateText("Key", frame, ((i + 1) % 10).ToString(), 16, new Color(1f, 1f, 1f, 0.75f), TextAnchor.UpperLeft);
                 SetTopLeft(key.rectTransform, new Vector2(9f, -5f), new Vector2(30f, 24f));
 
                 RectTransform icon = CreateRect("Icon", frame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -276,7 +282,10 @@ namespace Sukiboys.UI
 
                 _slotViews[i] = view;
             }
+        }
 
+        private void BuildInteractionPrompt()
+        {
             _promptText = CreateText("InteractionPrompt", _root, "", 22, new Color(1f, 0.93f, 0.6f, 1f), TextAnchor.MiddleCenter);
             RectTransform promptRect = _promptText.rectTransform;
             promptRect.anchorMin = new Vector2(0.5f, 0f);
@@ -356,6 +365,13 @@ namespace Sukiboys.UI
 
         private void RefreshHotbar()
         {
+            // Utility Belt upgrades change the slot count after the HUD was built.
+            int wanted = _inventory != null ? _inventory.SlotCount : InventorySystem.DefaultSlotCount;
+            if (_slotViews.Length != wanted)
+            {
+                if (Application.isPlaying) Destroy(_hotbarBar.gameObject); else DestroyImmediate(_hotbarBar.gameObject);
+                BuildHotbarSlots(wanted);
+            }
             for (int i = 0; i < _slotViews.Length; i++)
             {
                 HotbarSlotView view = _slotViews[i];
