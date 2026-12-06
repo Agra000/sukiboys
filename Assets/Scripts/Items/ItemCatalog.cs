@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Sukiboys.Items
 {
@@ -23,6 +24,26 @@ namespace Sukiboys.Items
         private static List<FoodData> _foodOverrides;
         private static List<WeaponData> _weaponOverrides;
         private static List<WeaponData> _variants;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _forestBerry = null;
+            _wildApple = null;
+            _poisonedForestBerry = null;
+            _poisonedWildApple = null;
+            _cookedMeat = null;
+            _sword = null;
+            _arrow = null;
+            _axe = null;
+            _spear = null;
+            _longsword = null;
+            _mace = null;
+            _arrows = null;
+            _foodOverrides = null;
+            _weaponOverrides = null;
+            _variants = null;
+        }
 
         public static FoodData ForestBerry => _forestBerry != null ? _forestBerry : (_forestBerry = FoodData.CreateForestBerry());
         public static FoodData WildApple => _wildApple != null ? _wildApple : (_wildApple = FoodData.CreateWildApple());

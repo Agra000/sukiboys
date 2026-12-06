@@ -377,5 +377,83 @@ namespace Sukiboys.Tests.EditMode
             Assert.AreEqual("Died from poison",
                 GameOverController.DescribeDeath(new DamageInfo(10f, null, PoisonEffect.DamageCause)));
         }
+
+        [Test]
+        public void EatingHealthyFoodOrMeat_AfterPoisonExpires_NeverReappliesPoison_AndPoisonedFruitDoesNotStack()
+        {
+            Assert.AreEqual(1, ItemCatalog.PoisonedForestBerry.maxStack, "Poisoned Berry must not stack across chests.");
+            Assert.AreEqual(1, ItemCatalog.PoisonedWildApple.maxStack, "Poisoned Apple must not stack across chests.");
+            Assert.AreEqual(0f, ItemCatalog.CookedMeat.poisonDuration, 0.001f);
+            Assert.AreEqual(0f, ItemCatalog.ForestBerry.poisonDuration, 0.001f);
+            Assert.AreEqual(0f, ItemCatalog.WildApple.poisonDuration, 0.001f);
+
+            GameObject player = Track(CharacterFactory.CreatePlayer(Vector2.zero));
+            HealthSystem health = player.GetComponent<HealthSystem>();
+            HungerSystem hunger = player.GetComponent<HungerSystem>();
+            PoisonEffect poison = player.GetComponent<PoisonEffect>();
+            InventorySystem inv = player.GetComponent<InventorySystem>();
+
+            GameHUD hud = GameHUD.Create();
+            Track(hud.gameObject);
+            hud.Bind(health, hunger, inv);
+
+            int endedCount = 0;
+            poison.OnPoisonEnded += () => endedCount++;
+
+            // Put poisoned berry in slot 0, meat in slot 1, healthy berry in slot 2, healthy apple in slot 3.
+            inv.SelectSlot(0);
+            Assert.AreEqual(1, inv.TryAddItem(ItemCatalog.PoisonedForestBerry, 1));
+            Assert.AreEqual(1, inv.TryAddItem(ItemCatalog.CookedMeat, 1));
+            Assert.AreEqual(2, inv.TryAddItem(ItemCatalog.ForestBerry, 2));
+            Assert.AreEqual(1, inv.TryAddItem(ItemCatalog.WildApple, 1));
+
+            // Eat poisoned berry -> 15s poison begins.
+            Assert.IsTrue(inv.ConsumeSelectedFood());
+            Assert.IsTrue(poison.IsPoisoned);
+            Assert.AreEqual(15f, poison.RemainingTime, 0.01f);
+
+            // Tick 5s, then eat Meat while still poisoned: restores HP/Hunger, does NOT cure or reset timer to 15s.
+            poison.Tick(5f);
+            Assert.AreEqual(10f, poison.RemainingTime, 0.05f);
+            inv.SelectSlot(1);
+            Assert.IsTrue(inv.ConsumeSelectedFood());
+            Assert.IsFalse(hunger.LastEatWasPoisoned);
+            Assert.IsTrue(poison.IsPoisoned);
+            Assert.AreEqual(10f, poison.RemainingTime, 0.05f, "Eating Meat while poisoned must not reset poison timer.");
+
+            // Finish remaining 10s -> poison ends cleanly at 0:00 and OnPoisonEnded fires.
+            poison.Tick(10.1f);
+            hud.RefreshVitals(16f);
+            hud.RefreshStatusEffects(16f);
+            Assert.IsFalse(poison.IsPoisoned);
+            Assert.AreEqual(0f, poison.RemainingTime, 0.001f);
+            Assert.AreEqual(1, endedCount, "OnPoisonEnded must fire when poison naturally expires.");
+            Assert.IsFalse(hud.IsPoisonEffectVisible);
+            Assert.Greater(hud.CurrentHealthBarColor.r, hud.CurrentHealthBarColor.g);
+
+            // Now eat healthy Berry, healthy Apple, and fresh Meat AFTER poison ended -> must NEVER re-apply poison!
+            inv.SelectSlot(2);
+            Assert.IsTrue(inv.ConsumeSelectedFood());
+            Assert.IsFalse(poison.IsPoisoned, "Healthy Berry must never re-apply poison.");
+            Assert.IsFalse(hunger.LastEatWasPoisoned);
+
+            inv.SelectSlot(3);
+            Assert.IsTrue(inv.ConsumeSelectedFood());
+            Assert.IsFalse(poison.IsPoisoned, "Healthy Apple must never re-apply poison.");
+            Assert.IsFalse(hunger.LastEatWasPoisoned);
+
+            inv.SelectSlot(1);
+            inv.TryAddItem(ItemCatalog.CookedMeat, 1);
+            Assert.IsTrue(inv.ConsumeSelectedFood());
+            Assert.IsFalse(poison.IsPoisoned, "Cooked Meat must never re-apply poison.");
+            Assert.IsFalse(hunger.LastEatWasPoisoned);
+
+            float hpAfterHealthy = health.CurrentHealth;
+            poison.Tick(5f);
+            hud.RefreshVitals(22f);
+            hud.RefreshStatusEffects(22f);
+            Assert.AreEqual(hpAfterHealthy, health.CurrentHealth, 0.001f, "No lingering poison damage should occur.");
+            Assert.IsFalse(hud.IsPoisonEffectVisible);
+        }
     }
 }

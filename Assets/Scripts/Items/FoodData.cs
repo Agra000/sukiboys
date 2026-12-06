@@ -13,9 +13,9 @@ namespace Sukiboys.Items
         [Header("Poison")]
         public bool isPoisoned = false;
         [Range(0f, 1f)] public float poisonChance = 0f;
-        [Min(0f)] public float poisonDuration = 15f;
-        [Min(0f)] public float poisonDamagePerSecond = 2f;
-        [Min(0f)] public float poisonHungerDrainPerSecond = 2f;
+        [Min(0f)] public float poisonDuration = 0f;
+        [Min(0f)] public float poisonDamagePerSecond = 0f;
+        [Min(0f)] public float poisonHungerDrainPerSecond = 0f;
 
         public override ItemType ItemType => ItemType.Food;
 
@@ -52,8 +52,7 @@ namespace Sukiboys.Items
             FoodData food = Create("food_berry", "Forest Berry", "Berry", 15f, 20f, 5,
                 SampleShapeType.Circle, new Color(0.62f, 0.22f, 0.78f, 1f), new Vector2(0.6f, 0.6f));
             food.iconResourcePath = BerrySpritePath;
-            food.isPoisoned = false;
-            food.poisonChance = 0f;
+            ClearPoisonFields(food);
             return food;
         }
 
@@ -62,18 +61,18 @@ namespace Sukiboys.Items
             FoodData food = Create("food_apple", "Wild Apple", "Apple", 25f, 30f, 3,
                 SampleShapeType.Circle, new Color(0.90f, 0.20f, 0.18f, 1f), new Vector2(0.65f, 0.65f));
             food.iconResourcePath = AppleSpritePath;
-            food.isPoisoned = false;
-            food.poisonChance = 0f;
+            ClearPoisonFields(food);
             return food;
         }
 
         /// <summary>
         /// Visually and nominally identical to Forest Berry, but restores half HP & Hunger
         /// and applies a 15-second poison effect draining both HP and Hunger.
+        /// Max stack is 1 so poisoned fruits never pile into a multi-use poison stack.
         /// </summary>
         public static FoodData CreatePoisonedForestBerry()
         {
-            FoodData food = Create("food_berry_poisoned", "Forest Berry", "Berry", 7.5f, 10f, 5,
+            FoodData food = Create("food_berry_poisoned", "Forest Berry", "Berry", 7.5f, 10f, 1,
                 SampleShapeType.Circle, new Color(0.62f, 0.22f, 0.78f, 1f), new Vector2(0.6f, 0.6f));
             food.iconResourcePath = BerrySpritePath;
             food.isPoisoned = true;
@@ -87,10 +86,11 @@ namespace Sukiboys.Items
         /// <summary>
         /// Visually and nominally identical to Wild Apple, but restores half HP & Hunger
         /// and applies a 15-second poison effect draining both HP and Hunger.
+        /// Max stack is 1 so poisoned fruits never pile into a multi-use poison stack.
         /// </summary>
         public static FoodData CreatePoisonedWildApple()
         {
-            FoodData food = Create("food_apple_poisoned", "Wild Apple", "Apple", 12.5f, 15f, 3,
+            FoodData food = Create("food_apple_poisoned", "Wild Apple", "Apple", 12.5f, 15f, 1,
                 SampleShapeType.Circle, new Color(0.90f, 0.20f, 0.18f, 1f), new Vector2(0.65f, 0.65f));
             food.iconResourcePath = AppleSpritePath;
             food.isPoisoned = true;
@@ -106,9 +106,17 @@ namespace Sukiboys.Items
             FoodData food = Create("food_meat", "Cooked Meat", "Meat", 40f, 50f, 2,
                 SampleShapeType.Capsule, new Color(0.72f, 0.40f, 0.22f, 1f), new Vector2(0.7f, 0.7f));
             food.iconResourcePath = MeatSpritePath;
+            ClearPoisonFields(food);
+            return food;
+        }
+
+        private static void ClearPoisonFields(FoodData food)
+        {
             food.isPoisoned = false;
             food.poisonChance = 0f;
-            return food;
+            food.poisonDuration = 0f;
+            food.poisonDamagePerSecond = 0f;
+            food.poisonHungerDrainPerSecond = 0f;
         }
     }
 }

@@ -148,7 +148,8 @@ namespace Sukiboys.Combat
 
             PoisonEffect poison = GetComponent<PoisonEffect>();
             bool poisoned = false;
-            if (poison != null)
+            bool canPoison = food.itemId != "food_meat" && food.poisonDuration > 0f;
+            if (poison != null && canPoison)
             {
                 if (food.isPoisoned)
                 {

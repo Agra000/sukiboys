@@ -171,6 +171,11 @@ namespace Sukiboys.UI
 
             if (!showPoison)
             {
+                if (_poisonCardGroup != null)
+                {
+                    _poisonCardGroup.alpha = 1f;
+                }
+                SetFill(_poisonProgressFill, 0f);
                 return;
             }
 

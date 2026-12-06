@@ -32,6 +32,7 @@ namespace Sukiboys.Combat
         private CoverVisibilityTarget _cover;
         private bool _subscribed;
 
+        private bool _isActive;
         private float _remainingTime;
         private float _totalDuration = DefaultDuration;
         private float _damagePerSecond = DefaultDamagePerSecond;
@@ -67,7 +68,7 @@ namespace Sukiboys.Combat
         public event Action<float> OnPoisonApplied;
         public event Action OnPoisonEnded;
 
-        public bool IsPoisoned => _remainingTime > 0f && (_health == null || !_health.IsDead);
+        public bool IsPoisoned => _isActive && _remainingTime > 0f && (_health == null || !_health.IsDead);
         public float RemainingTime => IsPoisoned ? _remainingTime : 0f;
         public float TotalDuration => _totalDuration;
         public float NormalizedRemaining => _totalDuration > 0f ? Mathf.Clamp01(RemainingTime / _totalDuration) : 0f;
@@ -142,18 +143,28 @@ namespace Sukiboys.Combat
             }
 
             bool wasPoisoned = IsPoisoned;
-            _totalDuration = duration;
-            _remainingTime = duration;
-            _damagePerSecond = Mathf.Max(0f, damagePerSecond);
-            _hungerDrainPerSecond = Mathf.Max(0f, hungerDrainPerSecond);
-            _remainingDamage = _totalDuration * _damagePerSecond;
-            _remainingHungerDrain = _totalDuration * _hungerDrainPerSecond;
-            if (!wasPoisoned)
+            if (wasPoisoned)
             {
+                _remainingTime = Mathf.Max(_remainingTime, duration);
+                _totalDuration = Mathf.Max(_totalDuration, _remainingTime);
+                _damagePerSecond = Mathf.Max(_damagePerSecond, Mathf.Max(0f, damagePerSecond));
+                _hungerDrainPerSecond = Mathf.Max(_hungerDrainPerSecond, Mathf.Max(0f, hungerDrainPerSecond));
+                _remainingDamage = _remainingTime * _damagePerSecond;
+                _remainingHungerDrain = _remainingTime * _hungerDrainPerSecond;
+            }
+            else
+            {
+                _totalDuration = duration;
+                _remainingTime = duration;
+                _damagePerSecond = Mathf.Max(0f, damagePerSecond);
+                _hungerDrainPerSecond = Mathf.Max(0f, hungerDrainPerSecond);
+                _remainingDamage = _totalDuration * _damagePerSecond;
+                _remainingHungerDrain = _totalDuration * _hungerDrainPerSecond;
                 // Start halfway toward the first tick so damage feedback feels immediate.
                 _tickAccumulator = Mathf.Max(0.1f, tickInterval) * 0.45f;
                 _bubbleElapsed = 0f;
             }
+            _isActive = true;
 
             EnsureBubbleVisuals();
             SetBubblesActive(true);
@@ -165,11 +176,16 @@ namespace Sukiboys.Combat
 
         public void ClearPoison()
         {
-            bool wasActive = _remainingTime > 0f;
+            bool wasActive = _isActive || _remainingTime > 0f;
+            _isActive = false;
             _remainingTime = 0f;
+            _totalDuration = 0f;
+            _damagePerSecond = 0f;
+            _hungerDrainPerSecond = 0f;
             _remainingDamage = 0f;
             _remainingHungerDrain = 0f;
             _tickAccumulator = 0f;
+            _bubbleElapsed = 0f;
             SetBubblesActive(false);
             if (wasActive)
             {
@@ -191,8 +207,12 @@ namespace Sukiboys.Combat
             CacheComponents();
             Subscribe();
 
-            if (_remainingTime <= 0f || deltaTime <= 0f)
+            if (!_isActive || _remainingTime <= 0f || deltaTime <= 0f)
             {
+                if (_isActive && _remainingTime <= 0f)
+                {
+                    ClearPoison();
+                }
                 return;
             }
 
@@ -335,6 +355,16 @@ namespace Sukiboys.Combat
             if (_bubbleRoot != null && _bubbleRoot.gameObject.activeSelf != active)
             {
                 _bubbleRoot.gameObject.SetActive(active);
+            }
+            if (!active)
+            {
+                for (int i = 0; i < _bubbles.Count; i++)
+                {
+                    if (_bubbles[i].Renderer != null)
+                    {
+                        _bubbles[i].Renderer.enabled = false;
+                    }
+                }
             }
         }
 
