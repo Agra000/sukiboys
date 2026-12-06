@@ -153,6 +153,16 @@ namespace Sukiboys.Combat
             }
         }
 
+        /// <summary>Spends hunger on an action (e.g. a melee swing).</summary>
+        public void Spend(float amount)
+        {
+            EnsureInitialized();
+            if (amount > 0f)
+            {
+                SetHunger(_currentHunger - amount);
+            }
+        }
+
         private void SetHunger(float value)
         {
             float clamped = Mathf.Clamp(value, 0f, maxHunger);

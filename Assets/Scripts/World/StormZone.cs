@@ -64,6 +64,7 @@ namespace Sukiboys.World
         private LineRenderer _nextEdgeLine;
         private Sprite _fogSprite;
         private Sprite _maskSprite;
+        private Texture2D _maskTexture;
         private readonly Vector3[] _linePoints = new Vector3[CircleSegments];
 
         public static StormZone Instance { get; private set; }
@@ -129,6 +130,7 @@ namespace Sukiboys.World
             if (Instance == this) Instance = null;
             DestroyOwned(_fogSprite);
             DestroyOwned(_maskSprite);
+            DestroyOwned(_maskTexture);
         }
 
         /// <summary>Sets the arena (centered on the origin) and optional phases/seed, and builds the visuals.</summary>
@@ -309,29 +311,34 @@ namespace Sukiboys.World
         }
 
         /// <summary>
-        /// 1-unit circle for the mask: a polygon over Unity's built-in white texture, so the edge stays
-        /// smooth at any radius (a pixel circle would stair-step when scaled to 100+ units).
+        /// 1-unit circle for the mask, drawn into a code-made alpha texture. Bilinear filtering plus the
+        /// mask's alpha cutoff keeps the edge a smooth curve even when scaled to 100+ units.
         /// </summary>
-        private static Sprite CreateUnitCircleMaskSprite()
+        private Sprite CreateUnitCircleMaskSprite()
         {
-            Texture2D white = Texture2D.whiteTexture;
-            float size = white.width;
-            Sprite sprite = Sprite.Create(white, new Rect(0f, 0f, size, white.height), new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
-            sprite.name = "StormSafeCircle";
-
-            Vector2[] verts = new Vector2[CircleSegments + 1];
-            ushort[] tris = new ushort[CircleSegments * 3];
-            float half = size * 0.5f;
-            verts[0] = new Vector2(half, half);
-            for (int i = 0; i < CircleSegments; i++)
+            const int size = 256;
+            _maskTexture = new Texture2D(size, size, TextureFormat.Alpha8, false)
             {
-                float a = i * Mathf.PI * 2f / CircleSegments;
-                verts[i + 1] = new Vector2(half + Mathf.Cos(a) * half, half + Mathf.Sin(a) * half);
-                tris[i * 3] = 0;
-                tris[i * 3 + 1] = (ushort)(((i + 1) % CircleSegments) + 1);
-                tris[i * 3 + 2] = (ushort)(i + 1);
+                name = "StormSafeCircleTex",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            Color32[] pixels = new Color32[size * size];
+            float c = (size - 1) * 0.5f;
+            float r = c - 1f; // 1px transparent border so the edge fades to zero
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                    byte a = (byte)(Mathf.Clamp01(r - d + 0.5f) * 255f); // 1px anti-aliased rim
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
             }
-            sprite.OverrideGeometry(verts, tris);
+            _maskTexture.SetPixels32(pixels);
+            _maskTexture.Apply(false, true);
+            Sprite sprite = Sprite.Create(_maskTexture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
+            sprite.name = "StormSafeCircle";
             return sprite;
         }
 

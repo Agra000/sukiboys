@@ -56,7 +56,7 @@ namespace Sukiboys.World
 
         private BotState _state = BotState.GraceLoot;
         private Vector2 _scatterDirection = Vector2.right;
-        private float _graceLootCutoff = 2.1f;
+        private float _graceLootCutoff = 4.2f;
 
         private HealthSystem _targetEnemy;
         private LootChest _targetChest;
@@ -90,7 +90,7 @@ namespace Sukiboys.World
             arenaHalfExtent = Mathf.Max(8f, arenaHalfSize);
             closeRevealRadius = Mathf.Max(1.5f, revealRadius);
             _seed = seedOffset;
-            _graceLootCutoff = 1.65f + (seedOffset % 5) * 0.22f;
+            _graceLootCutoff = 3.3f + (seedOffset % 5) * 0.3f; // doubled with the spawn ring: the run to the chests is longer
             _strafeSign = (seedOffset % 2) == 0 ? 1f : -1f;
             _strafeSwitchTimer = 1.2f + (seedOffset % 4) * 0.35f;
             _thinkTimer = (seedOffset % 6) * 0.025f; // stagger AI scans across frames
@@ -309,8 +309,9 @@ namespace Sukiboys.World
                 bool keepScrambling = match.MatchElapsedTime < _graceLootCutoff && !hasWeapon;
                 if (keepScrambling)
                 {
-                    _targetPickup = FindBestPickup(myPos, 7.5f, true);
-                    _targetChest = _targetPickup == null ? FindNearestClosedChest(myPos, 8.0f) : null;
+                    // Ranges sized for the spawn ring (r 10.6) so bots can reach the center chests.
+                    _targetPickup = FindBestPickup(myPos, 12.5f, true);
+                    _targetChest = _targetPickup == null ? FindNearestClosedChest(myPos, 12.5f) : null;
                     if (_targetPickup != null || _targetChest != null)
                     {
                         _state = BotState.GraceLoot;
@@ -781,7 +782,7 @@ namespace Sukiboys.World
             for (int i = 0; i < _inventory.SlotCount; i++)
             {
                 InventorySlot slot = _inventory.GetSlot(i);
-                if (slot != null && !slot.IsEmpty && slot.Item is WeaponData w && w.IsRanged)
+                if (slot != null && !slot.IsEmpty && slot.Item is WeaponData w && w.IsRanged && _inventory.HasAmmoFor(w))
                 {
                     return true;
                 }
@@ -798,7 +799,7 @@ namespace Sukiboys.World
             for (int i = 0; i < _inventory.SlotCount; i++)
             {
                 InventorySlot slot = _inventory.GetSlot(i);
-                if (slot == null || slot.IsEmpty || !(slot.Item is WeaponData w))
+                if (slot == null || slot.IsEmpty || !(slot.Item is WeaponData w) || !_inventory.HasAmmoFor(w))
                 {
                     continue;
                 }

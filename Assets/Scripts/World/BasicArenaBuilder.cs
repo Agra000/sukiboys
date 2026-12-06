@@ -328,13 +328,21 @@ namespace Sukiboys.World
                 }
             }
 
-            // Cornucopia weapons: two of each.
+            // Cornucopia weapons: two of each common weapon (legendaries only come from chests).
             IReadOnlyList<WeaponData> weapons = ItemCatalog.Weapons;
             for (int i = 0; i < weapons.Count * 2; i++)
             {
+                if (weapons[i % weapons.Count].legendary)
+                {
+                    continue;
+                }
                 if (TryFindLootPosition(rng, true, out Vector2 weaponPos))
                 {
                     SpawnLoot(weapons[i % weapons.Count], 1, weaponPos);
+                }
+                if (weapons[i % weapons.Count].IsRanged && TryFindLootPosition(rng, true, out Vector2 arrowPos))
+                {
+                    SpawnLoot(ItemCatalog.Arrows, 10, arrowPos);
                 }
             }
 

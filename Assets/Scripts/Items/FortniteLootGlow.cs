@@ -49,9 +49,9 @@ namespace Sukiboys.Items
             {
                 return UncommonGreen;
             }
-            if (item.ItemType == ItemType.Weapon)
+            if (item is WeaponData weapon)
             {
-                return LegendaryGold;
+                return weapon.legendary ? LegendaryGold : EpicPurple;
             }
             if (item is FoodData food)
             {

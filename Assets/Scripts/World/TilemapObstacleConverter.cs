@@ -382,11 +382,24 @@ namespace Sukiboys.World
         {
             List<ChestLootEntry> list = new List<ChestLootEntry>();
 
-            // Weapons: every Cornucopia chest holds one (alternating Sword / Arrow), forest chests sometimes do.
-            IReadOnlyList<WeaponData> weapons = ItemCatalog.Weapons;
-            if (weapons.Count > 0 && (rich || rng.NextDouble() < 0.3))
+            // Weapons: every Cornucopia chest holds one, forest chests sometimes do (legendary ones are rare).
+            if (rich || rng.NextDouble() < 0.3)
             {
-                list.Add(new ChestLootEntry(weapons[chestIndex % weapons.Count], 1));
+                WeaponData weapon = ItemCatalog.PickChestWeapon(rng, chestIndex);
+                if (weapon != null)
+                {
+                    list.Add(new ChestLootEntry(weapon, 1));
+                    if (weapon.IsRanged)
+                    {
+                        list.Add(new ChestLootEntry(ItemCatalog.Arrows, 8 + rng.Next(5)));
+                    }
+                }
+            }
+
+            // Spare arrows for bows found elsewhere.
+            if (rng.NextDouble() < 0.25)
+            {
+                list.Add(new ChestLootEntry(ItemCatalog.Arrows, 5 + rng.Next(4)));
             }
 
             if (rich)

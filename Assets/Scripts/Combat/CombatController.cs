@@ -14,7 +14,8 @@ namespace Sukiboys.Combat
     /// The weapon sprite is glued to the character's hand and always points at the aim point (mouse):
     /// it mirrors when aiming left so it never turns upside down, and draws behind the body when the
     /// character faces away from the camera (aiming up) and in front otherwise.
-    /// Sword = melee cone hit (blocked by solid obstacles). Arrow = bow that fires Projectiles.
+    /// Melee: Swing/Thrust hit the closest enemy in the cone; Slam (mace) lunges, then hits a circle.
+    /// Hits are blocked by solid obstacles. Arrow = bow that fires Projectiles.
     /// </summary>
     [DefaultExecutionOrder(100)] // after YDepthSorter so the body's sorting order is final this frame
     [RequireComponent(typeof(InventorySystem))]
@@ -33,6 +34,12 @@ namespace Sukiboys.Combat
         [SerializeField] private float targetBodyRadius = CharacterFactory.BodyRadius;
         [SerializeField] private float swingDuration = 0.18f;
         [SerializeField] private float recoilDuration = 0.14f;
+        [SerializeField] private float thrustDuration = 0.2f;
+        [SerializeField] private float thrustDistance = 0.45f;
+        [SerializeField] private float slamRingDuration = 0.28f;
+        [Tooltip("How long a melee hit shoves the target before it can move again.")]
+        [SerializeField] private float meleeKnockbackDuration = 0.25f;
+        [SerializeField] private Color slamRingColor = new Color(1f, 0.83f, 0.16f, 0.9f);
 
         private static readonly List<Collider2D> OverlapResults = new List<Collider2D>();
         private static readonly HashSet<HealthSystem> HitThisSwing = new HashSet<HealthSystem>();
@@ -55,6 +62,15 @@ namespace Sukiboys.Combat
         private float _swingTimer;
         private float _recoilTimer;
         private float _swingArc;
+        private float _thrustTimer;
+
+        private bool _slamPending;
+        private float _slamAt;
+        private WeaponData _slamWeapon;
+        private Vector2 _slamAim;
+        private SpriteRenderer _slamRing;
+        private float _slamRingTimer;
+        private float _slamRingDiameter;
 
         private InventorySystem Inventory => _inventory != null ? _inventory : (_inventory = GetComponent<InventorySystem>());
         private TopDownMover Mover => _mover != null ? _mover : (_mover = GetComponent<TopDownMover>());
@@ -122,6 +138,10 @@ namespace Sukiboys.Combat
             {
                 return false;
             }
+            if (!Inventory.HasAmmoFor(weapon))
+            {
+                return false; // bow with no arrows
+            }
 
             _lastAttackTime = time;
             _lastAttackWeapon = weapon;
@@ -130,8 +150,33 @@ namespace Sukiboys.Combat
 
             if (weapon.IsRanged)
             {
-                FireProjectile(weapon, hand, aim);
+                if (FireProjectile(weapon, hand, aim) != null)
+                {
+                    Inventory.TryConsumeArrow();
+                }
                 _recoilTimer = recoilDuration;
+            }
+            else if (weapon.meleeStyle == MeleeStyle.Slam)
+            {
+                // Lunge toward the aim, then the circle hit lands (see Update) after slamDelay.
+                GameAudioManager.PlaySwordSwing(hand);
+                Vector2 aimDir = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.right;
+                if (Mover != null && weapon.lungeSpeed > 0f)
+                {
+                    Mover.ApplyKnockback(aimDir * weapon.lungeSpeed, weapon.slamDelay);
+                }
+                _slamPending = true;
+                _slamAt = time + weapon.slamDelay;
+                _slamWeapon = weapon;
+                _slamAim = aimDir;
+                _swingTimer = swingDuration;
+                _swingArc = 140f; // big overhead-style swing during the lunge
+            }
+            else if (weapon.meleeStyle == MeleeStyle.Thrust)
+            {
+                GameAudioManager.PlaySwordSwing(hand);
+                PerformMelee(weapon, hand, aim);
+                _thrustTimer = thrustDuration;
             }
             else
             {
@@ -139,6 +184,14 @@ namespace Sukiboys.Combat
                 PerformMelee(weapon, hand, aim);
                 _swingTimer = swingDuration;
                 _swingArc = Mathf.Min(weapon.arcAngle, 140f); // the sword sprite itself sweeps through the cone
+            }
+
+            if (!weapon.IsRanged && weapon.hungerCost > 0f)
+            {
+                if (TryGetComponent(out HungerSystem hunger))
+                {
+                    hunger.Spend(weapon.hungerCost);
+                }
             }
 
             if (BoyAnimator != null)
@@ -149,8 +202,8 @@ namespace Sukiboys.Combat
         }
 
         /// <summary>
-        /// Damages every living character inside the weapon's reach and cone that isn't shielded by a solid obstacle.
-        /// Returns the number of characters hit.
+        /// Swing/Thrust: damages the closest living character inside the weapon's reach and cone that isn't
+        /// shielded by a solid obstacle. Returns the number of characters hit (0 or 1).
         /// </summary>
         public int PerformMelee(WeaponData weapon, Vector2 origin, Vector2 aim)
         {
@@ -170,7 +223,8 @@ namespace Sukiboys.Combat
             HitThisSwing.Clear();
             Physics2D.OverlapCircle(origin, effectiveRange + targetBodyRadius, filter, OverlapResults);
 
-            int hits = 0;
+            HealthSystem closest = null;
+            float closestSqr = float.MaxValue;
             for (int i = 0; i < OverlapResults.Count; i++)
             {
                 HealthSystem target = Projectile.FindHealth(OverlapResults[i]);
@@ -185,20 +239,138 @@ namespace Sukiboys.Combat
                     continue;
                 }
 
-                target.TakeDamage(weapon.damage, gameObject, weapon.displayName);
-                if (target.GetComponent<TrainingDummy>() == null)
+                float sqr = (targetPos - origin).sqrMagnitude;
+                if (sqr < closestSqr)
                 {
-                    GameAudioManager.PlayMeleeHit(targetPos);
+                    closestSqr = sqr;
+                    closest = target;
                 }
-                TopDownMover targetMover = target.GetComponent<TopDownMover>();
-                if (targetMover != null && weapon.knockbackForce > 0f)
+            }
+
+            if (closest == null)
+            {
+                return 0;
+            }
+            ApplyMeleeHit(weapon, closest, origin, aimDir);
+            return 1;
+        }
+
+        /// <summary>
+        /// Slam: damages every living character within slamRadius of <paramref name="center"/> that isn't
+        /// shielded by a solid obstacle, pushing them away from the center. Returns the number hit.
+        /// </summary>
+        public int PerformSlam(WeaponData weapon, Vector2 center, Vector2 aim)
+        {
+            if (weapon == null)
+            {
+                return 0;
+            }
+
+            Vector2 aimDir = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.right;
+            ContactFilter2D filter = new ContactFilter2D();
+            filter.SetLayerMask(GameLayers.CombatantMask);
+            filter.useTriggers = true;
+
+            OverlapResults.Clear();
+            HitThisSwing.Clear();
+            Physics2D.OverlapCircle(center, weapon.slamRadius + targetBodyRadius, filter, OverlapResults);
+
+            int hits = 0;
+            for (int i = 0; i < OverlapResults.Count; i++)
+            {
+                HealthSystem target = Projectile.FindHealth(OverlapResults[i]);
+                if (target == null || target.gameObject == gameObject || target.IsDead || !HitThisSwing.Add(target))
                 {
-                    Vector2 push = targetPos - origin;
-                    targetMover.ApplyKnockback((push.sqrMagnitude > 0.0001f ? push.normalized : aimDir) * weapon.knockbackForce);
+                    continue;
                 }
+
+                Vector2 targetPos = target.transform.position;
+                if ((targetPos - center).magnitude - targetBodyRadius > weapon.slamRadius || Projectile.IsLineBlocked(center, targetPos))
+                {
+                    continue;
+                }
+
+                ApplyMeleeHit(weapon, target, center, aimDir);
                 hits++;
             }
+
+            ShowSlamRing(center, weapon.slamRadius);
             return hits;
+        }
+
+        private void ApplyMeleeHit(WeaponData weapon, HealthSystem target, Vector2 origin, Vector2 aimDir)
+        {
+            Vector2 targetPos = target.transform.position;
+            target.TakeDamage(weapon.damage, gameObject, weapon.displayName);
+            if (target.GetComponent<TrainingDummy>() == null)
+            {
+                GameAudioManager.PlayMeleeHit(targetPos);
+            }
+            TopDownMover targetMover = target.GetComponent<TopDownMover>();
+            if (targetMover != null && weapon.knockbackForce > 0f)
+            {
+                Vector2 push = targetPos - origin;
+                targetMover.ApplyKnockback((push.sqrMagnitude > 0.0001f ? push.normalized : aimDir) * weapon.knockbackForce, meleeKnockbackDuration);
+            }
+        }
+
+        private void Update()
+        {
+            TickSlam(Time.time, Time.deltaTime);
+        }
+
+        /// <summary>Lands a pending slam once its delay has passed and fades the ring. Public for tests.</summary>
+        public void TickSlam(float time, float deltaTime)
+        {
+            if (_slamPending && time >= _slamAt)
+            {
+                _slamPending = false;
+                bool canHit = GameplayState.IsActive && MatchController.IsCombatAllowedStatic && (Health == null || !Health.IsDead);
+                if (canHit && _slamWeapon != null)
+                {
+                    PerformSlam(_slamWeapon, (Vector2)transform.position + _slamAim * _slamWeapon.slamForwardOffset, _slamAim);
+                }
+                _slamWeapon = null;
+            }
+
+            if (_slamRing != null && _slamRingTimer > 0f)
+            {
+                _slamRingTimer = Mathf.Max(0f, _slamRingTimer - deltaTime);
+                float t = 1f - _slamRingTimer / slamRingDuration;
+                float scale = _slamRingDiameter * Mathf.Lerp(0.75f, 1f, t);
+                _slamRing.transform.localScale = new Vector3(scale, scale, 1f);
+                Color c = slamRingColor;
+                c.a *= 1f - t;
+                _slamRing.color = c;
+                _slamRing.enabled = _slamRingTimer > 0f;
+            }
+        }
+
+        /// <summary>Brief ring on the ground showing where the slam hit (existing code-drawn ring shape).</summary>
+        private void ShowSlamRing(Vector2 center, float radius)
+        {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+            if (_slamRing == null)
+            {
+                GameObject go = new GameObject("SlamRing");
+                _slamRing = SampleSpriteFactory.ConfigureRenderer(go, SampleShapeType.Ring, slamRingColor, SortingOrders.AttackEffect);
+            }
+            _slamRingDiameter = radius * 2f / 0.96f; // the ring sprite's outer edge is at 96% of its size
+            _slamRing.transform.position = new Vector3(center.x, center.y, 0f);
+            _slamRing.transform.localScale = new Vector3(_slamRingDiameter * 0.75f, _slamRingDiameter * 0.75f, 1f);
+            _slamRing.enabled = true;
+            _slamRingTimer = slamRingDuration;
+        }
+
+        private void OnDestroy()
+        {
+            if (_slamRing != null)
+            {
+                Destroy(_slamRing.gameObject);
+            }
         }
 
         /// <summary>
@@ -210,6 +382,10 @@ namespace Sukiboys.Combat
             if (weapon == null)
             {
                 return 0f;
+            }
+            if (weapon.meleeStyle == MeleeStyle.Slam)
+            {
+                return weapon.range; // the slam reaches via the lunge, not the held sprite's tip
             }
 
             float scale = weapon.HasCustomIcon ? weapon.heldScale : 1f;
@@ -305,6 +481,14 @@ namespace Sukiboys.Combat
                     swingOffset = Mathf.Lerp(_swingArc * 0.5f, -_swingArc * 0.5f, Mathf.SmoothStep(0f, 1f, t)) * (mirrored ? -1f : 1f);
                 }
 
+                // Spear thrust: stab straight out along the aim and pull back.
+                float thrust = 0f;
+                if (_thrustTimer > 0f)
+                {
+                    _thrustTimer = Mathf.Max(0f, _thrustTimer - deltaTime);
+                    thrust = thrustDistance * Mathf.Sin((1f - _thrustTimer / thrustDuration) * Mathf.PI);
+                }
+
                 // Bow recoil: pull back slightly after a shot.
                 float recoil = 0f;
                 if (_recoilTimer > 0f)
@@ -318,13 +502,14 @@ namespace Sukiboys.Combat
                 _weaponPivot.localScale = new Vector3(1f, mirrored ? -1f : 1f, 1f);
 
                 float scale = weapon.HasCustomIcon ? weapon.heldScale : 1f;
-                _weaponArt.localPosition = new Vector3(holdDistance + weapon.gripOffset * scale + recoil, 0f, 0f);
+                _weaponArt.localPosition = new Vector3(holdDistance + weapon.gripOffset * scale + recoil + thrust, 0f, 0f);
             }
             else
             {
                 // Held food / non-weapon item: kept upright in the character's hand along aim direction.
                 _swingTimer = 0f;
                 _recoilTimer = 0f;
+                _thrustTimer = 0f;
                 _weaponPivot.localPosition = new Vector3(handAnchor.x, handAnchor.y, 0f);
                 _weaponPivot.localRotation = Quaternion.Euler(0f, 0f, aimAngle);
                 _weaponPivot.localScale = Vector3.one;
