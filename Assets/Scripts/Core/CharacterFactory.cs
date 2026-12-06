@@ -171,7 +171,7 @@ namespace Sukiboys.Core
             if (useSmartAI)
             {
                 HungerSystem hunger = GetOrAdd<HungerSystem>(go);
-                hunger.Configure(100f, 1.35f, 1.75f, 4.0f, true);
+                hunger.Configure(100f, 0.38f, 1.5f, 4.0f, true);
 
                 InventorySystem inv = GetOrAdd<InventorySystem>(go);
                 inv.AutoPickup = true;
@@ -180,7 +180,7 @@ namespace Sukiboys.Core
 
                 BotBrain brain = GetOrAdd<BotBrain>(go);
                 Vector2 defaultScatter = position.sqrMagnitude > 0.01f ? position.normalized : Vector2.right;
-                brain.Configure(defaultScatter, 23f, 3.5f, seedOffset);
+                brain.Configure(defaultScatter, 91f, 3.5f, seedOffset);
             }
             else
             {
