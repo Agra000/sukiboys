@@ -52,7 +52,7 @@ namespace Sukiboys.Player
 
         private void Update()
         {
-            if (_health != null && _health.IsDead)
+            if (!GameplayState.IsActive || (_health != null && _health.IsDead))
             {
                 ClearChestHighlight();
                 ClearAirDropHighlight();

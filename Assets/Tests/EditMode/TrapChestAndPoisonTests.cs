@@ -348,5 +348,34 @@ namespace Sukiboys.Tests.EditMode
             botB.GetComponent<HealthSystem>().TakeDamage(200f, null, PoisonEffect.DamageCause);
             Assert.AreEqual("Hunter died from poison", hud.LatestKillFeedText);
         }
+
+        [Test]
+        public void PoisonSword_Applies5SecondPoisonEffectOnHit_AndGameOverDescribesTrapAndPoisonDeaths()
+        {
+            WeaponData poisonSword = WeaponData.CreatePoisonSword();
+            Assert.AreEqual(5f, poisonSword.poisonOnHitSeconds, 0.01f);
+            Assert.AreEqual(3f, poisonSword.poisonOnHitDps, 0.01f);
+
+            GameObject attacker = Track(CharacterFactory.CreatePlayer(Vector2.zero));
+            GameObject target = Track(CharacterFactory.CreateBot("Knight", new Vector2(1.5f, 0f), null, true, 0, true));
+            HealthSystem targetHealth = target.GetComponent<HealthSystem>();
+            HungerSystem targetHunger = target.GetComponent<HungerSystem>();
+            PoisonEffect targetPoison = target.GetComponent<PoisonEffect>();
+
+            CharacterStatus.ApplyWeaponSpecials(poisonSword, targetHealth, attacker);
+            Assert.IsTrue(targetPoison.IsPoisoned, "Poison Sword hit must apply PoisonEffect.");
+            Assert.AreEqual(5f, targetPoison.RemainingTime, 0.01f);
+
+            float hungerBefore = targetHunger.CurrentHunger;
+            targetPoison.Tick(5f);
+            Assert.IsFalse(targetPoison.IsPoisoned, "Poison Sword poison should expire after 5 seconds.");
+            Assert.AreEqual(85f, targetHealth.CurrentHealth, 0.01f, "5s of 3 HP/s should drain 15 HP.");
+            Assert.AreEqual(hungerBefore, targetHunger.CurrentHunger, 0.01f, "Poison Sword should not drain Hunger.");
+
+            Assert.AreEqual("Caught in a trap chest",
+                GameOverController.DescribeDeath(new DamageInfo(10f, null, ChestTrapFog.DamageCause)));
+            Assert.AreEqual("Died from poison",
+                GameOverController.DescribeDeath(new DamageInfo(10f, null, PoisonEffect.DamageCause)));
+        }
     }
 }

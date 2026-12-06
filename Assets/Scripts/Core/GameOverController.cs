@@ -151,6 +151,14 @@ namespace Sukiboys.Core
             {
                 return "You were lost in the storm";
             }
+            if (cause == World.ChestTrapFog.DamageCause)
+            {
+                return "Caught in a trap chest";
+            }
+            if (cause == PoisonEffect.DamageCause)
+            {
+                return "Died from poison";
+            }
             if (info.Attacker != null)
             {
                 return $"Killed by {info.Attacker.name} ({cause})";

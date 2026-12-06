@@ -19,7 +19,9 @@ namespace Sukiboys.Items
         public static WeaponData CreatePoisonSword()
         {
             WeaponData w = CreateSword().AsVariant("weapon_poison_sword", "Poison Sword", "Weapons/PoisonSword"); // pack #018
-            w.spriteTint = new Color(0.55f, 1f, 0.45f, 1f); // no green sword in the pack; the poison effect comes later
+            w.spriteTint = new Color(0.55f, 1f, 0.45f, 1f);
+            w.poisonOnHitSeconds = 5f;
+            w.poisonOnHitDps = 3f;
             return w;
         }
 

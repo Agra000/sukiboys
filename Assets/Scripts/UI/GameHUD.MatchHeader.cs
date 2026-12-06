@@ -167,7 +167,7 @@ namespace Sukiboys.UI
             if (_graceBannerGo != null && match != null)
             {
                 bool alive = _health == null || !_health.IsDead;
-                if (alive && match.IsInPreMatchCountdown)
+                if (GameplayState.IsActive && alive && match.IsInPreMatchCountdown)
                 {
                     if (!_graceBannerGo.activeSelf) _graceBannerGo.SetActive(true);
                     int cdNum = match.CountdownDisplayNumber;
@@ -175,7 +175,7 @@ namespace Sukiboys.UI
                     _graceBannerText.color = new Color(1f, 0.92f, 0.42f, 1f);
                     _graceBannerBg.color = GraceBannerBg;
                 }
-                else if (alive && match.IsInGracePeriod)
+                else if (GameplayState.IsActive && alive && match.IsInGracePeriod)
                 {
                     if (!_graceBannerGo.activeSelf) _graceBannerGo.SetActive(true);
                     int sec = Mathf.CeilToInt(match.GraceTimeRemaining);
@@ -217,7 +217,7 @@ namespace Sukiboys.UI
                 return;
             }
 
-            bool alive = _health == null || !_health.IsDead;
+            bool alive = GameplayState.IsActive && (_health == null || !_health.IsDead);
             if (alive && match != null && match.IsInPreMatchCountdown)
             {
                 if (!_countdownOverlayGo.activeSelf) _countdownOverlayGo.SetActive(true);
@@ -280,7 +280,7 @@ namespace Sukiboys.UI
 
                 if (activeDrop.IsDescending)
                 {
-                    SetText(_airDropBannerText, $"AIR DROP INCOMING!  (Mace) {locInfo}");
+                    SetText(_airDropBannerText, $"AIR DROP INCOMING!  (Legendary) {locInfo}");
                     _airDropBannerText.color = new Color(1f, 0.94f, 0.56f, 1f);
                     Color bg = AirDropIncomingBg;
                     bg.a *= pulse;

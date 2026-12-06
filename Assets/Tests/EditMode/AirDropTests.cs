@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Sukiboys.Combat;
 using Sukiboys.Core;
 using Sukiboys.Items;
+using Sukiboys.Progression;
 using Sukiboys.UI;
 using Sukiboys.World;
 using UnityEngine;
@@ -40,6 +41,7 @@ namespace Sukiboys.Tests.EditMode
                 if (pickup != null) Object.DestroyImmediate(pickup.gameObject);
             }
 
+            PlayerProgression.ClearTestProfile();
             GameplayState.SetActive(true);
             Physics2D.SyncTransforms();
         }
@@ -51,20 +53,48 @@ namespace Sukiboys.Tests.EditMode
         }
 
         [Test]
-        public void NormalChests_NeverDropMace_MaceIsExclusiveToAirDrop()
+        public void NormalChests_DropNoLegendariesWithoutLadyLuck_AndAtMostOneRandomLegendaryWithLadyLuck()
         {
+            // Lady Luck Lv 0: 0% legendary chance in normal chests.
+            PlayerProgression.UseInMemoryProfileForTests(0);
             System.Random rng = new System.Random(42);
             for (int i = 0; i < 500; i++)
             {
-                WeaponData w = ItemCatalog.PickChestWeapon(rng, i);
+                WeaponData w = ItemCatalog.PickChestWeapon(rng, i, PlayerProgression.LegendaryChestChance);
                 Assert.IsNotNull(w);
-                Assert.IsFalse(w.legendary, "Normal chests must never roll legendary weapons.");
-                Assert.AreNotEqual(ItemCatalog.Mace, w, "Mace must be removed from normal chests.");
+                Assert.IsFalse(w.legendary, "Without Lady Luck, normal chests must never roll legendary weapons.");
             }
+
+            // Lady Luck Lv 5 (10% chance): normal chests can drop random legendaries, at most 1 per chest.
+            PlayerProgression.UseInMemoryProfileForTests(5);
+            for (int lv = 0; lv < 5; lv++)
+            {
+                Assert.IsTrue(PlayerProgression.TryUpgrade(UpgradeSkill.LadyLuck));
+            }
+
+            HashSet<string> seenLegendaries = new HashSet<string>();
+            IReadOnlyList<FoodData> foods = ItemCatalog.Foods;
+            for (int i = 0; i < 500; i++)
+            {
+                List<ChestLootEntry> contents = TilemapObstacleConverter.BuildChestContents(rng, foods, true, i);
+                int legendaryInChest = 0;
+                for (int j = 0; j < contents.Count; j++)
+                {
+                    if (contents[j].Item is WeaponData w && w.legendary)
+                    {
+                        legendaryInChest += contents[j].Count;
+                        seenLegendaries.Add(w.itemId);
+                    }
+                }
+                Assert.LessOrEqual(legendaryInChest, 1, "A normal chest must never drop more than 1 Legendary item.");
+            }
+
+            Assert.GreaterOrEqual(seenLegendaries.Count, 3,
+                "With Lady Luck Lv 5, normal chests should be able to roll across the full Legendary pool.");
         }
 
         [Test]
-        public void AirDropManager_SpawnsEvery2Minutes_LandsAndEjectsMaceBowArrowsAndMeat()
+        public void AirDropManager_SpawnsEvery2Minutes_LandsAndEjectsRandomLegendaryArrowsAndMeat_NoBow()
         {
             GameObject mgrGo = Track(new GameObject("AirDropManager"));
             AirDropManager mgr = mgrGo.AddComponent<AirDropManager>();
@@ -95,19 +125,19 @@ namespace Sukiboys.Tests.EditMode
             Assert.IsTrue(crate.IsOpen);
             Assert.IsNull(mgr.ActiveDrop, "ActiveDrop clears once opened.");
 
-            bool hasMace = false;
+            int legendaryCount = 0;
             bool hasBow = false;
             bool hasArrows = false;
             bool hasMeat = false;
             for (int i = 0; i < loot.Count; i++)
             {
-                if (loot[i].Item == ItemCatalog.Mace) hasMace = true;
+                if (loot[i].Item is WeaponData w && w.legendary) legendaryCount++;
                 if (loot[i].Item == ItemCatalog.Arrow) hasBow = true;
                 if (loot[i].Item == ItemCatalog.Arrows && loot[i].Count >= 10) hasArrows = true;
                 if (loot[i].Item == ItemCatalog.CookedMeat) hasMeat = true;
             }
-            Assert.IsTrue(hasMace, "Air Drop must contain the OP Mace.");
-            Assert.IsTrue(hasBow, "Air Drop must contain a Bow.");
+            Assert.AreEqual(1, legendaryCount, "Air Drop must guarantee exactly 1 random Legendary weapon.");
+            Assert.IsFalse(hasBow, "Air Drop must NOT contain a regular Bow.");
             Assert.IsTrue(hasArrows, "Air Drop must contain Arrows.");
             Assert.IsTrue(hasMeat, "Air Drop must contain Cooked Meat.");
 
@@ -115,6 +145,23 @@ namespace Sukiboys.Tests.EditMode
             mgr.Tick(120f);
             Assert.AreEqual(2, mgr.SpawnedDropCount);
             Assert.IsNotNull(mgr.ActiveDrop);
+
+            // Multiple drops should vary across the Legendary pool.
+            HashSet<string> droppedLegendaries = new HashSet<string>();
+            for (int d = 0; d < 25; d++)
+            {
+                AirDropCrate extra = mgr.SpawnAirDropNow(new Vector2(d * 2f, 0f), 0f);
+                List<LootPickup> items = extra.TryOpen();
+                for (int k = 0; k < items.Count; k++)
+                {
+                    if (items[k].Item is WeaponData lw && lw.legendary)
+                    {
+                        droppedLegendaries.Add(lw.itemId);
+                    }
+                }
+            }
+            Assert.GreaterOrEqual(droppedLegendaries.Count, 3,
+                "Air Drops should pick randomly across the full Legendary weapon pool.");
         }
 
         [Test]

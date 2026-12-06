@@ -71,6 +71,10 @@ namespace Sukiboys.Items
         [Min(0f)] public float stunSeconds = 1f;
         [Tooltip("Seconds the target takes storm damage after a hit (Dark Blade).")]
         [Min(0f)] public float stormBurnSeconds;
+        [Tooltip("Seconds of PoisonEffect applied to the target on hit (Poison Sword).")]
+        [Min(0f)] public float poisonOnHitSeconds;
+        [Tooltip("HP per second drained by on-hit PoisonEffect.")]
+        [Min(0f)] public float poisonOnHitDps = 3f;
         [Tooltip("Hunger drained from the target per hit (Hunger Blade).")]
         [Min(0f)] public float hungerDrainOnHit;
         [Tooltip("Extra swing rate per kill made while holding it (Blade of the Beast: 0.5 = +50%).")]

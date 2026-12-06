@@ -197,12 +197,20 @@ namespace Sukiboys.UI
         }
 
         /// <summary>
-        /// Generates a crisp 16x16 pixel-art Minecraft-inspired Poison emblem (toxic green skull + droplets).
+        /// Loads the CC0 pixel-art Poison icon from Resources/Status/Poison, falling back to a
+        /// procedural 16x16 pixel-art Minecraft-inspired Poison emblem if the sprite is absent.
         /// </summary>
         private static Sprite GetOrCreatePoisonIconSprite()
         {
             if (_cachedPoisonIconSprite != null)
             {
+                return _cachedPoisonIconSprite;
+            }
+
+            Sprite loaded = Resources.Load<Sprite>("Status/Poison");
+            if (loaded != null)
+            {
+                _cachedPoisonIconSprite = loaded;
                 return _cachedPoisonIconSprite;
             }
 

@@ -31,6 +31,7 @@ namespace Sukiboys.Core
         private GameObject _player;
         private float _countdownRemaining;
         private int _lastCountdownSec;
+        private bool _initialCountdownTickFired;
         private float _goBannerRemaining;
         private float _matchElapsedTime;
         private bool _matchRunning;
@@ -132,18 +133,13 @@ namespace Sukiboys.Core
             _player = player;
             _countdownRemaining = Mathf.Max(0f, countdownSeconds);
             _lastCountdownSec = _countdownRemaining > 0f ? Mathf.CeilToInt(_countdownRemaining) : 0;
+            _initialCountdownTickFired = false;
             _goBannerRemaining = 0f;
             _matchElapsedTime = 0f;
             _matchRunning = true;
             _graceEndedFired = gracePeriodSeconds <= 0f;
             _fightBannerRemaining = 0f;
             _playerKills = 0;
-
-            if (_lastCountdownSec > 0)
-            {
-                OnCountdownTick?.Invoke(_lastCountdownSec);
-                GameAudioManager.PlayPromptTick();
-            }
 
             RegisterCombatant(player);
             if (bots != null)
@@ -296,6 +292,13 @@ namespace Sukiboys.Core
 
             if (_countdownRemaining > 0f)
             {
+                if (!_initialCountdownTickFired && _lastCountdownSec > 0)
+                {
+                    _initialCountdownTickFired = true;
+                    OnCountdownTick?.Invoke(_lastCountdownSec);
+                    GameAudioManager.PlayPromptTick();
+                }
+
                 float step = Mathf.Min(deltaTime, _countdownRemaining);
                 _countdownRemaining = Mathf.Max(0f, _countdownRemaining - step);
                 float leftover = deltaTime - step;

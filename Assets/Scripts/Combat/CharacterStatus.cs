@@ -53,6 +53,15 @@ namespace Sukiboys.Combat
             {
                 For(target.gameObject).BurnWithStorm(weapon.stormBurnSeconds, attacker, weapon.displayName);
             }
+            if (weapon.poisonOnHitSeconds > 0f)
+            {
+                PoisonEffect poison = target.GetComponent<PoisonEffect>();
+                if (poison == null)
+                {
+                    poison = target.gameObject.AddComponent<PoisonEffect>();
+                }
+                poison.ApplyPoison(weapon.poisonOnHitSeconds, weapon.poisonOnHitDps, 0f);
+            }
             if (weapon.hungerDrainOnHit > 0f && target.TryGetComponent(out HungerSystem hunger))
             {
                 hunger.Spend(weapon.hungerDrainOnHit);

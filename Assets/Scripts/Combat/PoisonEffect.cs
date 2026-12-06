@@ -18,6 +18,7 @@ namespace Sukiboys.Combat
         public const float DefaultDamagePerSecond = 2f;
         public const float DefaultHungerDrainPerSecond = 2f;
         public const float DefaultTickInterval = 1f;
+        public const string BubbleSpritePath = "Status/PoisonBubble";
         private const int BubbleParticleCount = 5;
 
         private static readonly Color BubbleBrightGreen = new Color(0.42f, 0.88f, 0.18f, 0.92f);
@@ -286,18 +287,34 @@ namespace Sukiboys.Combat
             rootGo.transform.SetParent(transform, false);
             _bubbleRoot = rootGo.transform;
 
+            Sprite bubbleSprite = Resources.Load<Sprite>(BubbleSpritePath);
+
             _bubbles.Clear();
             for (int i = 0; i < BubbleParticleCount; i++)
             {
                 GameObject pGo = new GameObject($"PoisonBubble_{i}");
                 pGo.transform.SetParent(_bubbleRoot, false);
                 Color tint = i % 2 == 0 ? BubbleBrightGreen : BubbleOliveGreen;
-                SpriteRenderer sr = SampleSpriteFactory.ConfigureRenderer(
-                    pGo,
-                    SampleShapeType.Ring,
-                    tint,
-                    SortingOrders.WorldUIFill + 8
-                );
+                SpriteRenderer sr;
+                float baseScale;
+                if (bubbleSprite != null)
+                {
+                    sr = pGo.AddComponent<SpriteRenderer>();
+                    sr.sprite = bubbleSprite;
+                    sr.color = tint;
+                    sr.sortingOrder = SortingOrders.WorldUIFill + 8;
+                    baseScale = 0.24f + (i % 2) * 0.08f;
+                }
+                else
+                {
+                    sr = SampleSpriteFactory.ConfigureRenderer(
+                        pGo,
+                        SampleShapeType.Ring,
+                        tint,
+                        SortingOrders.WorldUIFill + 8
+                    );
+                    baseScale = 0.16f + (i % 2) * 0.05f;
+                }
 
                 _bubbles.Add(new BubbleParticle
                 {
@@ -307,7 +324,7 @@ namespace Sukiboys.Combat
                     Radius = 0.24f + (i % 3) * 0.11f,
                     Phase = i / (float)BubbleParticleCount,
                     Speed = 0.85f + (i % 3) * 0.18f,
-                    BaseScale = 0.16f + (i % 2) * 0.05f,
+                    BaseScale = baseScale,
                     BaseColor = tint
                 });
             }

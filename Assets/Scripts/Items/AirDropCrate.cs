@@ -10,17 +10,19 @@ namespace Sukiboys.Items
 {
     /// <summary>
     /// High-value Battle Royale Air Drop crate that parachutes into the arena with a golden-red beacon.
-    /// Contains exclusive OP Mace, Bow + Arrows, and Cooked Meat. Openable with [E] by Player or by Bots.
+    /// Contains 1 random Legendary weapon, Arrows, and Cooked Meat. Openable with [E] by Player or by Bots.
     /// </summary>
     public class AirDropCrate : MonoBehaviour
     {
         public const float DefaultDescentDuration = 4.0f;
         public const float DefaultDescentHeight = 14.0f;
         private const int FlarePuffCount = 5;
+        public const string SupplyCrateSpritePath = "AirDrop/SupplyCrate";
 
         private static readonly List<AirDropCrate> ActiveCrates = new List<AirDropCrate>();
         private static readonly Color CrateRedColor = new Color(0.82f, 0.16f, 0.16f, 1f);
         private static readonly Color CrateOpenColor = new Color(0.42f, 0.12f, 0.12f, 1f);
+        private static readonly Color CrateSpriteOpenTint = new Color(0.55f, 0.55f, 0.55f, 1f);
         private static readonly Color CrateGoldTrim = new Color(1.00f, 0.84f, 0.22f, 1f);
         private static readonly Color ParachuteColor = new Color(0.97f, 0.94f, 0.85f, 0.96f);
         private static readonly Color BeaconGoldColor = new Color(1.00f, 0.78f, 0.18f, 0.55f);
@@ -44,6 +46,7 @@ namespace Sukiboys.Items
         private SpriteRenderer _landingRingRenderer;
         private SpriteRenderer _crateBodyRenderer;
         private SpriteRenderer _crateLidRenderer;
+        private bool _usingCustomCrateSprite;
         private SpriteRenderer _highlightAura;
         private Transform _beaconRoot;
         private readonly List<FlarePuff> _flarePuffs = new List<FlarePuff>(FlarePuffCount);
@@ -332,36 +335,60 @@ namespace Sukiboys.Items
             _visualRoot.localPosition = Vector3.zero;
             _visualRoot.localScale = Vector3.one;
 
-            // Outer gold rim + red reinforced crate body + cross straps + gold lid.
-            Transform rim = FindOrCreateChild("GoldRim", _visualRoot);
-            rim.localPosition = new Vector3(0f, 0.50f, 0f);
-            rim.localScale = new Vector3(1.36f, 1.06f, 1f);
-            SpriteRenderer rimSr = SampleSpriteFactory.ConfigureRenderer(rim.gameObject, SampleShapeType.Square, CrateGoldTrim, SortingOrders.Character);
+            Sprite customCrateSprite = Resources.Load<Sprite>(SupplyCrateSpritePath);
+            SpriteRenderer depthAnchorRenderer;
+            if (customCrateSprite != null)
+            {
+                _usingCustomCrateSprite = true;
+                Transform spriteGo = FindOrCreateChild("CrateSprite", _visualRoot);
+                spriteGo.localPosition = new Vector3(0f, 0.62f, 0f);
+                spriteGo.localScale = new Vector3(1.35f, 1.35f, 1f);
+                SpriteRenderer sr = spriteGo.GetComponent<SpriteRenderer>();
+                if (sr == null)
+                {
+                    sr = spriteGo.gameObject.AddComponent<SpriteRenderer>();
+                }
+                sr.sprite = customCrateSprite;
+                sr.color = Color.white;
+                sr.sortingOrder = SortingOrders.Character + 1;
+                _crateBodyRenderer = sr;
+                _crateLidRenderer = null;
+                depthAnchorRenderer = sr;
+            }
+            else
+            {
+                _usingCustomCrateSprite = false;
+                // Fallback procedural crate: outer gold rim + red reinforced body + cross straps + gold lid.
+                Transform rim = FindOrCreateChild("GoldRim", _visualRoot);
+                rim.localPosition = new Vector3(0f, 0.50f, 0f);
+                rim.localScale = new Vector3(1.36f, 1.06f, 1f);
+                depthAnchorRenderer = SampleSpriteFactory.ConfigureRenderer(rim.gameObject, SampleShapeType.Square, CrateGoldTrim, SortingOrders.Character);
 
-            Transform body = FindOrCreateChild("Body", _visualRoot);
-            body.localPosition = new Vector3(0f, 0.50f, 0f);
-            body.localScale = new Vector3(1.20f, 0.90f, 1f);
-            _crateBodyRenderer = SampleSpriteFactory.ConfigureRenderer(body.gameObject, SampleShapeType.Square, CrateRedColor, SortingOrders.Character + 1);
+                Transform body = FindOrCreateChild("Body", _visualRoot);
+                body.localPosition = new Vector3(0f, 0.50f, 0f);
+                body.localScale = new Vector3(1.20f, 0.90f, 1f);
+                _crateBodyRenderer = SampleSpriteFactory.ConfigureRenderer(body.gameObject, SampleShapeType.Square, CrateRedColor, SortingOrders.Character + 1);
 
-            Transform strapV = FindOrCreateChild("StrapV", _visualRoot);
-            strapV.localPosition = new Vector3(0f, 0.50f, 0f);
-            strapV.localScale = new Vector3(0.20f, 0.94f, 1f);
-            SampleSpriteFactory.ConfigureRenderer(strapV.gameObject, SampleShapeType.Square, CrateGoldTrim, SortingOrders.Character + 2);
+                Transform strapV = FindOrCreateChild("StrapV", _visualRoot);
+                strapV.localPosition = new Vector3(0f, 0.50f, 0f);
+                strapV.localScale = new Vector3(0.20f, 0.94f, 1f);
+                SampleSpriteFactory.ConfigureRenderer(strapV.gameObject, SampleShapeType.Square, CrateGoldTrim, SortingOrders.Character + 2);
 
-            Transform strapH = FindOrCreateChild("StrapH", _visualRoot);
-            strapH.localPosition = new Vector3(0f, 0.50f, 0f);
-            strapH.localScale = new Vector3(1.24f, 0.18f, 1f);
-            SampleSpriteFactory.ConfigureRenderer(strapH.gameObject, SampleShapeType.Square, CrateGoldTrim, SortingOrders.Character + 2);
+                Transform strapH = FindOrCreateChild("StrapH", _visualRoot);
+                strapH.localPosition = new Vector3(0f, 0.50f, 0f);
+                strapH.localScale = new Vector3(1.24f, 0.18f, 1f);
+                SampleSpriteFactory.ConfigureRenderer(strapH.gameObject, SampleShapeType.Square, CrateGoldTrim, SortingOrders.Character + 2);
 
-            Transform lid = FindOrCreateChild("Lid", _visualRoot);
-            lid.localPosition = new Vector3(0f, 0.95f, 0f);
-            lid.localScale = new Vector3(1.32f, 0.24f, 1f);
-            _crateLidRenderer = SampleSpriteFactory.ConfigureRenderer(lid.gameObject, SampleShapeType.Square, new Color(0.92f, 0.22f, 0.18f, 1f), SortingOrders.Character + 3);
+                Transform lid = FindOrCreateChild("Lid", _visualRoot);
+                lid.localPosition = new Vector3(0f, 0.95f, 0f);
+                lid.localScale = new Vector3(1.32f, 0.24f, 1f);
+                _crateLidRenderer = SampleSpriteFactory.ConfigureRenderer(lid.gameObject, SampleShapeType.Square, new Color(0.92f, 0.22f, 0.18f, 1f), SortingOrders.Character + 3);
 
-            Transform emblem = FindOrCreateChild("StarEmblem", _visualRoot);
-            emblem.localPosition = new Vector3(0f, 0.50f, 0f);
-            emblem.localScale = new Vector3(0.36f, 0.36f, 1f);
-            SampleSpriteFactory.ConfigureRenderer(emblem.gameObject, SampleShapeType.Diamond, Color.white, SortingOrders.Character + 4);
+                Transform emblem = FindOrCreateChild("StarEmblem", _visualRoot);
+                emblem.localPosition = new Vector3(0f, 0.50f, 0f);
+                emblem.localScale = new Vector3(0.36f, 0.36f, 1f);
+                SampleSpriteFactory.ConfigureRenderer(emblem.gameObject, SampleShapeType.Diamond, Color.white, SortingOrders.Character + 4);
+            }
 
             // Parachute canopy & rigging lines (visible while descending).
             _parachuteRoot = FindOrCreateChild("Parachute", _visualRoot);
@@ -419,7 +446,7 @@ namespace Sukiboys.Items
             {
                 sorter = gameObject.AddComponent<YDepthSorter>();
             }
-            sorter.Configure(rimSr, 0f, true);
+            sorter.Configure(depthAnchorRenderer, 0f, true);
 
             BuildPromptIndicator();
             _built = true;
@@ -521,7 +548,7 @@ namespace Sukiboys.Items
             }
             if (_crateBodyRenderer != null)
             {
-                _crateBodyRenderer.color = CrateOpenColor;
+                _crateBodyRenderer.color = _usingCustomCrateSprite ? CrateSpriteOpenTint : CrateOpenColor;
             }
             if (_crateLidRenderer != null)
             {

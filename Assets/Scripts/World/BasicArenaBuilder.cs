@@ -340,7 +340,7 @@ namespace Sukiboys.World
                 {
                     SpawnLoot(weapons[i % weapons.Count], 1, weaponPos);
                 }
-                if (weapons[i % weapons.Count].IsRanged && TryFindLootPosition(rng, true, out Vector2 arrowPos))
+                if (weapons[i % weapons.Count].NeedsArrows && TryFindLootPosition(rng, true, out Vector2 arrowPos))
                 {
                     SpawnLoot(ItemCatalog.Arrows, TilemapObstacleConverter.MaxArrowsPerNormalChest, arrowPos);
                 }

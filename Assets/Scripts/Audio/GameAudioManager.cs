@@ -57,6 +57,8 @@ namespace Sukiboys.Audio
         [SerializeField] private AudioClip dummyRespawnPopClip;         // 23
         [SerializeField] private AudioClip promptTickClip;              // 24
         [SerializeField] private AudioClip promptBuzzClip;              // 24 alt
+        [SerializeField] private AudioClip trapGasLeakClip;             // 25
+        [SerializeField] private AudioClip poisonBubbleClip;            // 26
 
         public static GameAudioManager Instance { get; private set; }
 
@@ -101,6 +103,8 @@ namespace Sukiboys.Audio
         public AudioClip DummyRespawnPopClip => dummyRespawnPopClip;
         public AudioClip PromptTickClip => promptTickClip;
         public AudioClip PromptBuzzClip => promptBuzzClip;
+        public AudioClip TrapGasLeakClip => trapGasLeakClip;
+        public AudioClip PoisonBubbleClip => poisonBubbleClip;
         public int DeathAltCount => deathAltClips != null ? deathAltClips.Length : 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -222,6 +226,7 @@ namespace Sukiboys.Audio
             HealthSystem.OnAnyDamaged += HandleAnyDamaged;
             HealthSystem.OnAnyDied += HandleAnyDied;
             HungerSystem.OnAnyAteFood += HandleAnyAteFood;
+            PoisonEffect.OnAnyPoisonApplied += HandleAnyPoisonApplied;
             _subscribedGlobals = true;
         }
 
@@ -234,6 +239,7 @@ namespace Sukiboys.Audio
             HealthSystem.OnAnyDamaged -= HandleAnyDamaged;
             HealthSystem.OnAnyDied -= HandleAnyDied;
             HungerSystem.OnAnyAteFood -= HandleAnyAteFood;
+            PoisonEffect.OnAnyPoisonApplied -= HandleAnyPoisonApplied;
             _subscribedGlobals = false;
         }
 
@@ -268,6 +274,8 @@ namespace Sukiboys.Audio
             if (dummyRespawnPopClip == null) dummyRespawnPopClip = LoadClip("23_dummy_respawn_pop");
             if (promptTickClip == null) promptTickClip = LoadClip("24_prompt_tick");
             if (promptBuzzClip == null) promptBuzzClip = LoadClip("24_prompt_buzz_alt");
+            if (trapGasLeakClip == null) trapGasLeakClip = LoadClip("25_trap_gas_leak");
+            if (poisonBubbleClip == null) poisonBubbleClip = LoadClip("26_poison_bubble");
         }
 
         private static AudioClip LoadClip(params string[] candidateNames)
@@ -579,7 +587,7 @@ namespace Sukiboys.Audio
             if (isPlayer)
             {
                 Play2DSfx(foodEatingClip, 0.82f, 0.94f, 1.06f);
-                if (hunger.LastEatWasPoisoned)
+                if (hunger.LastEatWasPoisoned && poisonBubbleClip == null)
                 {
                     PlayUiSfx(promptBuzzClip, 0.48f, 0.72f, 0.78f);
                 }
@@ -594,6 +602,29 @@ namespace Sukiboys.Audio
             }
 
             PlayWorldSfx(foodEatingClip, hunger.transform.position, 0.60f, 0.92f, 1.08f);
+        }
+
+        private void HandleAnyPoisonApplied(PoisonEffect effect)
+        {
+            if (!Application.isPlaying || effect == null || poisonBubbleClip == null)
+            {
+                return;
+            }
+
+            bool isPlayer = _playerTransform != null && effect.transform == _playerTransform;
+            if (isPlayer)
+            {
+                Play2DSfx(poisonBubbleClip, 0.75f, 0.94f, 1.06f);
+                return;
+            }
+
+            CoverVisibilityTarget cov = effect.GetComponent<CoverVisibilityTarget>();
+            if (cov != null && cov.IsHidden)
+            {
+                return;
+            }
+
+            PlayWorldSfx(poisonBubbleClip, effect.transform.position, 0.62f, 0.92f, 1.08f);
         }
 
         private void HandlePlayerSlotChanged(int slotIndex)
@@ -657,6 +688,11 @@ namespace Sukiboys.Audio
         {
             if (Instance == null || !Application.isPlaying)
             {
+                return;
+            }
+            if (Instance.trapGasLeakClip != null)
+            {
+                Instance.PlayWorldSfx(Instance.trapGasLeakClip, worldPos, 0.88f, 0.94f, 1.06f);
                 return;
             }
             Instance.PlayWorldSfx(Instance.leafRustleClip, worldPos, 0.78f, 0.58f, 0.68f);

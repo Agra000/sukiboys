@@ -8,8 +8,8 @@ using UnityEngine;
 namespace Sukiboys.World
 {
     /// <summary>
-    /// Spawns a high-value Air Drop every 2 minutes (120s) inside the safe zone containing the
-    /// exclusive OP Mace, a Bow + Arrows, and Cooked Meat. Selects the nearest ~45% of living
+    /// Spawns a high-value Air Drop every 2 minutes (120s) inside the safe zone containing a guaranteed
+    /// random Legendary weapon, Arrows, and Cooked Meat. Selects the nearest ~45% of living
     /// eligible bots to contest the drop, then releases them back to normal AI once opened.
     /// </summary>
     public class AirDropManager : MonoBehaviour
@@ -28,8 +28,8 @@ namespace Sukiboys.World
         [SerializeField, Range(0f, 1f)] private float contestBotFraction = DefaultContestBotFraction;
         [SerializeField] private int maxContestingBots = 5;
 
-        [Header("Bonus Air Drop Loot (Alongside Exclusive Mace)")]
-        [SerializeField] private bool includeBowAndArrows = true;
+        [Header("Bonus Air Drop Loot (Alongside Random Legendary)")]
+        [SerializeField] private bool includeArrows = true;
         [SerializeField] private int arrowCount = DefaultAirDropArrowCount;
         [SerializeField] private bool includeCookedMeat = true;
 
@@ -120,7 +120,7 @@ namespace Sukiboys.World
             }
         }
 
-        /// <summary>Advances the 5-minute drop timer and claim banner timer. Public for deterministic EditMode tests.</summary>
+        /// <summary>Advances the 2-minute drop timer and claim banner timer. Public for deterministic EditMode tests.</summary>
         public void Tick(float deltaTime)
         {
             if (deltaTime <= 0f)
@@ -246,9 +246,9 @@ namespace Sukiboys.World
             {
                 return;
             }
-            // Bots already carrying the OP Mace don't need to contest another drop.
+            // Bots already carrying any Legendary weapon don't need to contest another drop.
             InventorySystem inv = brain.GetComponent<InventorySystem>();
-            if (inv != null && inv.CountOf(ItemCatalog.Mace) > 0)
+            if (inv != null && HasAnyLegendaryWeapon(inv))
             {
                 return;
             }
@@ -257,16 +257,29 @@ namespace Sukiboys.World
             list.Add((brain, distSq));
         }
 
+        private static bool HasAnyLegendaryWeapon(InventorySystem inv)
+        {
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                InventorySlot slot = inv.GetSlot(i);
+                if (slot != null && !slot.IsEmpty && slot.Item is WeaponData w && w.legendary)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private List<ChestLootEntry> BuildAirDropContents()
         {
+            WeaponData legendaryWeapon = ItemCatalog.PickRandomLegendary(_rng);
             List<ChestLootEntry> entries = new List<ChestLootEntry>
             {
-                new ChestLootEntry(ItemCatalog.Mace, 1)
+                new ChestLootEntry(legendaryWeapon, 1)
             };
 
-            if (includeBowAndArrows)
+            if (includeArrows)
             {
-                entries.Add(new ChestLootEntry(ItemCatalog.Arrow, 1));
                 entries.Add(new ChestLootEntry(ItemCatalog.Arrows, Mathf.Max(1, arrowCount)));
             }
 

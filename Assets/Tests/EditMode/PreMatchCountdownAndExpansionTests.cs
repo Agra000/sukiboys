@@ -262,5 +262,36 @@ namespace Sukiboys.Tests.EditMode
             Assert.AreEqual(BotState.Loot, brain.CurrentState,
                 "Unarmed bot with no nearby enemy must actively seek a distant closed chest to get a weapon.");
         }
+
+        [Test]
+        public void CountdownOverlay_HiddenWhileTitleScreenFreezesGameplay_AppearsWhenGameplayActivates()
+        {
+            GameObject mcGo = Track(new GameObject("MatchController"));
+            MatchController mc = mcGo.AddComponent<MatchController>();
+
+            GameObject player = Track(CharacterFactory.CreatePlayer(Vector2.zero));
+            mc.StartMatch(player, null, false);
+
+            GameHUD hud = GameHUD.Create();
+            Track(hud.gameObject);
+            hud.Bind(
+                player.GetComponent<HealthSystem>(),
+                player.GetComponent<HungerSystem>(),
+                player.GetComponent<InventorySystem>());
+
+            // While Title Screen freezes GameplayState, countdown overlay and banner stay hidden and timer stays frozen.
+            GameplayState.SetActive(false);
+            mc.Tick(2.0f);
+            hud.RefreshMatchHeaderVisuals();
+            Assert.IsFalse(hud.IsCountdownOverlayVisible, "Countdown overlay must stay hidden while Title Screen is open.");
+            Assert.IsFalse(hud.IsGraceBannerVisible, "Countdown banner must stay hidden while Title Screen is open.");
+            Assert.AreEqual(3f, mc.CountdownRemaining, 0.01f, "Countdown must not tick while Title Screen is open.");
+
+            // Once Title Screen finishes and GameplayState becomes active, "3" appears cleanly.
+            GameplayState.SetActive(true);
+            hud.RefreshMatchHeaderVisuals();
+            Assert.IsTrue(hud.IsCountdownOverlayVisible, "Countdown overlay must appear once gameplay activates.");
+            Assert.AreEqual("3", hud.CountdownOverlayDisplay);
+        }
     }
 }
