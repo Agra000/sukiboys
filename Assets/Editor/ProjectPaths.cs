@@ -19,6 +19,7 @@ namespace Sukiboys.Editor
         public const string PropAnimationsRoot = AnimationsRoot + "/Props";
 
         public const string ResourcesRoot = "Assets/Resources";
+        public const string AudioResourcesRoot = ResourcesRoot + "/Audio";
         public const string CharacterResourcesRoot = ResourcesRoot + "/Characters";
         public const string PropResourcesRoot = ResourcesRoot + "/Props";
         public const string WeaponResourcesRoot = ResourcesRoot + "/Weapons";

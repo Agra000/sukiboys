@@ -1,3 +1,4 @@
+using Sukiboys.Audio;
 using Sukiboys.Combat;
 using Sukiboys.Movement;
 using Sukiboys.Player;
@@ -105,6 +106,7 @@ namespace Sukiboys.World
                 SetVisualsActive(true);
                 SetCollidersEnabled(true);
                 Health.Revive();
+                GameAudioManager.PlayDummyRespawn(transform.position);
             }
         }
 

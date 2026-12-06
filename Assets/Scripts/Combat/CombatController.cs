@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sukiboys.Audio;
 using Sukiboys.Core;
 using Sukiboys.Items;
 using Sukiboys.Movement;
@@ -134,6 +135,7 @@ namespace Sukiboys.Combat
             }
             else
             {
+                GameAudioManager.PlaySwordSwing(hand);
                 PerformMelee(weapon, hand, aim);
                 _swingTimer = swingDuration;
                 _swingArc = Mathf.Min(weapon.arcAngle, 140f); // the sword sprite itself sweeps through the cone
@@ -184,6 +186,10 @@ namespace Sukiboys.Combat
                 }
 
                 target.TakeDamage(weapon.damage, gameObject, weapon.displayName);
+                if (target.GetComponent<TrainingDummy>() == null)
+                {
+                    GameAudioManager.PlayMeleeHit(targetPos);
+                }
                 TopDownMover targetMover = target.GetComponent<TopDownMover>();
                 if (targetMover != null && weapon.knockbackForce > 0f)
                 {
@@ -248,6 +254,7 @@ namespace Sukiboys.Combat
             {
                 return null; // point-blank into a tree trunk / wall
             }
+            GameAudioManager.PlayBowRelease(muzzle);
             return Projectile.Spawn(gameObject, muzzle, aimDir, weapon);
         }
 

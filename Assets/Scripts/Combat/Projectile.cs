@@ -1,6 +1,8 @@
+using Sukiboys.Audio;
 using Sukiboys.Core;
 using Sukiboys.Items;
 using Sukiboys.Movement;
+using Sukiboys.World;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -132,6 +134,7 @@ namespace Sukiboys.Combat
 
             if (IsCombatBlocker(other))
             {
+                GameAudioManager.PlayArrowHitObstacle(transform.position);
                 Consume();
                 return true;
             }
@@ -153,6 +156,10 @@ namespace Sukiboys.Combat
             }
 
             health.TakeDamage(_damage, _shooter, _cause);
+            if (health.GetComponent<TrainingDummy>() == null)
+            {
+                GameAudioManager.PlayArrowHitCombatant(health.transform.position);
+            }
             TopDownMover mover = health.GetComponent<TopDownMover>();
             if (mover != null && _knockback > 0f)
             {

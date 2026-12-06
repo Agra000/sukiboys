@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sukiboys.Audio;
 using Sukiboys.CameraSystem;
 using Sukiboys.Combat;
 using Sukiboys.Items;
@@ -166,6 +167,9 @@ namespace Sukiboys.Core
                 gameOver = new GameObject("GameOverController").AddComponent<GameOverController>();
             }
             gameOver.Bind(playerGo);
+
+            GameAudioManager audioManager = GameAudioManager.EnsureInstance();
+            audioManager.BindPlayer(playerGo, chibiArena != null ? chibiArena.WaterTilemap : null);
         }
     }
 }

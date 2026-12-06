@@ -1,3 +1,4 @@
+using Sukiboys.Audio;
 using Sukiboys.Combat;
 using Sukiboys.Core;
 using Sukiboys.Items;
@@ -78,7 +79,10 @@ namespace Sukiboys.Player
                 }
                 else if (_nearestPickup != null)
                 {
-                    _inventory.SwapSelectedWithPickup(_nearestPickup);
+                    if (_inventory.SwapSelectedWithPickup(_nearestPickup))
+                    {
+                        GameAudioManager.PlayDropOrSwap(transform.position);
+                    }
                 }
             }
 
@@ -93,16 +97,30 @@ namespace Sukiboys.Player
                         TryConsumeSelectedSlotOnly();
                     }
                 }
-                else if (mouse.leftButton.isPressed)
+                else if (_inventory != null && _inventory.SelectedWeapon != null)
                 {
-                    if (_combat == null)
+                    if (!MatchController.IsCombatAllowedStatic)
                     {
-                        _combat = GetComponent<CombatController>();
+                        if (mouse.leftButton.wasPressedThisFrame)
+                        {
+                            GameAudioManager.PlayPromptBuzz();
+                        }
                     }
-                    if (_combat != null)
+                    else if (mouse.leftButton.isPressed)
                     {
-                        _combat.TryAttack();
+                        if (_combat == null)
+                        {
+                            _combat = GetComponent<CombatController>();
+                        }
+                        if (_combat != null)
+                        {
+                            _combat.TryAttack();
+                        }
                     }
+                }
+                else if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    GameAudioManager.PlayPromptBuzz();
                 }
             }
 
@@ -110,7 +128,10 @@ namespace Sukiboys.Player
             if (keyboard != null && keyboard.gKey.wasPressedThisFrame)
             {
                 Vector2 aim = _mover != null ? _mover.AimDirection : Vector2.right;
-                _inventory.DropSlot(_inventory.SelectedIndex, (Vector2)transform.position + aim * dropDistance);
+                if (_inventory.DropSlot(_inventory.SelectedIndex, (Vector2)transform.position + aim * dropDistance) != null)
+                {
+                    GameAudioManager.PlayDropOrSwap(transform.position);
+                }
             }
         }
 
@@ -219,6 +240,10 @@ namespace Sukiboys.Player
                     _highlightedChest.SetPromptVisible(false);
                 }
                 _highlightedChest = _nearestChest;
+                if (_highlightedChest != null && !_highlightedChest.IsOpen)
+                {
+                    GameAudioManager.PlayPromptTick();
+                }
             }
 
             if (_highlightedChest != null)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sukiboys.Audio;
 using Sukiboys.Core;
 using UnityEngine;
 
@@ -174,6 +175,8 @@ namespace Sukiboys.Items
             {
                 return 0;
             }
+
+            GameAudioManager.PlayItemPickup(transform.position, item.ItemType == ItemType.Weapon);
 
             count -= added;
             if (count <= 0)

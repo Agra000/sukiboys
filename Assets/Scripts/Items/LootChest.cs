@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sukiboys.Audio;
 using Sukiboys.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -178,6 +179,7 @@ namespace Sukiboys.Items
             _bounceTimer = bounceDuration;
             SetPromptVisible(false);
             ApplyOpenVisualState(true);
+            GameAudioManager.PlayChestOpen(transform.position);
 
             if (!_hasSpawnedLoot)
             {

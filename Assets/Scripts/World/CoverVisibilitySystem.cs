@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sukiboys.Audio;
 using Sukiboys.Core;
 using UnityEngine;
 
@@ -22,6 +23,7 @@ namespace Sukiboys.World
 
         public float CloseRevealRadius => closeRevealRadius;
         public bool IsViewerInCover { get; private set; }
+        private bool _hasCheckedCover;
 
         private void Awake()
         {
@@ -106,7 +108,13 @@ namespace Sukiboys.World
             }
 
             Vector2 viewerPos = viewer.position;
-            IsViewerInCover = Physics2D.OverlapCircle(viewerPos, playerCoverCheckRadius, GameLayers.TreeOccluderMask) != null;
+            bool nextInCover = Physics2D.OverlapCircle(viewerPos, playerCoverCheckRadius, GameLayers.TreeOccluderMask) != null;
+            if (_hasCheckedCover && nextInCover != IsViewerInCover)
+            {
+                GameAudioManager.PlayLeafRustle();
+            }
+            IsViewerInCover = nextInCover;
+            _hasCheckedCover = true;
 
             for (int i = Targets.Count - 1; i >= 0; i--)
             {

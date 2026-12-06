@@ -52,12 +52,15 @@ namespace Sukiboys.Combat
         public static event Action<HealthSystem, DamageInfo> OnAnyDamaged;
         /// <summary>Global notification fired whenever any HealthSystem restores health (used by world heal effects).</summary>
         public static event Action<HealthSystem, float> OnAnyHealed;
+        /// <summary>Global notification fired whenever any HealthSystem dies (used by audio & feedback).</summary>
+        public static event Action<HealthSystem, DamageInfo> OnAnyDied;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             OnAnyDamaged = null;
             OnAnyHealed = null;
+            OnAnyDied = null;
         }
 
         /// <summary>(current, max)</summary>
@@ -118,6 +121,7 @@ namespace Sukiboys.Combat
             {
                 _isDead = true;
                 OnDied?.Invoke(info);
+                OnAnyDied?.Invoke(this, info);
             }
             return true;
         }
