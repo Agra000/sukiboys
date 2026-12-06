@@ -169,7 +169,24 @@ namespace Sukiboys.UI
 
         private void Update()
         {
-            Animate(Time.unscaledDeltaTime);
+            Advance(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Advances the animation, capped so a load hitch can't skip the title drop-in.</summary>
+        public void Advance(float deltaTime)
+        {
+            Animate(Mathf.Min(deltaTime, TitleScreenController.MaxFrameStep));
+        }
+
+        /// <summary>
+        /// How many 64-unit tiles fit across and down the canvas. Uses the real size so tiles stay square
+        /// on any aspect ratio; falls back to 1920x1080 before the canvas has been laid out.
+        /// </summary>
+        public static Vector2 ScreenTileCounts(Vector2 canvasSize)
+        {
+            float width = canvasSize.x > 1f ? canvasSize.x : 1920f;
+            float height = canvasSize.y > 1f ? canvasSize.y : 1080f;
+            return new Vector2(width / Tile, height / Tile);
         }
 
         private void LateUpdate()
@@ -187,17 +204,17 @@ namespace Sukiboys.UI
         private void Animate(float dt)
         {
             _time += dt;
-            Rect area = ((RectTransform)transform).rect;
-            float width = Mathf.Max(area.width, 1920f);
-            float height = Mathf.Max(area.height, 1080f);
+            Vector2 tiles = ScreenTileCounts(((RectTransform)transform).rect.size);
+            float width = tiles.x * Tile;
+            float height = tiles.y * Tile;
 
             // Moving the UV up makes the art slide down: the platform appears to rise.
             _farOffset = Mathf.Repeat(_farOffset + FarSpeed * dt / Tile, 1f);
             _nearOffset = Mathf.Repeat(_nearOffset + NearSpeed * dt / Tile, 1f);
-            _far.uvRect = new Rect(0f, _farOffset, width / Tile, height / Tile);
+            _far.uvRect = new Rect(0f, _farOffset, tiles.x, tiles.y);
             foreach (RawImage p in _pillars)
             {
-                p.uvRect = new Rect(0f, _nearOffset, 1f, height / Tile);
+                p.uvRect = new Rect(0f, _nearOffset, 1f, tiles.y);
             }
 
             // One crossbeam passes top to bottom, then a 700 px gap before the next.

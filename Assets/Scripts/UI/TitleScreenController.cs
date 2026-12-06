@@ -1,5 +1,6 @@
 using System;
 using Sukiboys.Core;
+using Sukiboys.Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,6 +27,8 @@ namespace Sukiboys.UI
         public const string TitleText = "UNTITLED STARVING GAME";
         public const string PromptText = "Press Start";
         private const string ComicSansName = "Comic Sans MS";
+        /// <summary>Longest frame the fade/animation will advance by, so a load hitch can't skip it.</summary>
+        public const float MaxFrameStep = 0.1f;
 
         private static Font _titleFont;
 
@@ -35,6 +38,8 @@ namespace Sukiboys.UI
 
         private float _phaseTime;
         private TitleShaftView _view;
+        private TopDownMover _mover;
+        private Vector2 _arenaAim;
 
         public float TitleAlpha
         {
@@ -85,6 +90,13 @@ namespace Sukiboys.UI
             GameplayState.SetActive(false);
 
             TitleScreenController controller = new GameObject("TitleScreen").AddComponent<TitleScreenController>();
+            // The ring spawn aims the player inward (often away from the camera); face the camera on the title.
+            controller._mover = player != null ? player.GetComponent<TopDownMover>() : null;
+            if (controller._mover != null)
+            {
+                controller._arenaAim = controller._mover.AimDirection;
+                controller._mover.SetAimDirection(Vector2.down);
+            }
             controller._view = TitleShaftView.Build(controller.transform, player);
             return controller;
         }
@@ -140,6 +152,10 @@ namespace Sukiboys.UI
                 {
                     _view.HideShaft(); // arena now sits under the black
                 }
+                if (_mover != null)
+                {
+                    _mover.SetAimDirection(_arenaAim);
+                }
             }
             if (Phase == TitlePhase.FadingIn && _phaseTime >= FadeInSeconds)
             {
@@ -179,7 +195,7 @@ namespace Sukiboys.UI
             {
                 RequestStart();
             }
-            Tick(Time.unscaledDeltaTime);
+            Tick(Mathf.Min(Time.unscaledDeltaTime, MaxFrameStep));
         }
 
         private static bool StartPressedThisFrame()

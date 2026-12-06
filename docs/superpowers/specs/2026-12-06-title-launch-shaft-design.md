@@ -35,7 +35,7 @@ The game opens on a title screen that is also a cutscene, inspired by the Hunger
 - **Character:** the player's own Boy sprite in its idle animation, facing the camera, on a roughly 3x3-tile grass platform with a thin steel rim from the tileset.
 - **Motion extras:** a slight platform shake and a few falling dust specks (code-drawn single pixels) to sell the climb. No new sound for now.
 - **Timings:** title fade 0.5s, black hold 0.3s, fade in 0.8s. Grace period starts when the fade-in finishes.
-- **Where it lives:** a `TitleScreenController` in `Scripts/UI` (or `Scripts/Core`), created by `Milestone1RuntimeBootstrap` before `StartMatch`, which is deferred until Start is pressed. Rendering via a dedicated camera or world-space layer above the arena, so the arena camera setup is untouched.
+- **Where it lives:** `TitleScreenController` and `TitleShaftView` in `Scripts/UI`, shown by `Milestone1RuntimeBootstrap` after setup. `StartMatch` still runs first (everyone is placed on the ring); the title freezes the match with `GameplayState` until the fade-in ends, so the grace period starts then. Drawn on a screen-space overlay canvas above the HUD, so the arena camera is untouched.
 - **Tests:** stay local (EditMode), covering: match does not start while title is up; Start triggers the fade and then `StartMatch`; title skipped on reload.
 
 ## Left to the builder
