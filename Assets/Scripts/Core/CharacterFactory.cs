@@ -195,7 +195,7 @@ namespace Sukiboys.Core
                 patrol.Configure(position, orbitRadius, startAngle, clockwise);
             }
 
-            WorldHealthBar.Attach(go, 0.92f);
+            WorldHealthBar.Attach(go, 0.92f, resolvedSkin);
 
             CoverVisibilityTarget visibility = go.AddComponent<CoverVisibilityTarget>();
             visibility.RefreshRenderers();
