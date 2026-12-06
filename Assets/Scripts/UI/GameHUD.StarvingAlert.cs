@@ -68,7 +68,7 @@ namespace Sukiboys.UI
             _starvingTitleText.rectTransform.anchoredPosition = new Vector2(0f, 14f);
             _starvingTitleText.rectTransform.sizeDelta = new Vector2(460f, 36f);
 
-            _starvingSubText = CreateText("SubText", inner, "Select food (1-5) and press [F] to eat NOW!", 18,
+            _starvingSubText = CreateText("SubText", inner, "Select food (1-5) and press [LMB] to eat NOW!", 18,
                 new Color(1f, 0.85f, 0.35f, 1f), TextAnchor.MiddleCenter);
             _starvingSubText.fontStyle = FontStyle.Bold;
             _starvingSubText.rectTransform.anchoredPosition = new Vector2(0f, -18f);
@@ -158,7 +158,7 @@ namespace Sukiboys.UI
 
                 SetText(_starvingTitleText, "STARVING! LOSING HEALTH");
                 SetText(_starvingSubText, hasFood
-                    ? "Select food (1-5) and press [F] to eat NOW!"
+                    ? "Select food (1-5) and press [LMB] to eat NOW!"
                     : "Open chests and find food before you die!");
 
                 if (_hungerFillImage != null)
@@ -181,7 +181,7 @@ namespace Sukiboys.UI
 
                 SetText(_starvingTitleText, "LOW HUNGER!");
                 SetText(_starvingSubText, hasFood
-                    ? "Press [F] on food soon to avoid starving"
+                    ? "Hold food (1-5) and click [LMB] to avoid starving"
                     : "Hunger critical - search chests for food!");
 
                 if (_hungerFillImage != null)

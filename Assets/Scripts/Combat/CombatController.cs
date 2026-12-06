@@ -47,7 +47,7 @@ namespace Sukiboys.Combat
         private Transform _weaponArt;
         private SpriteRenderer _weaponRenderer;
         private SpriteRenderer _outlineRenderer;
-        private WeaponData _shownWeapon;
+        private ItemData _shownItem;
 
         private float _lastAttackTime = float.NegativeInfinity;
         private WeaponData _lastAttackWeapon;
@@ -62,8 +62,12 @@ namespace Sukiboys.Combat
         private CoverVisibilityTarget Visibility => _visibility != null ? _visibility : (_visibility = GetComponent<CoverVisibilityTarget>());
         private BoyCharacterAnimator BoyAnimator => _boyAnimator != null ? _boyAnimator : (_boyAnimator = GetComponent<BoyCharacterAnimator>());
 
-        /// <summary>The weapon in the selected hotbar slot, or null when unarmed.</summary>
+        /// <summary>The weapon in the selected hotbar slot, or null when unarmed or holding food.</summary>
         public WeaponData ActiveWeapon => Inventory.SelectedWeapon;
+        /// <summary>The food item in the selected hotbar slot, or null when not holding food.</summary>
+        public FoodData ActiveFood => Inventory.SelectedItem as FoodData;
+        /// <summary>The currently selected item held in the character's hand (weapon or food).</summary>
+        public ItemData HeldItem => Inventory.SelectedItem;
         public bool IsArmed => ActiveWeapon != null;
         public Vector2 HandPosition => (Vector2)transform.position + handAnchor;
         public SpriteRenderer WeaponRenderer => _weaponRenderer;
@@ -254,11 +258,11 @@ namespace Sukiboys.Combat
             RefreshHeldWeapon(Time.deltaTime);
         }
 
-        /// <summary>Positions, rotates, mirrors and depth-sorts the held weapon sprite. Public for tests.</summary>
+        /// <summary>Positions, rotates, mirrors and depth-sorts the held item (weapon or food) sprite. Public for tests.</summary>
         public void RefreshHeldWeapon(float deltaTime = 0f)
         {
-            WeaponData weapon = ActiveWeapon;
-            bool show = weapon != null && (Health == null || !Health.IsDead);
+            ItemData heldItem = HeldItem;
+            bool show = heldItem != null && (Health == null || !Health.IsDead);
 
             if (!EnsurePivot())
             {
@@ -272,41 +276,56 @@ namespace Sukiboys.Combat
             {
                 return;
             }
-            // Rebuild on weapon change, or when its real sprite becomes available after a placeholder was shown.
-            if (weapon != _shownWeapon || _weaponRenderer == null || _weaponRenderer.sprite != weapon.GetIcon())
+            // Rebuild on item change, or when its real sprite becomes available after a placeholder was shown.
+            if (heldItem != _shownItem || _weaponRenderer == null || _weaponRenderer.sprite != heldItem.GetIcon())
             {
-                BuildWeaponArt(weapon);
+                BuildHeldItemArt(heldItem);
             }
 
             Vector2 aim = AimDirection;
-            bool mirrored = aim.x < 0f;
             float aimAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
 
-            // Sword swing: sweep from one side of the cone to the other.
-            float swingOffset = 0f;
-            if (_swingTimer > 0f)
+            if (heldItem is WeaponData weapon)
             {
-                _swingTimer = Mathf.Max(0f, _swingTimer - deltaTime);
-                float t = 1f - _swingTimer / swingDuration;
-                swingOffset = Mathf.Lerp(_swingArc * 0.5f, -_swingArc * 0.5f, Mathf.SmoothStep(0f, 1f, t)) * (mirrored ? -1f : 1f);
+                bool mirrored = aim.x < 0f;
+
+                // Sword swing: sweep from one side of the cone to the other.
+                float swingOffset = 0f;
+                if (_swingTimer > 0f)
+                {
+                    _swingTimer = Mathf.Max(0f, _swingTimer - deltaTime);
+                    float t = 1f - _swingTimer / swingDuration;
+                    swingOffset = Mathf.Lerp(_swingArc * 0.5f, -_swingArc * 0.5f, Mathf.SmoothStep(0f, 1f, t)) * (mirrored ? -1f : 1f);
+                }
+
+                // Bow recoil: pull back slightly after a shot.
+                float recoil = 0f;
+                if (_recoilTimer > 0f)
+                {
+                    _recoilTimer = Mathf.Max(0f, _recoilTimer - deltaTime);
+                    recoil = -0.12f * (_recoilTimer / recoilDuration);
+                }
+
+                _weaponPivot.localPosition = new Vector3(handAnchor.x, handAnchor.y, 0f);
+                _weaponPivot.localRotation = Quaternion.Euler(0f, 0f, aimAngle + swingOffset);
+                _weaponPivot.localScale = new Vector3(1f, mirrored ? -1f : 1f, 1f);
+
+                float scale = weapon.HasCustomIcon ? weapon.heldScale : 1f;
+                _weaponArt.localPosition = new Vector3(holdDistance + weapon.gripOffset * scale + recoil, 0f, 0f);
+            }
+            else
+            {
+                // Held food / non-weapon item: kept upright in the character's hand along aim direction.
+                _swingTimer = 0f;
+                _recoilTimer = 0f;
+                _weaponPivot.localPosition = new Vector3(handAnchor.x, handAnchor.y, 0f);
+                _weaponPivot.localRotation = Quaternion.Euler(0f, 0f, aimAngle);
+                _weaponPivot.localScale = Vector3.one;
+                _weaponArt.localPosition = new Vector3(holdDistance * 0.85f, 0f, 0f);
+                _weaponArt.localRotation = Quaternion.Euler(0f, 0f, -aimAngle);
             }
 
-            // Bow recoil: pull back slightly after a shot.
-            float recoil = 0f;
-            if (_recoilTimer > 0f)
-            {
-                _recoilTimer = Mathf.Max(0f, _recoilTimer - deltaTime);
-                recoil = -0.12f * (_recoilTimer / recoilDuration);
-            }
-
-            _weaponPivot.localPosition = new Vector3(handAnchor.x, handAnchor.y, 0f);
-            _weaponPivot.localRotation = Quaternion.Euler(0f, 0f, aimAngle + swingOffset);
-            _weaponPivot.localScale = new Vector3(1f, mirrored ? -1f : 1f, 1f);
-
-            float scale = weapon.HasCustomIcon ? weapon.heldScale : 1f;
-            _weaponArt.localPosition = new Vector3(holdDistance + weapon.gripOffset * scale + recoil, 0f, 0f);
-
-            // Behind the body when facing away from the camera, in front otherwise. Outline sits just under the weapon.
+            // Behind the body when facing away from the camera, in front otherwise. Outline sits just under the item.
             SpriteRenderer body = Visual != null ? Visual.BodyRenderer : null;
             int bodyOrder = body != null ? body.sortingOrder : SortingOrders.Character;
             int weaponOrder = IsFacingAway(aim) ? bodyOrder - 1 : bodyOrder + 2;
@@ -317,7 +336,7 @@ namespace Sukiboys.Combat
             }
         }
 
-        private void BuildWeaponArt(WeaponData weapon)
+        private void BuildHeldItemArt(ItemData item)
         {
             if (_weaponArt == null)
             {
@@ -345,22 +364,32 @@ namespace Sukiboys.Combat
                 _outlineRenderer.sharedMaterial = SampleSpriteFactory.GetDefaultSpriteMaterial();
             }
 
-            _shownWeapon = weapon;
-            Sprite icon = weapon.CustomIcon;
-            if (icon != null)
+            _shownItem = item;
+            Sprite icon = item.CustomIcon;
+            if (item is WeaponData weapon)
             {
-                _weaponRenderer.sprite = icon;
-                _weaponRenderer.color = Color.white;
-                // Rotate the art so the sprite's blade/tip direction lines up with the pivot's +X (aim).
-                _weaponArt.localRotation = Quaternion.Euler(0f, 0f, -weapon.spriteForwardAngle);
-                _weaponArt.localScale = new Vector3(weapon.heldScale, weapon.heldScale, 1f);
+                if (icon != null)
+                {
+                    _weaponRenderer.sprite = icon;
+                    _weaponRenderer.color = Color.white;
+                    // Rotate the art so the sprite's blade/tip direction lines up with the pivot's +X (aim).
+                    _weaponArt.localRotation = Quaternion.Euler(0f, 0f, -weapon.spriteForwardAngle);
+                    _weaponArt.localScale = new Vector3(weapon.heldScale, weapon.heldScale, 1f);
+                }
+                else
+                {
+                    _weaponRenderer.sprite = SampleSpriteFactory.GetSprite(weapon.shapeType);
+                    _weaponRenderer.color = weapon.tintColor;
+                    _weaponArt.localRotation = Quaternion.identity;
+                    _weaponArt.localScale = new Vector3(1f, 0.26f, 1f);
+                }
             }
             else
             {
-                _weaponRenderer.sprite = SampleSpriteFactory.GetSprite(weapon.shapeType);
-                _weaponRenderer.color = weapon.tintColor;
+                _weaponRenderer.sprite = item.GetIcon();
+                _weaponRenderer.color = item.GetIconColor();
                 _weaponArt.localRotation = Quaternion.identity;
-                _weaponArt.localScale = new Vector3(1f, 0.26f, 1f);
+                _weaponArt.localScale = new Vector3(item.iconScale.x * 0.85f, item.iconScale.y * 0.85f, 1f);
             }
 
             Sprite outline = weaponOutline && icon != null ? SpriteOutline.Get(icon) : null;
