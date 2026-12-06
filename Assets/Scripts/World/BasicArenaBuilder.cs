@@ -342,18 +342,27 @@ namespace Sukiboys.World
                 }
                 if (weapons[i % weapons.Count].IsRanged && TryFindLootPosition(rng, true, out Vector2 arrowPos))
                 {
-                    SpawnLoot(ItemCatalog.Arrows, 10, arrowPos);
+                    SpawnLoot(ItemCatalog.Arrows, TilemapObstacleConverter.MaxArrowsPerNormalChest, arrowPos);
                 }
             }
 
-            // Forest: mostly berries, some apples, rare meat.
+            // Forest: mostly berries, some apples, rare meat (30% chance a fruit spawn includes 1 poisoned fruit).
             for (int i = 0; i < forestFoodCount; i++)
             {
                 double roll = rng.NextDouble();
                 int index = roll < 0.6 ? 0 : roll < 0.9 ? 1 : 2;
                 FoodData food = foods[Mathf.Min(foods.Count - 1, index)];
                 int count = index == 0 ? 1 + rng.Next(3) : 1;
-                if (TryFindLootPosition(rng, false, out Vector2 pos))
+                FoodData poisoned = ItemCatalog.GetPoisonedVariant(food);
+                if (poisoned != null && rng.NextDouble() < ItemCatalog.PoisonFruitChance)
+                {
+                    if (TryFindLootPosition(rng, false, out Vector2 poisonPos))
+                    {
+                        SpawnLoot(poisoned, 1, poisonPos);
+                    }
+                    count -= 1;
+                }
+                if (count > 0 && TryFindLootPosition(rng, false, out Vector2 pos))
                 {
                     SpawnLoot(food, count, pos);
                 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Sukiboys.Audio;
 using Sukiboys.Core;
+using Sukiboys.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,6 +44,13 @@ namespace Sukiboys.Items
         [SerializeField] private float ejectArcHeight = 1.35f;
         [SerializeField] private float ejectDuration = 0.45f;
 
+        [Header("Trap Configuration")]
+        [SerializeField] private bool isTrap;
+        [SerializeField] private float trapFogRadius = ChestTrapFog.DefaultMaxRadius;
+        [SerializeField] private float trapFogDuration = ChestTrapFog.DefaultDuration;
+        [SerializeField] private float trapDamagePerSecond = ChestTrapFog.DefaultDamagePerSecond;
+        [SerializeField] private float trapHungerDrainPerSecond = ChestTrapFog.DefaultHungerDrainPerSecond;
+
         private readonly List<ChestLootEntry> _contents = new List<ChestLootEntry>();
         private SpriteRenderer _spriteRenderer;
         private Animator _animator;
@@ -53,10 +61,16 @@ namespace Sukiboys.Items
 
         private bool _isOpen;
         private bool _hasSpawnedLoot;
+        private bool _hasTriggeredTrap;
+        private ChestTrapFog _activeTrapFog;
         private float _bounceTimer;
         private bool _built;
 
         public bool IsOpen => _isOpen;
+        public bool IsTrap => isTrap;
+        public bool HasTriggeredTrap => _hasTriggeredTrap;
+        public ChestTrapFog ActiveTrapFog => _activeTrapFog;
+        public Sprite CurrentVisualSprite => _spriteRenderer != null ? _spriteRenderer.sprite : null;
         public int ContentCount => _contents.Count;
         public bool PromptVisible => _promptIndicator != null && _promptIndicator.activeSelf;
 
@@ -126,6 +140,29 @@ namespace Sukiboys.Items
             EnsureStructure();
         }
 
+        /// <summary>
+        /// Marks this chest as a trap chest without altering its closed appearance or minimap dot.
+        /// Trap chests NEVER contain or eject any items — they only release a wide purple toxic fog cloud.
+        /// </summary>
+        public void ConfigureTrap(
+            bool trap,
+            bool ejectLoot = false,
+            float radius = ChestTrapFog.DefaultMaxRadius,
+            float duration = ChestTrapFog.DefaultDuration,
+            float dps = ChestTrapFog.DefaultDamagePerSecond,
+            float hungerDps = ChestTrapFog.DefaultHungerDrainPerSecond)
+        {
+            isTrap = trap;
+            trapFogRadius = Mathf.Max(0.8f, radius);
+            trapFogDuration = Mathf.Max(0.5f, duration);
+            trapDamagePerSecond = Mathf.Max(0f, dps);
+            trapHungerDrainPerSecond = Mathf.Max(0f, hungerDps);
+            if (isTrap)
+            {
+                _contents.Clear();
+            }
+        }
+
         public void SetContents(IEnumerable<ChestLootEntry> entries)
         {
             _contents.Clear();
@@ -180,6 +217,26 @@ namespace Sukiboys.Items
             SetPromptVisible(false);
             ApplyOpenVisualState(true);
             GameAudioManager.PlayChestOpen(transform.position);
+
+            if (isTrap)
+            {
+                if (!_hasTriggeredTrap)
+                {
+                    _hasTriggeredTrap = true;
+                    Vector2 fogOrigin = (Vector2)transform.position + new Vector2(0f, 0.35f);
+                    _activeTrapFog = ChestTrapFog.Spawn(
+                        fogOrigin,
+                        trapFogRadius,
+                        trapFogDuration,
+                        trapDamagePerSecond,
+                        null,
+                        trapHungerDrainPerSecond
+                    );
+                    GameAudioManager.PlayChestTrap(transform.position);
+                }
+                _hasSpawnedLoot = true;
+                return spawned;
+            }
 
             if (!_hasSpawnedLoot)
             {

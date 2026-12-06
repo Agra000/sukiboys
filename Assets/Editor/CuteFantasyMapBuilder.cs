@@ -32,9 +32,9 @@ namespace Sukiboys.Editor
         private const float BorderThickness = 2.5f;
         private const int MapSeed = 4242;
 
-        private const float MinOuterChestSpacing = 18f;
-        private const float MinOuterChestFromCenter = 18f;
-        private const int TargetOuterChestCount = 60;
+        private const float MinOuterChestSpacing = 14f;
+        private const float MinOuterChestFromCenter = 26f;
+        private const int TargetOuterChestCount = 90;
 
         [MenuItem("Sukiboys/2. Build Cute Fantasy Hunger Games Map")]
         public static void BuildCuteFantasyMapScene()
@@ -219,8 +219,8 @@ namespace Sukiboys.Editor
             // 4. ROADS, CORNUCOPIA VILLAGE PLAZA, OUTER RING TRAIL & FARMLANDS
             if (pathRule != null)
             {
-                // Central Cornucopia Village Plaza (r ~12.4, 2x the original so the wider spawn ring sits on it)
-                PaintDisk(pathMap, pathRule, pathCells, Vector2.zero, 12.4f, waterCells);
+                // Central Cornucopia Village Plaza (expanded r=19.5 so 10 center chests + wide r=16.5 ring of 27 tributes fit comfortably)
+                PaintDisk(pathMap, pathRule, pathCells, Vector2.zero, 19.5f, waterCells);
 
                 // 4 Main Cardinal Highways extending out to +/-82
                 PaintWindingPath(pathMap, pathRule, pathCells, new Vector2(0f, 5f), new Vector2(0f, 80f), 1.6f, 2.0f, 0.08f, waterCells);
@@ -271,20 +271,20 @@ namespace Sukiboys.Editor
             }
 
             // 5. LANDMARK STRUCTURES & OBSTACLES on Tilemap_Obstacles
-            // 5a. Cornucopia 4 Corner Lamp Posts & Giant Oak Cover Ring
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(4, 4), lampPost);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-5, 4), lampPost);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(4, -5), lampPost);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-5, -5), lampPost);
+            // 5a. Cornucopia 4 Corner Lamp Posts & Giant Oak Cover Ring (pushed outward for wide r=16.5 spawn ring)
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(9, 9), lampPost);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-10, 9), lampPost);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(9, -10), lampPost);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-10, -10), lampPost);
 
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(13, 10), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-13, 11), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(13, -11), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-13, -11), giantOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(8, 15), rockBoulderA);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-10, -14), rockBoulderB);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-8, 15), mediumOak);
-            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(10, -15), mediumOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(19, 15), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-19, 16), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(19, -16), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-19, -16), giantOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(11, 22), rockBoulderA);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-12, -22), rockBoulderB);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-11, 22), mediumOak);
+            PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(12, -22), mediumOak);
 
             // 5b. SW Woodland Homestead Village (2 Blue-Roof Houses + Fences + Props)
             PlaceObstacle(obstacleMap, placedObstacles, new Vector2Int(-32, -23), houseBlue);
@@ -376,7 +376,7 @@ namespace Sukiboys.Editor
                 int y = rng.Next(-halfH + 5, halfH - 5);
                 Vector2Int c = new Vector2Int(x, y);
 
-                if (c.magnitude < 14f // keep the doubled spawn ring (r 10.6) clear of trees and rocks
+                if (c.magnitude < 21.5f // keep the expanded Cornucopia plaza (r 19.5) & spawn ring (r 16.5) clear of trees and rocks
                     || pathCells.Contains(c)
                     || reservedCells.Contains(c)
                     || IsNearAny(c, waterCells, 2)
@@ -500,7 +500,7 @@ namespace Sukiboys.Editor
                 farmMap,
                 waterUnderBridgeMap,
                 bridgeMap);
-            converter.ConfigureChestQuotas(4, Mathf.Max(TargetOuterChestCount, allChestPositions.Count - 4), MinOuterChestSpacing);
+            converter.ConfigureChestQuotas(10, Mathf.Max(TargetOuterChestCount, allChestPositions.Count - 10), MinOuterChestSpacing);
 
             // 10. Configure Player (Boy + animations + slower Hunger defaults for expanded map)
             GameObject playerGo = FindOrCreateRoot(scene, "Player");
@@ -573,11 +573,15 @@ namespace Sukiboys.Editor
         {
             List<Vector2> result = new List<Vector2>();
 
-            // 1) 4 Cornucopia starter chests grouped around (0,0)
-            result.Add(new Vector2(2.6f, 2.4f));
-            result.Add(new Vector2(-2.8f, 2.4f));
-            result.Add(new Vector2(2.6f, -2.6f));
-            result.Add(new Vector2(-2.8f, -2.6f));
+            // 1) 10 Cornucopia starter chests arranged cleanly around (0,0) inside the expanded plaza
+            result.Add(new Vector2(0f, 2.0f));
+            result.Add(new Vector2(0f, -2.0f));
+            const float outerRingRadius = 5.2f;
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = i * 45f * Mathf.Deg2Rad;
+                result.Add(new Vector2(Mathf.Cos(ang) * outerRingRadius, Mathf.Sin(ang) * outerRingRadius));
+            }
 
             List<Vector2> outerChests = new List<Vector2>();
 
